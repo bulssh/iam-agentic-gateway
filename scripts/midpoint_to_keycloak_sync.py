@@ -14,13 +14,13 @@ from datetime import datetime
 # Configuration MidPoint
 MIDPOINT_URL = os.getenv("MIDPOINT_URL", "http://localhost:8080/midpoint")
 MIDPOINT_USER = os.getenv("MIDPOINT_USER", "administrator")
-MIDPOINT_PASSWORD = os.getenv("MIDPOINT_PASSWORD", "5ecr3t")
+MIDPOINT_PASSWORD = os.getenv("MIDPOINT_PASSWORD", "")  # MIDPOINT_ADMIN_PASSWORD de .env
 
 # Configuration Keycloak
 KEYCLOAK_URL = os.getenv("KEYCLOAK_URL", "http://localhost:8081")
 KEYCLOAK_REALM = os.getenv("KEYCLOAK_REALM", "gateway")
 KEYCLOAK_ADMIN_USER = os.getenv("KEYCLOAK_ADMIN_USER", "admin")
-KEYCLOAK_ADMIN_PASSWORD = os.getenv("KEYCLOAK_ADMIN_PASSWORD", "admin")
+KEYCLOAK_ADMIN_PASSWORD = os.getenv("KEYCLOAK_ADMIN_PASSWORD", "")
 
 # Rôle MidPoint qui déclenche le provisioning Keycloak
 KEYCLOAK_ROLE_OID = "12345678-1234-1234-1234-000000000002"

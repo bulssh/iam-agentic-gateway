@@ -34,6 +34,10 @@ Une fois la plateforme démarrée, `./scripts/demo_setup.sh` charge le jeu synth
 
 Au premier lancement, `start.sh` crée `.env` à partir de `.env.example` et génère les secrets vides
 (`JWT_SECRET_KEY`, `APP_ENCRYPTION_KEY`, `WEBHOOK_TOKEN`). La gateway refuse de démarrer sans `JWT_SECRET_KEY`.
+Il génère aussi les mots de passe des systèmes du labo (bases PostgreSQL, OpenLDAP, Odoo, Keycloak, compte
+`administrator` de MidPoint, qu'il change dans MidPoint au premier démarrage) : aucun mot de passe d'usine
+n'est utilisé, et `docker compose` refuse de démarrer s'il en manque un. Une installation existante garde ses
+anciens mots de passe pour ne pas casser ses volumes (détails dans [docs/DEMO.md](docs/DEMO.md#mots-de-passe-des-systèmes-du-labo)).
 
 ### Première connexion
 
@@ -182,5 +186,5 @@ la section n'apparaît qu'avec le droit `config:read`, et les boutons d'écritur
 ```bash
 cd gateway && pip install -r requirements.txt pytest && pytest
 # Parcours d'authentification sur une base migrée :
-TEST_DATABASE_URL=postgresql+asyncpg://gateway:gateway@localhost:5434/gateway pytest
+TEST_DATABASE_URL=postgresql+asyncpg://gateway:$GATEWAY_DB_PASSWORD@localhost:5434/gateway pytest
 ```

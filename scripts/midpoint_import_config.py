@@ -12,7 +12,7 @@ import sys
 # Configuration MidPoint
 MIDPOINT_URL = os.getenv("MIDPOINT_URL", "http://localhost:8080/midpoint")
 MIDPOINT_USER = os.getenv("MIDPOINT_USER", "administrator")
-MIDPOINT_PASSWORD = os.getenv("MIDPOINT_PASSWORD", "5ecr3t")
+MIDPOINT_PASSWORD = os.getenv("MIDPOINT_PASSWORD", "")  # MIDPOINT_ADMIN_PASSWORD de .env
 
 # Chemins des fichiers à importer (dans l'ordre)
 BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -134,7 +134,7 @@ def main():
         print()
         print("  3. Accéder à MidPoint:")
         print("     URL: http://localhost:8080/midpoint")
-        print("     Login: administrator / 5ecr3t")
+        print("     Login: administrator / MIDPOINT_ADMIN_PASSWORD (.env)")
     else:
         print("[ATTENTION] Certains objets n'ont pas été importés.")
         print("            Vérifiez les erreurs ci-dessus.")

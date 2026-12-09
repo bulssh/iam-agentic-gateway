@@ -62,16 +62,23 @@ async def main(data_dir: Path) -> None:
         print("\nComptes de demonstration deja presents (mot de passe inchange).")
 
 
-DEMO_CONNECTORS = [
-    {"name": "openldap-labo", "connector_type": "ldap", "connector_subtype": "openldap",
-     "display_name": "OpenLDAP (labo)", "description": "Annuaire du profil Docker",
-     "configuration": {"host": "openldap", "port": 389, "bind_dn": "cn=admin,dc=example,dc=com",
-                       "bind_password": "secret", "base_dn": "dc=example,dc=com"}},
-    {"name": "intranet-labo", "connector_type": "sql", "connector_subtype": "postgresql",
-     "display_name": "Intranet (labo)", "description": "Base PostgreSQL de l'intranet",
-     "configuration": {"host": "intranet-db", "port": 5432, "database": "intranet",
-                       "username": "intranet", "password": "intranet", "ssl_mode": "disable"}},
-]
+def demo_connectors() -> list[dict]:
+    """Connecteurs du labo, avec les mots de passe de .env transmis au conteneur gateway."""
+    from urllib.parse import urlsplit
+
+    intranet = urlsplit(os.environ.get("INTRANET_DB_URL", ""))
+    return [
+        {"name": "openldap-labo", "connector_type": "ldap", "connector_subtype": "openldap",
+         "display_name": "OpenLDAP (labo)", "description": "Annuaire du profil Docker",
+         "configuration": {"host": "openldap", "port": 389, "bind_dn": "cn=admin,dc=example,dc=com",
+                           "bind_password": os.environ.get("LDAP_BIND_PASSWORD", ""),
+                           "base_dn": "dc=example,dc=com"}},
+        {"name": "intranet-labo", "connector_type": "sql", "connector_subtype": "postgresql",
+         "display_name": "Intranet (labo)", "description": "Base PostgreSQL de l'intranet",
+         "configuration": {"host": "intranet-db", "port": 5432, "database": "intranet",
+                           "username": intranet.username or "intranet", "password": intranet.password or "",
+                           "ssl_mode": "disable"}},
+    ]
 
 
 async def seed_connectors() -> None:
@@ -83,7 +90,7 @@ async def seed_connectors() -> None:
 
     async with async_session() as session:
         service = ConnectorManagementService(session)
-        for conf in DEMO_CONNECTORS:
+        for conf in demo_connectors():
             exists = (await session.execute(text("SELECT 1 FROM connector_configurations WHERE name = :n"),
                                             {"n": conf["name"]})).first()
             if exists:

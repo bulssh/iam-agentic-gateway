@@ -7,7 +7,7 @@ l'historique des demandes (provisioning_operations). Le schéma doit exister
 n'existent que dans les systèmes cibles.
 
 Usage :
-    DATABASE_URL=postgresql+asyncpg://gateway:gateway@localhost:5434/gateway \\
+    DATABASE_URL=postgresql+asyncpg://gateway:$GATEWAY_DB_PASSWORD@localhost:5434/gateway \\
         python scripts/load_synthetic_data.py [--data datasets/synthetic] [--reset]
 
 --reset vide d'abord les tables chargées par ce script (et les données qui en dépendent).
@@ -24,7 +24,7 @@ from pathlib import Path
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
-DEFAULT_URL = "postgresql+asyncpg://gateway:gateway@localhost:5434/gateway"
+DEFAULT_URL = "postgresql+asyncpg://gateway@localhost:5434/gateway"  # mot de passe : GATEWAY_DB_PASSWORD (.env)
 LOADED_TABLES = ["identity_entitlements", "identities", "business_roles", "sod_rules"]
 
 

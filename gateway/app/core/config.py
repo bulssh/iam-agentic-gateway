@@ -29,14 +29,14 @@ class Settings(BaseSettings):
 
     # Database
     DATABASE_URL: str = Field(
-        default="postgresql+asyncpg://gateway:gateway@localhost:5434/gateway"
+        default="postgresql+asyncpg://gateway@localhost:5434/gateway"
     )
     REDIS_URL: str = Field(default="redis://localhost:6379/0")
 
     # MidPoint - Hub central IAM
     MIDPOINT_URL: str = Field(default="http://midpoint-core:8080/midpoint")
     MIDPOINT_USER: str = Field(default="administrator")
-    MIDPOINT_PASSWORD: str = Field(default="5ecr3t")
+    MIDPOINT_PASSWORD: str = Field(default="")  # aucun mot de passe d'usine : .env (start.sh)
     MIDPOINT_ENABLED: bool = Field(default=True)  # Use MidPoint as central hub
     MIDPOINT_VERIFY_TLS: bool = Field(default=True)  # certificat verifie en HTTPS (False seulement en labo)
 
@@ -44,18 +44,18 @@ class Settings(BaseSettings):
     LDAP_HOST: str = Field(default="localhost")
     LDAP_PORT: int = Field(default=10389)
     LDAP_BIND_DN: str = Field(default="cn=admin,dc=example,dc=com")
-    LDAP_BIND_PASSWORD: str = Field(default="secret")
+    LDAP_BIND_PASSWORD: str = Field(default="")
     LDAP_BASE_DN: str = Field(default="dc=example,dc=com")
 
     # Odoo
     ODOO_URL: str = Field(default="http://localhost:8069")
     ODOO_DB: str = Field(default="odoo")
     ODOO_USER: str = Field(default="admin")
-    ODOO_PASSWORD: str = Field(default="admin")
+    ODOO_PASSWORD: str = Field(default="")
 
     # SQL Target (Intranet)
     INTRANET_DB_URL: str = Field(
-        default="postgresql://intranet:intranet@localhost:55432/intranet"
+        default="postgresql://intranet@localhost:55432/intranet"
     )
 
     # Keycloak
