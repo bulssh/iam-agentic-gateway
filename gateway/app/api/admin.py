@@ -267,6 +267,28 @@ async def search_audit_logs(
     return await AuditService(session).search_logs(request)
 
 
+@router.post("/audit/export")
+async def export_audit_logs(
+    request: AuditSearchRequest,
+    current_user: dict = Depends(require_permission(Permission.AUDIT_READ)),
+    session=Depends(get_session)
+):
+    """Exporte le journal filtre en CSV (AUD-04) ; l'export lui-meme est trace dans le journal."""
+    from datetime import datetime, timezone
+
+    from fastapi.responses import Response
+
+    service = AuditService(session)
+    content, count = await service.export_csv(request)
+    filters = {k: v for k, v in request.model_dump(exclude={"limit", "offset"}, mode="json").items() if v}
+    await service.record(Category.SYSTEM, "audit_exported", actor=current_user.get("username"),
+                         details={"rows": count, "filters": filters})
+    name = f"journal-audit-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.csv"
+    return Response(content=content.encode("utf-8"), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"',
+                             "X-Exported-Rows": str(count)})
+
+
 @router.get("/audit/recent")
 async def get_recent_audit_logs(
     limit: int = Query(default=100, ge=1, le=500),

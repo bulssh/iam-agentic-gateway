@@ -517,6 +517,20 @@ export const searchAuditLogs = async (params: AuditSearchParams): Promise<AuditS
   return response.data
 }
 
+// Export CSV du journal filtre (AUD-04) : declenche le telechargement dans le navigateur
+export const exportAuditLogs = async (params: AuditSearchParams): Promise<number> => {
+  const response = await api.post('/admin/audit/export', { ...params, limit: undefined, offset: undefined }, { responseType: 'blob' })
+  const disposition = String(response.headers['content-disposition'] || '')
+  const name = /filename="([^"]+)"/.exec(disposition)?.[1] || 'journal-audit.csv'
+  const url = URL.createObjectURL(response.data as Blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  URL.revokeObjectURL(url)
+  return Number(response.headers['x-exported-rows'] || 0)
+}
+
 export const getRecentAuditLogs = async (
   limit?: number,
   filters: { actor_type?: ActorType; request_id?: string } = {}

@@ -21,8 +21,14 @@ FAIL_NEXT = []
 
 
 async def fake_executor(operation):
+    from app.services.request_service import ExecutionRolledBack, MidPointUnavailable
+
     if FAIL_NEXT:
-        FAIL_NEXT.pop()
+        kind = FAIL_NEXT.pop()
+        if kind == "deferred":
+            raise MidPointUnavailable("connexion refusee")
+        if kind == "rollback":
+            raise ExecutionRolledBack("odoo : acces refuse", ["odoo : compte supprime", "midpoint : role retire"], [])
         raise RuntimeError("MidPoint injoignable")
     EXECUTED.append((operation["request_type"], operation["account_id"]))
     return {"fake": True}
@@ -66,7 +72,7 @@ def env():
             await conn.execute(text("""
                 INSERT INTO identities (username, first_name, last_name, department, job_title, status, manager_id)
                 SELECT u, 'Prenom', initcap(u), 'Finance', 'Comptable', 'active', (SELECT id FROM identities WHERE username = 'mgr')
-                FROM unnest(ARRAY['paul.martin', 'jean.petit', 'luc.roux', 'anne.morel', 'zoe.blanc', 'eve.mobile']) AS u
+                FROM unnest(ARRAY['paul.martin', 'jean.petit', 'luc.roux', 'anne.morel', 'zoe.blanc', 'eve.mobile', 'tom.report', 'ines.annul']) AS u
             """))
         async with AsyncSession(engine) as session:
             await ensure_bootstrap_admin(session)
@@ -210,6 +216,33 @@ def test_echec_d_execution_puis_relance(env):
     assert client.post(f"/api/v1/requests/{req['id']}/execute", headers=auth(t["mgr"])).status_code == 403
     r = client.post(f"/api/v1/requests/{req['id']}/execute", headers=auth(t["ing"]))
     assert r.status_code == 200 and r.json()["status"] == "SUCCESS"
+
+
+def test_midpoint_injoignable_execution_reportee_puis_relancee(env):
+    """PRV-06 : la demande approuvee reste APPROVED (rien d'ecrit) et sera executee au retour de MidPoint."""
+    client, t = env
+    r = client.post("/api/v1/requests/", headers=auth(t["ing"]), json={"request_type": "leaver", "account_id": "tom.report"})
+    req = r.json()
+    FAIL_NEXT.append("deferred")
+    r = client.post(f"/api/v1/workflow/instances/{req['workflow']['id']}/approve", headers=auth(t["rh"]), json={})
+    body = r.json()
+    assert body["status"] == "APPROVED" and body["workflow"]["status"] == "approved"
+    assert body["error_message"].startswith("MidPoint injoignable : execution reportee")
+    r = client.post(f"/api/v1/requests/{req['id']}/execute", headers=auth(t["ing"]))
+    assert r.json()["status"] == "SUCCESS" and r.json()["error_message"] is None
+
+
+def test_echec_d_une_cible_etapes_annulees(env):
+    """PRV-05 : statut ROLLED_BACK, etapes annulees listees, demande relancable."""
+    client, t = env
+    r = client.post("/api/v1/requests/", headers=auth(t["ing"]), json={"request_type": "leaver", "account_id": "ines.annul"})
+    req = r.json()
+    FAIL_NEXT.append("rollback")
+    r = client.post(f"/api/v1/workflow/instances/{req['workflow']['id']}/approve", headers=auth(t["rh"]), json={})
+    body = r.json()
+    assert body["status"] == "ROLLED_BACK" and "odoo : compte supprime" in body["error_message"]
+    r = client.post(f"/api/v1/requests/{req['id']}/execute", headers=auth(t["ing"]))
+    assert r.json()["status"] == "SUCCESS"
 
 
 def test_circuit_modifiable_par_l_admin_seulement(env):

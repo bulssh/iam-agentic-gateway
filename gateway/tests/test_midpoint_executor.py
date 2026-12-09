@@ -37,6 +37,8 @@ class FakeMidPoint:
         self.calls.append((request.operation.value, request.account_id))
         if request.operation.value == "create":
             self.users.add(request.account_id)
+        if request.operation.value == "delete":
+            self.users.discard(request.account_id)
         return {"success": True, "oid": "u-1"}
 
 
@@ -51,7 +53,7 @@ async def details(names):
     return {n: ROLES[n] for n in names if n in ROLES}
 
 
-async def fake_propagate(request_type, account, person, granted, revoked=()):
+async def fake_propagate(request_type, account, person, granted, revoked=(), undo=None):
     PROPAGATED.append((request_type, account, sorted(granted), sorted(revoked)))
     return {"odoo": "ok"}
 
@@ -118,3 +120,34 @@ def test_depart_desactive_dans_les_applications():
     run({"request_type": "leaver", "account_id": "paul.leroy", "input_attributes": {}}, mp,
         {"username": "paul.leroy", "roles": ["employe"]})
     assert ("disable", "paul.leroy") in mp.calls and PROPAGATED == [("leaver", "paul.leroy", [], [])]
+
+
+def test_echec_d_une_cible_defait_midpoint():
+    from app.services.request_service import ExecutionRolledBack
+
+    async def refusing(request_type, account, person, granted, revoked=(), undo=None):
+        raise RuntimeError("odoo : acces refuse")
+
+    mp = FakeMidPoint()
+
+    async def load(username):
+        return None
+    with pytest.raises(ExecutionRolledBack) as err:
+        asyncio.run(midpoint_executor({"request_type": "joiner", "account_id": "elodie.durand",
+                                       "input_attributes": {"roles": ["employe"]}},
+                                      service=mp, load_identity=load, role_details=details, propagate=refusing))
+    assert ("remove", "elodie.durand", "employe") in mp.calls and ("delete", "elodie.durand") in mp.calls
+    assert "elodie.durand" not in mp.users and "odoo : acces refuse" in str(err.value)
+
+
+def test_midpoint_injoignable_rien_n_est_tente():
+    from app.services.request_service import MidPointUnavailable
+
+    mp = FakeMidPoint()
+
+    async def down():
+        return False
+    mp.is_available = down
+    with pytest.raises(MidPointUnavailable):
+        run({"request_type": "joiner", "account_id": "elodie.durand", "input_attributes": {"roles": ["employe"]}}, mp)
+    assert mp.calls == [] and PROPAGATED == []

@@ -44,6 +44,7 @@ const STATUS_LABELS: Record<string, { label: string; className: string }> = {
   IN_PROGRESS: { label: 'En cours', className: 'badge-info' },
   SUCCESS: { label: 'Executee', className: 'badge-success' },
   FAILED: { label: 'Echec execution', className: 'badge-danger' },
+  ROLLED_BACK: { label: 'Echec, etapes annulees', className: 'badge-danger' },
   REJECTED: { label: 'Refusee / close', className: 'badge-danger' },
 }
 
@@ -277,7 +278,11 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
 
         <TargetsReport result={data.execution_result} />
 
-        {data.error_message && <div className="bg-red-50 text-red-700 p-3 rounded text-sm">{data.error_message}</div>}
+        {data.error_message && (
+          <div className={`${data.status === 'APPROVED' ? 'bg-amber-50 text-amber-800' : 'bg-red-50 text-red-700'} p-3 rounded text-sm`}>
+            {data.error_message}
+          </div>
+        )}
         {error && <div className="bg-red-50 text-red-700 p-3 rounded text-sm">{error}</div>}
 
         {canDecide && (
@@ -298,7 +303,7 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
           {wf?.status === 'pending' && (isRequester || can('workflow:admin')) && (
             <button className="btn-secondary" onClick={() => confirm('Annuler cette demande ?') && cancel.mutate()}>Annuler la demande</button>
           )}
-          {data.status === 'FAILED' && can('identities:write') && (
+          {(data.status === 'FAILED' || data.status === 'ROLLED_BACK') && can('identities:write') && (
             <button className="btn-secondary" disabled={retry.isPending} onClick={() => retry.mutate()}>
               {retry.isPending ? 'Execution en cours...' : "Relancer l'execution"}
             </button>

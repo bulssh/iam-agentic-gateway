@@ -28,6 +28,9 @@ from app.services.workflow_engine import RequestType, WorkflowEngine, WorkflowEr
 
 logger = structlog.get_logger()
 
+# Message d'une demande approuvee dont l'execution attend le retour de MidPoint (mode degrade, PRV-06)
+DEFERRED_PREFIX = "MidPoint injoignable : execution reportee, relancee automatiquement a son retour."
+
 OPERATION_TYPES = {
     RequestType.JOINER: "CREATE",
     RequestType.MOVER: "UPDATE",
@@ -120,6 +123,33 @@ def _entitlements(details: Dict[str, Dict[str, Any]], roles: List[str]) -> List[
     return sorted({e for role in roles for e in (details.get(role) or {}).get("entitlements", [])})
 
 
+class MidPointUnavailable(RuntimeError):
+    """MidPoint ne repond pas : l'execution est reportee (mode degrade, PRV-06)."""
+
+
+class ExecutionRolledBack(RuntimeError):
+    """Une etape a echoue : les etapes deja faites ont ete defaites (PRV-05)."""
+
+    def __init__(self, error: str, undone: List[str], not_undone: List[str]):
+        message = f"Echec : {error}. Etapes annulees : {', '.join(undone) or 'aucune'}"
+        if not_undone:
+            message += f". A verifier, annulation impossible : {', '.join(not_undone)}"
+        super().__init__(message)
+        self.undone, self.not_undone = undone, not_undone
+
+
+async def _rollback(undo: List[tuple]) -> tuple:
+    undone, not_undone = [], []
+    for label, action in reversed(undo):
+        try:
+            await action()
+            undone.append(label)
+        except Exception as exc:  # on continue : chaque etape est tentee
+            logger.error("Annulation impossible", step=label, error=str(exc))
+            not_undone.append(label)
+    return undone, not_undone
+
+
 async def midpoint_executor(operation: Dict[str, Any], service=None, load_identity=None,
                             role_details=None, propagate=None) -> Dict[str, Any]:
     """Execute l'operation approuvee : MidPoint (identite, annuaire LDAP) puis applications.
@@ -129,6 +159,10 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
     de MidPoint y est creee depuis le miroir avant un droit ponctuel, une mutation ou un depart ;
     une arrivee deja presente (relance apres un echec partiel) n'est pas recreee.
     Odoo, Keycloak et l'intranet sont ensuite alimentes par la gateway (target_propagation).
+
+    MidPoint injoignable avant toute ecriture : MidPointUnavailable (execution reportee, PRV-06).
+    Echec d'une etape : les etapes deja faites sont defaites dans l'ordre inverse, puis
+    ExecutionRolledBack (PRV-05) ; la demande peut etre relancee.
     """
     from app.models.provision import OperationType, ProvisioningRequest
     from app.services import target_propagation
@@ -146,13 +180,22 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
             "title": data.get("job_title"), "manager": data.get("manager"),
         }.items() if v
     }
-    service = service or await get_midpoint_provision_service()
+    try:
+        service = service or await get_midpoint_provision_service()
+        available = getattr(service, "is_available", None)
+        if available is not None and not await available():
+            raise MidPointUnavailable("MidPoint ne repond pas")
+    except MidPointUnavailable:
+        raise
+    except Exception as exc:
+        raise MidPointUnavailable(str(exc)[:200]) from exc
+
     account_id = operation["account_id"]
     requested = list(data.get("roles") or [])
     removed_roles = list(data.get("roles_to_remove") or [])
     person = {k: data.get(k) for k in ("first_name", "last_name", "email", "department", "job_title")}
     held: List[str] = []  # roles deja portes (miroir), pour ne pas retirer un droit encore justifie
-    result: Dict[str, Any] = {}
+    undo: List[tuple] = []
 
     identity = None
     if request_type != RequestType.JOINER:
@@ -166,6 +209,10 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
 
     details = await role_details(sorted(set(requested) | set(removed_roles) | set(held)))
 
+    async def mp(op_type, attrs=None) -> Dict[str, Any]:
+        return await service.execute(ProvisioningRequest(
+            operation=op_type, target_systems=[], account_id=account_id, attributes=attrs or {}))
+
     async def assign(roles: List[str]) -> List[str]:
         done = []
         for role in roles:
@@ -174,55 +221,65 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
             await service.ensure_role(role, info.get("description") or f"Role metier {role}",
                                       ldap_groups=ldap_groups)
             if await service.assign_role(account_id, role):
+                undo.append((f"midpoint : role {role} retire", lambda r=role: service.remove_role(account_id, r)))
                 done.append(role)
         return done
 
-    exists = await service.user_exists(account_id)
-    granted_roles = list(requested)
-    if request_type == RequestType.JOINER:
-        if exists:
-            result = {"success": True, "account_id": account_id, "message": "Deja present dans MidPoint"}
-        else:
-            result = await service.execute(ProvisioningRequest(
-                operation=OperationType.CREATE, target_systems=[], account_id=account_id, attributes=attributes))
-        output = {"midpoint": result, "assigned_roles": await assign(requested)}
-        output["targets"] = await propagate("joiner", account_id, person, _entitlements(details, requested))
-        return output
+    try:
+        exists = await service.user_exists(account_id)
+        granted_roles = list(requested)
+        if request_type == RequestType.JOINER:
+            if exists:
+                result = {"success": True, "account_id": account_id, "message": "Deja present dans MidPoint"}
+            else:
+                result = await mp(OperationType.CREATE, attributes)
+                undo.append(("midpoint : utilisateur supprime (et son compte LDAP)",
+                             lambda: mp(OperationType.DELETE)))
+            output = {"midpoint": result, "assigned_roles": await assign(requested)}
+            output["targets"] = await propagate("joiner", account_id, person, _entitlements(details, requested),
+                                                undo=undo)
+            return output
 
-    if not exists:
-        if not identity:
-            raise RuntimeError(f"Identite inconnue du miroir et de MidPoint : {account_id}")
-        await service.execute(ProvisioningRequest(
-            operation=OperationType.CREATE, target_systems=[], account_id=account_id, attributes={
+        if not exists:
+            if not identity:
+                raise RuntimeError(f"Identite inconnue du miroir et de MidPoint : {account_id}")
+            await mp(OperationType.CREATE, {
                 k: v for k, v in {
                     "firstname": identity.get("first_name"), "lastname": identity.get("last_name"),
                     "email": identity.get("email"), "department": identity.get("department"),
                     "title": identity.get("job_title"), "employee_id": identity.get("employee_id"),
-                }.items() if v}))
-        kept = [r for r in held if r not in removed_roles]
-        await assign(kept)
-        if request_type != RequestType.LEAVER:
-            granted_roles = kept + [r for r in requested if r not in kept]
+                }.items() if v})
+            undo.append(("midpoint : utilisateur supprime", lambda: mp(OperationType.DELETE)))
+            kept = [r for r in held if r not in removed_roles]
+            await assign(kept)
+            if request_type != RequestType.LEAVER:
+                granted_roles = kept + [r for r in requested if r not in kept]
 
-    if request_type == RequestType.ACCESS:
-        output = {"assigned_roles": await assign(requested)}
-        output["targets"] = await propagate("access", account_id, person, _entitlements(details, granted_roles))
-        return output
+        if request_type == RequestType.ACCESS:
+            output = {"assigned_roles": await assign(requested)}
+            output["targets"] = await propagate("access", account_id, person,
+                                                _entitlements(details, granted_roles), undo=undo)
+            return output
 
-    op_type = {RequestType.MOVER: OperationType.UPDATE, RequestType.LEAVER: OperationType.DISABLE}[request_type]
-    result = await service.execute(ProvisioningRequest(
-        operation=op_type, target_systems=[], account_id=account_id, attributes=attributes,
-    ))
-    if request_type == RequestType.LEAVER:
-        return {"midpoint": result, "targets": await propagate("leaver", account_id, person, [])}
-    await assign(requested)
-    for role in removed_roles:
-        await service.remove_role(account_id, role)
-    remaining = [r for r in held if r not in removed_roles] + requested
-    still = set(_entitlements(details, remaining))
-    revoked = [e for e in _entitlements(details, removed_roles) if e not in still]
-    return {"midpoint": result,
-            "targets": await propagate("mover", account_id, person, _entitlements(details, granted_roles), revoked)}
+        if request_type == RequestType.LEAVER:
+            result = await mp(OperationType.DISABLE, attributes)
+            undo.append(("midpoint : utilisateur reactive", lambda: mp(OperationType.ENABLE)))
+            return {"midpoint": result, "targets": await propagate("leaver", account_id, person, [], undo=undo)}
+
+        result = await mp(OperationType.UPDATE, attributes)
+        await assign(requested)
+        for role in removed_roles:
+            await service.remove_role(account_id, role)
+            undo.append((f"midpoint : role {role} rendu", lambda r=role: service.assign_role(account_id, r)))
+        remaining = [r for r in held if r not in removed_roles] + requested
+        still = set(_entitlements(details, remaining))
+        revoked = [e for e in _entitlements(details, removed_roles) if e not in still]
+        return {"midpoint": result,
+                "targets": await propagate("mover", account_id, person, _entitlements(details, granted_roles),
+                                           revoked, undo=undo)}
+    except Exception as exc:
+        undone, not_undone = await _rollback(undo)
+        raise ExecutionRolledBack(str(exc)[:300], undone, not_undone) from exc
 
 
 class RequestService:
@@ -431,7 +488,7 @@ class RequestService:
         operation = await self.get(operation_id)
         if operation is None:
             raise WorkflowError("Demande introuvable", 404)
-        if operation["status"] not in ("APPROVED", "FAILED"):
+        if operation["status"] not in ("APPROVED", "FAILED", "ROLLED_BACK"):
             raise WorkflowError(f"Execution impossible au statut {operation['status']}")
         if not operation["workflow"] or operation["workflow"]["status"] != "approved":
             raise WorkflowError("La demande n'a pas ete approuvee", 403)
@@ -442,14 +499,28 @@ class RequestService:
         await self.session.commit()
         try:
             result = await self.executor(operation)
-        except Exception as exc:  # MidPoint indisponible, refus de la cible...
-            logger.error("Execution en echec", operation_id=operation_id, error=str(exc))
-            await self._set_status(operation_id, "FAILED", error=str(exc)[:1000])
+        except MidPointUnavailable as exc:  # mode degrade (PRV-06) : rien n'a ete ecrit, execution reportee
+            logger.warning("MidPoint injoignable : execution reportee", operation_id=operation_id, error=str(exc))
+            await self._set_status(operation_id, "APPROVED", error=f"{DEFERRED_PREFIX} {str(exc)[:300]}")
             await self.session.commit()
             await AuditService(self.session).record(
-                Category.PROVISION, f"{operation['request_type']}_execution_failed", actor="gateway",
-                actor_type=ActorType.SYSTEM, severity="ERROR", status="failed", operation_id=operation_id,
+                Category.PROVISION, f"{operation['request_type']}_execution_deferred", actor="gateway",
+                actor_type=ActorType.SYSTEM, severity="WARNING", status="deferred", operation_id=operation_id,
                 account_id=operation["account_id"], target_system="MIDPOINT", details={"error": str(exc)[:500]},
+            )
+            return await self.get(operation_id)
+        except Exception as exc:  # refus d'une cible... (etapes deja faites defaites : PRV-05)
+            rolled_back = isinstance(exc, ExecutionRolledBack)
+            logger.error("Execution en echec", operation_id=operation_id, error=str(exc))
+            await self._set_status(operation_id, "ROLLED_BACK" if rolled_back else "FAILED", error=str(exc)[:1000])
+            await self.session.commit()
+            await AuditService(self.session).record(
+                Category.PROVISION,
+                f"{operation['request_type']}_execution_" + ("rolled_back" if rolled_back else "failed"),
+                actor="gateway", actor_type=ActorType.SYSTEM, severity="ERROR", status="failed",
+                operation_id=operation_id, account_id=operation["account_id"], target_system="MIDPOINT",
+                details={"error": str(exc)[:500], "undone": getattr(exc, "undone", None),
+                         "not_undone": getattr(exc, "not_undone", None)},
             )
             return await self.get(operation_id)
         else:
@@ -497,6 +568,33 @@ class RequestService:
                 "result": json.dumps(result, default=str) if result is not None else None,
             },
         )
+
+
+async def replay_deferred_executions() -> List[str]:
+    """Tache planifiee (mode degrade, PRV-06) : execute les demandes approuvees en attente de MidPoint.
+
+    S'arrete a la premiere qui est encore reportee : MidPoint n'est pas revenu, inutile d'insister.
+    """
+    from app.core.database import async_session
+
+    async with async_session() as session:
+        if await AuditService(session).get_system_state("provisioning_enabled", "true") == "false":
+            return []
+        rows = (await session.execute(text("""
+            SELECT o.id FROM provisioning_operations o
+            JOIN workflow_instances w ON w.operation_id = o.id AND w.status = 'approved'
+            WHERE o.status = 'APPROVED' ORDER BY o.updated_at
+        """))).all()
+    done = []
+    for row in rows:
+        async with async_session() as session:
+            result = await RequestService(session).execute(str(row.id))
+        if result and result["status"] == "APPROVED":
+            break
+        done.append(str(row.id))
+    if done:
+        logger.info("Demandes reportees executees", count=len(done))
+    return done
 
 
 async def expire_overdue_requests() -> None:

@@ -250,6 +250,44 @@ class AuditService:
         )
         return {"total": int(total), "results": [_row_to_dict(r) for r in rows]}
 
+    EXPORT_LIMIT = 50000
+    EXPORT_FIELDS = ["seq", "created_at", "event_type", "action", "severity", "status", "actor", "actor_type",
+                     "on_behalf_of", "account_id", "target_system", "operation_id", "request_id", "actor_ip",
+                     "details", "prev_hash", "entry_hash"]
+
+    async def export_csv(self, request: AuditSearchRequest) -> tuple[str, int]:
+        """Journal filtre au format CSV pour un auditeur (AUD-04), du plus ancien au plus recent.
+
+        Les empreintes prev_hash / entry_hash permettent de reverifier la chaine hors de la gateway.
+        Une cellule commencant par = + - @ est prefixee d'une apostrophe (injection de formule).
+        """
+        import csv
+        import io
+        import json as _json
+
+        result = await self.search(
+            text_query=request.query, categories=request.event_types, actor=request.actor,
+            actor_type=request.actor_type, request_id=request.request_id, account_id=request.account_id,
+            operation_id=request.operation_id, start=request.start_date, end=request.end_date,
+            limit=self.EXPORT_LIMIT, offset=0,
+        )
+        rows = sorted(result["results"], key=lambda r: r.get("seq") or 0)
+
+        def cell(value: Any) -> str:
+            if value is None:
+                return ""
+            if isinstance(value, (dict, list)):
+                value = _json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
+            value = str(value)
+            return "'" + value if value[:1] in ("=", "+", "-", "@", "\t", "\r") else value
+
+        buffer = io.StringIO()
+        writer = csv.writer(buffer, delimiter=";", lineterminator="\r\n")
+        writer.writerow(self.EXPORT_FIELDS)
+        for row in rows:
+            writer.writerow([cell(row.get(field)) for field in self.EXPORT_FIELDS])
+        return "\ufeff" + buffer.getvalue(), len(rows)  # BOM : accents corrects a l'ouverture dans Excel
+
     async def search_logs(self, request: AuditSearchRequest) -> Dict[str, Any]:
         result = await self.search(
             text_query=request.query, categories=request.event_types, actor=request.actor,
