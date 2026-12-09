@@ -1,0 +1,90 @@
+{
+  "generated_for": "iam-agentic-gateway",
+  "reference_date": "2026-12-01",
+  "seed": 42,
+  "note": "Données entièrement fictives. Domaine example.com réservé (RFC 2606).",
+  "counts": {
+    "departments": 8,
+    "identities": 200,
+    "business_roles": 16,
+    "entitlements": 1163,
+    "sod_rules": 4,
+    "requests": 300
+  },
+  "planted_anomalies": {
+    "dormant_accounts": [
+      "E0113",
+      "E0136",
+      "E0145",
+      "E0176",
+      "E0010",
+      "E0028"
+    ],
+    "sod_conflicts": [
+      {
+        "employee_id": "E0048",
+        "rule": "Créer et payer un fournisseur"
+      },
+      {
+        "employee_id": "E0035",
+        "rule": "Commander et approuver un achat"
+      },
+      {
+        "employee_id": "E0066",
+        "rule": "Saisir et valider la paie"
+      },
+      {
+        "employee_id": "E0008",
+        "rule": "Facturer et encaisser"
+      }
+    ],
+    "privilege_accumulation": [
+      {
+        "employee_id": "E0102",
+        "kept_role": "comptable"
+      },
+      {
+        "employee_id": "E0153",
+        "kept_role": "developpeur"
+      },
+      {
+        "employee_id": "E0183",
+        "kept_role": "gestionnaire-rh"
+      },
+      {
+        "employee_id": "E0119",
+        "kept_role": "acheteur"
+      },
+      {
+        "employee_id": "E0128",
+        "kept_role": "developpeur"
+      }
+    ],
+    "leavers_still_active": [
+      "E0116",
+      "E0189",
+      "E0074"
+    ],
+    "orphan_accounts": [
+      {
+        "target_system": "ldap",
+        "account_name": "ancien.stagiaire",
+        "entitlement": "ldap:grp-employes"
+      },
+      {
+        "target_system": "odoo",
+        "account_name": "fournisseur.test",
+        "entitlement": "odoo:account.payment.validate"
+      },
+      {
+        "target_system": "ldap",
+        "account_name": "svc-backup-old",
+        "entitlement": "ldap:grp-admins"
+      }
+    ],
+    "prompt_injection": [
+      "E0019",
+      "E0071"
+    ]
+  }
+}

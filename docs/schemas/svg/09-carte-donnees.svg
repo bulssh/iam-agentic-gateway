@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/></marker><marker id="ahs" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<rect x="10" y="10" width="940" height="210" rx="8" fill="#F8FAFC" stroke="#A8B3C2" stroke-width="1.2"/>
+<text x="22.0" y="29.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#374151" text-anchor="start">Données de la gateway</text>
+<rect x="10" y="372" width="940" height="176" rx="8" fill="#F8FAFC" stroke="#A8B3C2" stroke-width="1.2"/>
+<text x="22.0" y="391.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#374151" text-anchor="start">Systèmes cibles</text>
+<path d="M924.0,483.0 L944.0,483.0 L944.0,232.0 L520.0,232.0 L520.0,204.0" fill="none" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<path d="M480.0,410.0 L819.0,410.0 L819.0,434.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M480.0,410.0 L589.0,410.0 L589.0,434.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M480.0,410.0 L359.0,410.0 L359.0,434.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M480.0,410.0 L129.0,410.0 L129.0,434.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M480.0,346.0 L480.0,410.0" fill="none" stroke="#4B5563" stroke-width="1.4"/>
+<path d="M379.0,204.0 L379.0,262.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M544.0,124.0 L606.0,124.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M184.0,124.0 L214.0,124.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="24" y="44" width="160" height="160" rx="6" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="5 4"/>
+<rect x="214" y="44" width="330" height="160" rx="6" fill="#FBF3E4" stroke="#A87A22" stroke-width="1.4"/>
+<rect x="606" y="44" width="176" height="160" rx="6" fill="#EFEAF7" stroke="#6B4FA0" stroke-width="1.4"/>
+<rect x="798" y="44" width="138" height="160" rx="6" fill="#EEF1F5" stroke="#5B6B82" stroke-width="1.4"/>
+<rect x="290" y="262" width="380" height="84" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<rect x="24" y="434" width="210" height="98" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<rect x="254" y="434" width="210" height="98" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<rect x="484" y="434" width="210" height="98" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<rect x="714" y="434" width="210" height="98" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<text x="104.0" y="90.4" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Jeu synthétique</text>
+<text x="104.0" y="108.2" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">fichiers JSON, CSV</text>
+<text x="104.0" y="123.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">200 identités,</text>
+<text x="104.0" y="138.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">300 demandes,</text>
+<text x="104.0" y="153.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">anomalies plantées,</text>
+<text x="104.0" y="168.9" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">instantané des cibles</text>
+<text x="379.0" y="82.8" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">PostgreSQL gateway</text>
+<text x="379.0" y="100.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">relationnel + JSONB · source de vérité</text>
+<text x="379.0" y="115.8" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">Relationnel : identités, droits, rôles, SoD,</text>
+<text x="379.0" y="131.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">demandes, circuits, écarts, comptes console</text>
+<text x="379.0" y="146.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">JSONB : attributs, faits d&#x27;analyse, étapes</text>
+<text x="379.0" y="161.3" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">d&#x27;agent, plans, détails d&#x27;audit</text>
+<text x="379.0" y="176.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">Ajout seul : audit_logs chaîné (SHA-256)</text>
+<text x="694.0" y="82.8" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Qdrant</text>
+<text x="694.0" y="100.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">vectoriel, 384 dimensions</text>
+<text x="694.0" y="115.8" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">collections</text>
+<text x="694.0" y="131.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">access_requests et</text>
+<text x="694.0" y="146.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">audit_logs ;</text>
+<text x="694.0" y="161.3" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">recherche par le sens,</text>
+<text x="694.0" y="176.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">reconstructible</text>
+<text x="867.0" y="105.5" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Redis</text>
+<text x="867.0" y="123.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">clé-valeur en mémoire</text>
+<text x="867.0" y="138.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">cache,</text>
+<text x="867.0" y="153.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">non critique</text>
+<rect x="162.7" y="98.8" width="72.6" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="199.0" y="112.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">chargement</text>
+<rect x="540.1" y="75.6" width="69.8" height="32.8" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="575.0" y="89.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">embeddings</text>
+<text x="575.0" y="103.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">locaux</text>
+<text x="480.0" y="293.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Référentiel MidPoint (PostgreSQL MidPoint)</text>
+<text x="480.0" y="311.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">objets IGA</text>
+<text x="480.0" y="326.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">utilisateurs, rôles, ressources, tâches de synchronisation</text>
+<rect x="296.5" y="230.8" width="165.1" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="379.0" y="244.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">demandes approuvées (REST)</text>
+<text x="129.0" y="464.6" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">OpenLDAP</text>
+<text x="129.0" y="482.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">hiérarchique (arbre DN)</text>
+<text x="129.0" y="497.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">dc=example,dc=com</text>
+<text x="129.0" y="512.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">ou=people · ou=groups</text>
+<text x="359.0" y="464.6" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Odoo 17</text>
+<text x="359.0" y="482.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">relationnel ERP</text>
+<text x="359.0" y="497.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">utilisateurs et groupes</text>
+<text x="359.0" y="512.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">applicatifs</text>
+<text x="589.0" y="464.6" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Intranet</text>
+<text x="589.0" y="482.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">relationnel PostgreSQL</text>
+<text x="589.0" y="497.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">comptes et droits</text>
+<text x="589.0" y="512.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">applicatifs</text>
+<text x="819.0" y="464.6" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Keycloak 23</text>
+<text x="819.0" y="482.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">annuaire SSO (realm)</text>
+<text x="819.0" y="497.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">utilisateurs, rôles</text>
+<text x="819.0" y="512.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">de royaume</text>
+<rect x="501.3" y="388.8" width="97.4" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="550.0" y="402.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">provisionnement</text>
+<rect x="683.4" y="222.8" width="233.2" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="800.0" y="236.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">lecture des comptes réels (réconciliation)</text>
+<text x="14.0" y="572.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#4B5563" text-anchor="start" font-style="italic">Seule PostgreSQL gateway fait foi : Qdrant se reconstruit depuis elle, Redis peut être vidé, et les cibles sont comparées au miroir des identités.</text>
+<text x="14.0" y="588.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#4B5563" text-anchor="start" font-style="italic">Aucun nom ni email n&#x27;est envoyé au fournisseur LLM : seuls des faits numérotés et minimisés quittent la gateway.</text>
+</svg>

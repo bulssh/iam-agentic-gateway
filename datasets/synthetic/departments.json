@@ -1,0 +1,42 @@
+[
+  {
+    "code": "FIN",
+    "name": "Comptabilité",
+    "manager": "E0001"
+  },
+  {
+    "code": "PUR",
+    "name": "Achats",
+    "manager": "E0029"
+  },
+  {
+    "code": "HR",
+    "name": "Ressources humaines",
+    "manager": "E0049"
+  },
+  {
+    "code": "IT",
+    "name": "Informatique",
+    "manager": "E0067"
+  },
+  {
+    "code": "SAL",
+    "name": "Ventes",
+    "manager": "E0097"
+  },
+  {
+    "code": "MKT",
+    "name": "Marketing",
+    "manager": "E0137"
+  },
+  {
+    "code": "LOG",
+    "name": "Logistique",
+    "manager": "E0159"
+  },
+  {
+    "code": "DIR",
+    "name": "Direction",
+    "manager": "E0193"
+  }
+]

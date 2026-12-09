@@ -1,0 +1,6541 @@
+{
+ "ldap": [
+  {
+   "account_name": "julie.bernard",
+   "email": "julie.bernard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "manon.bernard",
+   "email": "manon.bernard.old@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "pierre.lefebvre",
+   "email": "pierre.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "thomas.francois",
+   "email": "thomas.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "lucas.bonnet",
+   "email": "lucas.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "nadia.petit",
+   "email": "nadia.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "amina.meyer",
+   "email": "amina.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "nathalie.durand",
+   "email": "nathalie.durand@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "eric.lefevre",
+   "email": "eric.lefevre@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "manon.garcia",
+   "email": "manon.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "sarah.mercier",
+   "email": "sarah.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "lucas.lefevre",
+   "email": "lucas.lefevre@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "emma.meyer",
+   "email": "emma.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "lucas.martinez",
+   "email": "lucas.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "yasmine.thomas",
+   "email": "yasmine.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "karim.roux",
+   "email": "karim.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "nathan.haddad",
+   "email": "nathan.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "paul.leroy",
+   "email": "paul.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "francois.bonnet",
+   "email": "francois.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "laura.nguyen",
+   "email": "laura.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "julie.moreau",
+   "email": "julie.moreau@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "olivier.robert",
+   "email": "olivier.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "sophie.bertrand",
+   "email": "sophie.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "nathalie.roux",
+   "email": "nathalie.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "antoine.bonnet",
+   "email": "antoine.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "isabelle.laurent",
+   "email": "isabelle.laurent@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "isabelle.meyer",
+   "email": "isabelle.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "lucas.diallo",
+   "email": "lucas.diallo@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "yasmine.haddad",
+   "email": "yasmine.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "theo.thomas",
+   "email": "theo.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "claire.robert",
+   "email": "claire.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "laura.benali",
+   "email": "laura.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "olivier.bonnet",
+   "email": "olivier.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "louis.fournier",
+   "email": "louis.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "sophie.francois",
+   "email": "sophie.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "nadia.bernard",
+   "email": "nadia.bernard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "thomas.martin",
+   "email": "thomas.martin@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "emma.dubois",
+   "email": "emma.dubois@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "theo.roux",
+   "email": "theo.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "laura.silva",
+   "email": "laura.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "mehdi.lefebvre",
+   "email": "mehdi.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "amina.bonnet",
+   "email": "amina.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "sarah.thomas",
+   "email": "sarah.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "theo.lefebvre",
+   "email": "theo.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "rayan.laurent",
+   "email": "rayan.laurent@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "samir.rossi",
+   "email": "samir.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "camille.richard",
+   "email": "camille.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes",
+    "ldap:grp-finance"
+   ]
+  },
+  {
+   "account_name": "mehdi.haddad",
+   "email": "mehdi.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "lucas.mercier",
+   "email": "lucas.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "pierre.haddad",
+   "email": "pierre.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "chloe.kowalski",
+   "email": "chloe.kowalski@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "anne.nguyen",
+   "email": "anne.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "isabelle.richard",
+   "email": "isabelle.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "emma.david",
+   "email": "emma.david@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "francois.meyer",
+   "email": "francois.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "francois.silva",
+   "email": "francois.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "yasmine.david",
+   "email": "yasmine.david@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "julien.martinez",
+   "email": "julien.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "eric.silva",
+   "email": "eric.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "isabelle.bertrand",
+   "email": "isabelle.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "sofia.vincent",
+   "email": "sofia.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "julien.schmitt",
+   "email": "julien.schmitt@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "pierre.fournier",
+   "email": "pierre.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "julie.petit",
+   "email": "julie.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "antoine.meyer",
+   "email": "antoine.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "paul.nguyen",
+   "email": "paul.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "rayan.roux",
+   "email": "rayan.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-admins",
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "paul.simon",
+   "email": "paul.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "pierre.martin",
+   "email": "pierre.martin@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "nathalie.dubois",
+   "email": "nathalie.dubois@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "rayan.leroy",
+   "email": "rayan.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "amina.michel",
+   "email": "amina.michel@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-admins",
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "amina.rossi",
+   "email": "amina.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-admins",
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "theo.simon",
+   "email": "theo.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "hugo.girard",
+   "email": "hugo.girard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-admins",
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "maxime.simon",
+   "email": "maxime.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "anne.garcia",
+   "email": "anne.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-admins",
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "thomas.garcia",
+   "email": "thomas.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "maxime.robert",
+   "email": "maxime.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "nathalie.girard",
+   "email": "nathalie.girard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "francois.bertrand",
+   "email": "francois.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "amina.morel",
+   "email": "amina.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "lina.silva",
+   "email": "lina.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-admins",
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "camille.traore",
+   "email": "camille.traore@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "sofia.bonnet",
+   "email": "sofia.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "julie.fournier",
+   "email": "julie.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "yasmine.dupont",
+   "email": "yasmine.dupont@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "louis.lambert",
+   "email": "louis.lambert@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "julien.dupont",
+   "email": "julien.dupont@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "nathan.bonnet",
+   "email": "nathan.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "bilal.francois",
+   "email": "bilal.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "lucas.richard",
+   "email": "lucas.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "ines.david",
+   "email": "ines.david@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "clara.bernard",
+   "email": "clara.bernard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "bilal.lambert",
+   "email": "bilal.lambert@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-admins",
+    "ldap:grp-employes",
+    "ldap:grp-it"
+   ]
+  },
+  {
+   "account_name": "lina.haddad",
+   "email": "lina.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "camille.petit",
+   "email": "camille.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "sophie.martinez",
+   "email": "sophie.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "bilal.leroy",
+   "email": "bilal.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "pierre.meyer",
+   "email": "pierre.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "isabelle.bonnet",
+   "email": "isabelle.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-finance",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "anne.francois",
+   "email": "anne.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "sophie.haddad",
+   "email": "sophie.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "emma.vincent",
+   "email": "emma.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "nathalie.richard",
+   "email": "nathalie.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "clara.michel",
+   "email": "clara.michel@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "nathalie.martinez",
+   "email": "nathalie.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "lina.kowalski",
+   "email": "lina.kowalski@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "lina.benali",
+   "email": "lina.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "mehdi.diallo",
+   "email": "mehdi.diallo@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "thomas.haddad",
+   "email": "thomas.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "lea.mercier",
+   "email": "lea.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "eric.diallo",
+   "email": "eric.diallo@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "lea.richard",
+   "email": "lea.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "hugo.thomas",
+   "email": "hugo.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "bilal.morel",
+   "email": "bilal.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "paul.richard",
+   "email": "paul.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "chloe.andre",
+   "email": "chloe.andre@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-achats",
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "lea.schmitt",
+   "email": "lea.schmitt@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "julie.silva",
+   "email": "julie.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "sofia.simon",
+   "email": "sofia.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "julie.simon",
+   "email": "julie.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "julien.silva",
+   "email": "julien.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "louis.robert",
+   "email": "louis.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "julien.meyer",
+   "email": "julien.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "manon.andre",
+   "email": "manon.andre@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "emma.nguyen",
+   "email": "emma.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "claire.petit",
+   "email": "claire.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "clara.bonnet",
+   "email": "clara.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "anne.martinez",
+   "email": "anne.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "theo.richard",
+   "email": "theo.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "nicolas.schmitt",
+   "email": "nicolas.schmitt@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "claire.morel",
+   "email": "claire.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "paul.girard",
+   "email": "paul.girard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "sophie.lefebvre",
+   "email": "sophie.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-ventes"
+   ]
+  },
+  {
+   "account_name": "pierre.david",
+   "email": "pierre.david@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "claire.francois",
+   "email": "claire.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "thomas.dupont",
+   "email": "thomas.dupont@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "francois.lefevre",
+   "email": "francois.lefevre@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "rayan.rossi",
+   "email": "rayan.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "maxime.fournier",
+   "email": "maxime.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "louis.morel",
+   "email": "louis.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "hugo.lefebvre",
+   "email": "hugo.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "francois.traore",
+   "email": "francois.traore@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "antoine.garcia",
+   "email": "antoine.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "nathalie.leroy",
+   "email": "nathalie.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "antoine.leroy",
+   "email": "antoine.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "nicolas.vincent",
+   "email": "nicolas.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "paul.benali",
+   "email": "paul.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "emma.silva",
+   "email": "emma.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "nicolas.fournier",
+   "email": "nicolas.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "mehdi.meyer",
+   "email": "mehdi.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-it",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "lina.francois",
+   "email": "lina.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "eric.thomas",
+   "email": "eric.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "nathan.bertrand",
+   "email": "nathan.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "hugo.rossi",
+   "email": "hugo.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "samir.meyer",
+   "email": "samir.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-marketing"
+   ]
+  },
+  {
+   "account_name": "thomas.vincent",
+   "email": "thomas.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "emma.garcia",
+   "email": "emma.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "louis.bonnet",
+   "email": "louis.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "clara.roux",
+   "email": "clara.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "lucas.fournier",
+   "email": "lucas.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "julie.martinez",
+   "email": "julie.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "maxime.nguyen",
+   "email": "maxime.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "olivier.dubois",
+   "email": "olivier.dubois@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "thomas.silva",
+   "email": "thomas.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "maxime.silva",
+   "email": "maxime.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "samir.roux",
+   "email": "samir.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "claire.richard",
+   "email": "claire.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "yasmine.petit",
+   "email": "yasmine.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "claire.vincent",
+   "email": "claire.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "manon.martinez",
+   "email": "manon.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "julie.dupont",
+   "email": "julie.dupont@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "mehdi.thomas",
+   "email": "mehdi.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "chloe.michel",
+   "email": "chloe.michel@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "samir.haddad",
+   "email": "samir.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "julien.rossi",
+   "email": "julien.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "thomas.durand",
+   "email": "thomas.durand@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "isabelle.roux",
+   "email": "isabelle.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "bilal.rossi",
+   "email": "bilal.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "isabelle.leroy",
+   "email": "isabelle.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "nadia.nguyen",
+   "email": "nadia.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique",
+    "ldap:grp-rh"
+   ]
+  },
+  {
+   "account_name": "julien.kowalski",
+   "email": "julien.kowalski@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "nathalie.benali",
+   "email": "nathalie.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "lina.martinez",
+   "email": "lina.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "nicolas.mercier",
+   "email": "nicolas.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "anne.mercier",
+   "email": "anne.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "manon.leroy",
+   "email": "manon.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "samir.petit",
+   "email": "samir.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "clara.lambert",
+   "email": "clara.lambert@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "anne.bertrand",
+   "email": "anne.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes",
+    "ldap:grp-logistique"
+   ]
+  },
+  {
+   "account_name": "karim.richard",
+   "email": "karim.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-direction",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "lina.morel",
+   "email": "lina.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-direction",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "eric.robert",
+   "email": "eric.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-direction",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "thomas.richard",
+   "email": "thomas.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-direction",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "sarah.francois",
+   "email": "sarah.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-direction",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "antoine.andre",
+   "email": "antoine.andre@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-direction",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "sophie.lambert",
+   "email": "sophie.lambert@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-direction",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "ines.schmitt",
+   "email": "ines.schmitt@example.com",
+   "active": true,
+   "entitlements": [
+    "ldap:grp-direction",
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "ancien.stagiaire",
+   "email": null,
+   "active": true,
+   "entitlements": [
+    "ldap:grp-employes"
+   ]
+  },
+  {
+   "account_name": "svc-backup-old",
+   "email": null,
+   "active": true,
+   "entitlements": [
+    "ldap:grp-admins"
+   ]
+  }
+ ],
+ "odoo": [
+  {
+   "account_name": "julie.bernard",
+   "email": "julie.bernard@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read"
+   ]
+  },
+  {
+   "account_name": "laura.petit",
+   "email": "laura.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.read",
+    "odoo:account.payment.validate"
+   ]
+  },
+  {
+   "account_name": "manon.bernard",
+   "email": "manon.bernard@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.payment.validate",
+    "odoo:bank.statement.edit"
+   ]
+  },
+  {
+   "account_name": "pierre.lefebvre",
+   "email": "pierre.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read",
+    "odoo:account.payment.validate"
+   ]
+  },
+  {
+   "account_name": "thomas.francois",
+   "email": "thomas.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.payment.validate",
+    "odoo:bank.statement.edit"
+   ]
+  },
+  {
+   "account_name": "lucas.bonnet",
+   "email": "lucas.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read"
+   ]
+  },
+  {
+   "account_name": "nadia.petit",
+   "email": "nadia.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.read",
+    "odoo:account.payment.validate"
+   ]
+  },
+  {
+   "account_name": "amina.meyer",
+   "email": "amina.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read",
+    "odoo:account.payment.validate"
+   ]
+  },
+  {
+   "account_name": "nathalie.durand",
+   "email": "nathalie.durand@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.payment.validate",
+    "odoo:bank.statement.edit"
+   ]
+  },
+  {
+   "account_name": "eric.lefevre",
+   "email": "eric.lefevre@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read"
+   ]
+  },
+  {
+   "account_name": "manon.garcia",
+   "email": "manon.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read"
+   ]
+  },
+  {
+   "account_name": "sarah.mercier",
+   "email": "sarah.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.read",
+    "odoo:account.payment.validate"
+   ]
+  },
+  {
+   "account_name": "lucas.lefevre",
+   "email": "lucas.lefevre@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read"
+   ]
+  },
+  {
+   "account_name": "emma.meyer",
+   "email": "emma.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read"
+   ]
+  },
+  {
+   "account_name": "lucas.martinez",
+   "email": "lucas.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.read",
+    "odoo:account.payment.validate"
+   ]
+  },
+  {
+   "account_name": "yasmine.thomas",
+   "email": "yasmine.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.read",
+    "odoo:account.payment.validate"
+   ]
+  },
+  {
+   "account_name": "karim.roux",
+   "email": "karim.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read"
+   ]
+  },
+  {
+   "account_name": "nathan.haddad",
+   "email": "nathan.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read"
+   ]
+  },
+  {
+   "account_name": "paul.leroy",
+   "email": "paul.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.read",
+    "odoo:account.payment.validate"
+   ]
+  },
+  {
+   "account_name": "francois.bonnet",
+   "email": "francois.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read"
+   ]
+  },
+  {
+   "account_name": "laura.nguyen",
+   "email": "laura.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.read",
+    "odoo:account.payment.validate"
+   ]
+  },
+  {
+   "account_name": "julie.moreau",
+   "email": "julie.moreau@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read"
+   ]
+  },
+  {
+   "account_name": "olivier.robert",
+   "email": "olivier.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.payment.validate",
+    "odoo:bank.statement.edit"
+   ]
+  },
+  {
+   "account_name": "sophie.bertrand",
+   "email": "sophie.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.payment.validate",
+    "odoo:bank.statement.edit"
+   ]
+  },
+  {
+   "account_name": "nathalie.roux",
+   "email": "nathalie.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read"
+   ]
+  },
+  {
+   "account_name": "antoine.bonnet",
+   "email": "antoine.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read"
+   ]
+  },
+  {
+   "account_name": "isabelle.laurent",
+   "email": "isabelle.laurent@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read"
+   ]
+  },
+  {
+   "account_name": "isabelle.meyer",
+   "email": "isabelle.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read"
+   ]
+  },
+  {
+   "account_name": "lucas.diallo",
+   "email": "lucas.diallo@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "yasmine.haddad",
+   "email": "yasmine.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "theo.thomas",
+   "email": "theo.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.approve",
+    "odoo:purchase.order.read"
+   ]
+  },
+  {
+   "account_name": "claire.robert",
+   "email": "claire.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "laura.benali",
+   "email": "laura.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "olivier.bonnet",
+   "email": "olivier.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "louis.fournier",
+   "email": "louis.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.approve",
+    "odoo:purchase.order.create",
+    "odoo:purchase.order.read",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "sophie.francois",
+   "email": "sophie.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.approve",
+    "odoo:purchase.order.read"
+   ]
+  },
+  {
+   "account_name": "nadia.bernard",
+   "email": "nadia.bernard@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "thomas.martin",
+   "email": "thomas.martin@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "emma.dubois",
+   "email": "emma.dubois@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "theo.roux",
+   "email": "theo.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "laura.silva",
+   "email": "laura.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "mehdi.lefebvre",
+   "email": "mehdi.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.approve",
+    "odoo:purchase.order.read"
+   ]
+  },
+  {
+   "account_name": "amina.bonnet",
+   "email": "amina.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.approve",
+    "odoo:purchase.order.read"
+   ]
+  },
+  {
+   "account_name": "sarah.thomas",
+   "email": "sarah.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "theo.lefebvre",
+   "email": "theo.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "rayan.laurent",
+   "email": "rayan.laurent@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "samir.rossi",
+   "email": "samir.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:purchase.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "camille.richard",
+   "email": "camille.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.read",
+    "odoo:account.payment.validate",
+    "odoo:purchase.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "lina.haddad",
+   "email": "lina.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "camille.petit",
+   "email": "camille.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "sophie.martinez",
+   "email": "sophie.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "bilal.leroy",
+   "email": "bilal.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "pierre.meyer",
+   "email": "pierre.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "isabelle.bonnet",
+   "email": "isabelle.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.invoice.create",
+    "odoo:account.invoice.read",
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "anne.francois",
+   "email": "anne.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "sophie.haddad",
+   "email": "sophie.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "emma.vincent",
+   "email": "emma.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "nathalie.richard",
+   "email": "nathalie.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "clara.michel",
+   "email": "clara.michel@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "nathalie.martinez",
+   "email": "nathalie.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "lina.kowalski",
+   "email": "lina.kowalski@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "lina.benali",
+   "email": "lina.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "mehdi.diallo",
+   "email": "mehdi.diallo@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "thomas.haddad",
+   "email": "thomas.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "lea.mercier",
+   "email": "lea.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "eric.diallo",
+   "email": "eric.diallo@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "lea.richard",
+   "email": "lea.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "hugo.thomas",
+   "email": "hugo.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "bilal.morel",
+   "email": "bilal.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "paul.richard",
+   "email": "paul.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "chloe.andre",
+   "email": "chloe.andre@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:purchase.order.create",
+    "odoo:sale.order.create",
+    "odoo:vendor.create"
+   ]
+  },
+  {
+   "account_name": "lea.schmitt",
+   "email": "lea.schmitt@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "julie.silva",
+   "email": "julie.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "sofia.simon",
+   "email": "sofia.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "julie.simon",
+   "email": "julie.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "julien.silva",
+   "email": "julien.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "louis.robert",
+   "email": "louis.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "julien.meyer",
+   "email": "julien.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "manon.andre",
+   "email": "manon.andre@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "emma.nguyen",
+   "email": "emma.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "claire.petit",
+   "email": "claire.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "clara.bonnet",
+   "email": "clara.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "anne.martinez",
+   "email": "anne.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "theo.richard",
+   "email": "theo.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "nicolas.schmitt",
+   "email": "nicolas.schmitt@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "claire.morel",
+   "email": "claire.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "paul.girard",
+   "email": "paul.girard@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "sophie.lefebvre",
+   "email": "sophie.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.edit",
+    "odoo:sale.order.create"
+   ]
+  },
+  {
+   "account_name": "pierre.david",
+   "email": "pierre.david@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "claire.francois",
+   "email": "claire.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "thomas.dupont",
+   "email": "thomas.dupont@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "francois.lefevre",
+   "email": "francois.lefevre@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "rayan.rossi",
+   "email": "rayan.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "maxime.fournier",
+   "email": "maxime.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "louis.morel",
+   "email": "louis.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "hugo.lefebvre",
+   "email": "hugo.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "francois.traore",
+   "email": "francois.traore@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "antoine.garcia",
+   "email": "antoine.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "nathalie.leroy",
+   "email": "nathalie.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "antoine.leroy",
+   "email": "antoine.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "nicolas.vincent",
+   "email": "nicolas.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "paul.benali",
+   "email": "paul.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "emma.silva",
+   "email": "emma.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "nicolas.fournier",
+   "email": "nicolas.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "mehdi.meyer",
+   "email": "mehdi.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "lina.francois",
+   "email": "lina.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "eric.thomas",
+   "email": "eric.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "nathan.bertrand",
+   "email": "nathan.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "hugo.rossi",
+   "email": "hugo.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "samir.meyer",
+   "email": "samir.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:crm.lead.read"
+   ]
+  },
+  {
+   "account_name": "thomas.vincent",
+   "email": "thomas.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "emma.garcia",
+   "email": "emma.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "louis.bonnet",
+   "email": "louis.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "clara.roux",
+   "email": "clara.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "lucas.fournier",
+   "email": "lucas.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "julie.martinez",
+   "email": "julie.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "maxime.nguyen",
+   "email": "maxime.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "olivier.dubois",
+   "email": "olivier.dubois@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "thomas.silva",
+   "email": "thomas.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "maxime.silva",
+   "email": "maxime.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "samir.roux",
+   "email": "samir.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "claire.richard",
+   "email": "claire.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "yasmine.petit",
+   "email": "yasmine.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "claire.vincent",
+   "email": "claire.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "manon.martinez",
+   "email": "manon.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "julie.dupont",
+   "email": "julie.dupont@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "mehdi.thomas",
+   "email": "mehdi.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "chloe.michel",
+   "email": "chloe.michel@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "samir.haddad",
+   "email": "samir.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "julien.rossi",
+   "email": "julien.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "thomas.durand",
+   "email": "thomas.durand@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "isabelle.roux",
+   "email": "isabelle.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "bilal.rossi",
+   "email": "bilal.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "isabelle.leroy",
+   "email": "isabelle.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "nadia.nguyen",
+   "email": "nadia.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "julien.kowalski",
+   "email": "julien.kowalski@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "nathalie.benali",
+   "email": "nathalie.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "lina.martinez",
+   "email": "lina.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "nicolas.mercier",
+   "email": "nicolas.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "anne.mercier",
+   "email": "anne.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "manon.leroy",
+   "email": "manon.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "samir.petit",
+   "email": "samir.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "clara.lambert",
+   "email": "clara.lambert@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "anne.bertrand",
+   "email": "anne.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:stock.move.edit"
+   ]
+  },
+  {
+   "account_name": "karim.richard",
+   "email": "karim.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.report.read"
+   ]
+  },
+  {
+   "account_name": "lina.morel",
+   "email": "lina.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.report.read"
+   ]
+  },
+  {
+   "account_name": "eric.robert",
+   "email": "eric.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.report.read"
+   ]
+  },
+  {
+   "account_name": "thomas.richard",
+   "email": "thomas.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.report.read"
+   ]
+  },
+  {
+   "account_name": "sarah.francois",
+   "email": "sarah.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.report.read"
+   ]
+  },
+  {
+   "account_name": "antoine.andre",
+   "email": "antoine.andre@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.report.read"
+   ]
+  },
+  {
+   "account_name": "sophie.lambert",
+   "email": "sophie.lambert@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.report.read"
+   ]
+  },
+  {
+   "account_name": "ines.schmitt",
+   "email": "ines.schmitt@example.com",
+   "active": true,
+   "entitlements": [
+    "odoo:account.report.read"
+   ]
+  },
+  {
+   "account_name": "fournisseur.test",
+   "email": null,
+   "active": true,
+   "entitlements": [
+    "odoo:account.payment.validate"
+   ]
+  }
+ ],
+ "intranet": [
+  {
+   "account_name": "julie.bernard",
+   "email": "julie.bernard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "laura.petit",
+   "email": "laura.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "manon.bernard",
+   "email": "manon.bernard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "pierre.lefebvre",
+   "email": "pierre.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "thomas.francois",
+   "email": "thomas.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "lucas.bonnet",
+   "email": "lucas.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "nadia.petit",
+   "email": "nadia.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "amina.meyer",
+   "email": "amina.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "nathalie.durand",
+   "email": "nathalie.durand@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "eric.lefevre",
+   "email": "eric.lefevre@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "manon.garcia",
+   "email": "manon.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "sarah.mercier",
+   "email": "sarah.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "lucas.lefevre",
+   "email": "lucas.lefevre@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "emma.meyer",
+   "email": "emma.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "lucas.martinez",
+   "email": "lucas.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "yasmine.thomas",
+   "email": "yasmine.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "karim.roux",
+   "email": "karim.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "nathan.haddad",
+   "email": "nathan.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "paul.leroy",
+   "email": "paul.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "francois.bonnet",
+   "email": "francois.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "laura.nguyen",
+   "email": "laura.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "julie.moreau",
+   "email": "julie.moreau@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "olivier.robert",
+   "email": "olivier.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "sophie.bertrand",
+   "email": "sophie.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "nathalie.roux",
+   "email": "nathalie.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "antoine.bonnet",
+   "email": "antoine.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "isabelle.laurent",
+   "email": "isabelle.laurent@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "isabelle.meyer",
+   "email": "isabelle.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "lucas.diallo",
+   "email": "lucas.diallo@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "yasmine.haddad",
+   "email": "yasmine.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "theo.thomas",
+   "email": "theo.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "claire.robert",
+   "email": "claire.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "laura.benali",
+   "email": "laura.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "olivier.bonnet",
+   "email": "olivier.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "louis.fournier",
+   "email": "louis.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "sophie.francois",
+   "email": "sophie.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "nadia.bernard",
+   "email": "nadia.bernard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "thomas.martin",
+   "email": "thomas.martin@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "emma.dubois",
+   "email": "emma.dubois@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "theo.roux",
+   "email": "theo.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "laura.silva",
+   "email": "laura.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "mehdi.lefebvre",
+   "email": "mehdi.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "amina.bonnet",
+   "email": "amina.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "sarah.thomas",
+   "email": "sarah.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "theo.lefebvre",
+   "email": "theo.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "rayan.laurent",
+   "email": "rayan.laurent@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "samir.rossi",
+   "email": "samir.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "camille.richard",
+   "email": "camille.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "mehdi.haddad",
+   "email": "mehdi.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.edit",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "lucas.mercier",
+   "email": "lucas.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.edit",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "pierre.haddad",
+   "email": "pierre.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.read",
+    "intranet:hr.payroll.edit"
+   ]
+  },
+  {
+   "account_name": "chloe.kowalski",
+   "email": "chloe.kowalski@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.edit",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "anne.nguyen",
+   "email": "anne.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.edit",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "isabelle.richard",
+   "email": "isabelle.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.edit",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "emma.david",
+   "email": "emma.david@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.edit",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "francois.meyer",
+   "email": "francois.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.edit",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "francois.silva",
+   "email": "francois.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.read",
+    "intranet:hr.payroll.edit"
+   ]
+  },
+  {
+   "account_name": "yasmine.david",
+   "email": "yasmine.david@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.edit",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "julien.martinez",
+   "email": "julien.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.edit",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "eric.silva",
+   "email": "eric.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.read",
+    "intranet:hr.payroll.edit"
+   ]
+  },
+  {
+   "account_name": "isabelle.bertrand",
+   "email": "isabelle.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.edit",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "sofia.vincent",
+   "email": "sofia.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.edit",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "julien.schmitt",
+   "email": "julien.schmitt@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.edit",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "pierre.fournier",
+   "email": "pierre.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.edit",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "julie.petit",
+   "email": "julie.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.read",
+    "intranet:hr.payroll.edit"
+   ]
+  },
+  {
+   "account_name": "antoine.meyer",
+   "email": "antoine.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.read",
+    "intranet:hr.payroll.edit",
+    "intranet:hr.payroll.validate"
+   ]
+  },
+  {
+   "account_name": "paul.nguyen",
+   "email": "paul.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "rayan.roux",
+   "email": "rayan.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "paul.simon",
+   "email": "paul.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "pierre.martin",
+   "email": "pierre.martin@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "nathalie.dubois",
+   "email": "nathalie.dubois@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "rayan.leroy",
+   "email": "rayan.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "amina.michel",
+   "email": "amina.michel@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "amina.rossi",
+   "email": "amina.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "theo.simon",
+   "email": "theo.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "hugo.girard",
+   "email": "hugo.girard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "maxime.simon",
+   "email": "maxime.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "anne.garcia",
+   "email": "anne.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "thomas.garcia",
+   "email": "thomas.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "maxime.robert",
+   "email": "maxime.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "nathalie.girard",
+   "email": "nathalie.girard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "francois.bertrand",
+   "email": "francois.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "amina.morel",
+   "email": "amina.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "lina.silva",
+   "email": "lina.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "camille.traore",
+   "email": "camille.traore@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "sofia.bonnet",
+   "email": "sofia.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "julie.fournier",
+   "email": "julie.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "yasmine.dupont",
+   "email": "yasmine.dupont@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "louis.lambert",
+   "email": "louis.lambert@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "julien.dupont",
+   "email": "julien.dupont@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "nathan.bonnet",
+   "email": "nathan.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "bilal.francois",
+   "email": "bilal.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "lucas.richard",
+   "email": "lucas.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "ines.david",
+   "email": "ines.david@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "clara.bernard",
+   "email": "clara.bernard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "bilal.lambert",
+   "email": "bilal.lambert@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "lina.haddad",
+   "email": "lina.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "camille.petit",
+   "email": "camille.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "sophie.martinez",
+   "email": "sophie.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "bilal.leroy",
+   "email": "bilal.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "pierre.meyer",
+   "email": "pierre.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "isabelle.bonnet",
+   "email": "isabelle.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "anne.francois",
+   "email": "anne.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "sophie.haddad",
+   "email": "sophie.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "emma.vincent",
+   "email": "emma.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "nathalie.richard",
+   "email": "nathalie.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "clara.michel",
+   "email": "clara.michel@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "nathalie.martinez",
+   "email": "nathalie.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "lina.kowalski",
+   "email": "lina.kowalski@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "lina.benali",
+   "email": "lina.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "mehdi.diallo",
+   "email": "mehdi.diallo@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "thomas.haddad",
+   "email": "thomas.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "lea.mercier",
+   "email": "lea.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "eric.diallo",
+   "email": "eric.diallo@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "lea.richard",
+   "email": "lea.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "hugo.thomas",
+   "email": "hugo.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "bilal.morel",
+   "email": "bilal.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "paul.richard",
+   "email": "paul.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "chloe.andre",
+   "email": "chloe.andre@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "lea.schmitt",
+   "email": "lea.schmitt@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "julie.silva",
+   "email": "julie.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "sofia.simon",
+   "email": "sofia.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "julie.simon",
+   "email": "julie.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "julien.silva",
+   "email": "julien.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "louis.robert",
+   "email": "louis.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "julien.meyer",
+   "email": "julien.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "manon.andre",
+   "email": "manon.andre@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "emma.nguyen",
+   "email": "emma.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "claire.petit",
+   "email": "claire.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "clara.bonnet",
+   "email": "clara.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "anne.martinez",
+   "email": "anne.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "theo.richard",
+   "email": "theo.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "nicolas.schmitt",
+   "email": "nicolas.schmitt@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "claire.morel",
+   "email": "claire.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "paul.girard",
+   "email": "paul.girard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "sophie.lefebvre",
+   "email": "sophie.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "pierre.david",
+   "email": "pierre.david@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "claire.francois",
+   "email": "claire.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "thomas.dupont",
+   "email": "thomas.dupont@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "francois.lefevre",
+   "email": "francois.lefevre@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "rayan.rossi",
+   "email": "rayan.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "maxime.fournier",
+   "email": "maxime.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "louis.morel",
+   "email": "louis.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "hugo.lefebvre",
+   "email": "hugo.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "francois.traore",
+   "email": "francois.traore@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "antoine.garcia",
+   "email": "antoine.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "nathalie.leroy",
+   "email": "nathalie.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "antoine.leroy",
+   "email": "antoine.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "nicolas.vincent",
+   "email": "nicolas.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "paul.benali",
+   "email": "paul.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "emma.silva",
+   "email": "emma.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "nicolas.fournier",
+   "email": "nicolas.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "mehdi.meyer",
+   "email": "mehdi.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit",
+    "intranet:git.read"
+   ]
+  },
+  {
+   "account_name": "lina.francois",
+   "email": "lina.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "eric.thomas",
+   "email": "eric.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "nathan.bertrand",
+   "email": "nathan.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "hugo.rossi",
+   "email": "hugo.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "samir.meyer",
+   "email": "samir.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:cms.edit"
+   ]
+  },
+  {
+   "account_name": "thomas.vincent",
+   "email": "thomas.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "emma.garcia",
+   "email": "emma.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "louis.bonnet",
+   "email": "louis.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "clara.roux",
+   "email": "clara.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "lucas.fournier",
+   "email": "lucas.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "julie.martinez",
+   "email": "julie.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "maxime.nguyen",
+   "email": "maxime.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "olivier.dubois",
+   "email": "olivier.dubois@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "thomas.silva",
+   "email": "thomas.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "maxime.silva",
+   "email": "maxime.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "samir.roux",
+   "email": "samir.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "claire.richard",
+   "email": "claire.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "yasmine.petit",
+   "email": "yasmine.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "claire.vincent",
+   "email": "claire.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "manon.martinez",
+   "email": "manon.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "julie.dupont",
+   "email": "julie.dupont@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "mehdi.thomas",
+   "email": "mehdi.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "chloe.michel",
+   "email": "chloe.michel@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "samir.haddad",
+   "email": "samir.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "julien.rossi",
+   "email": "julien.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "thomas.durand",
+   "email": "thomas.durand@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "isabelle.roux",
+   "email": "isabelle.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "bilal.rossi",
+   "email": "bilal.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "isabelle.leroy",
+   "email": "isabelle.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "nadia.nguyen",
+   "email": "nadia.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.edit",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "julien.kowalski",
+   "email": "julien.kowalski@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "nathalie.benali",
+   "email": "nathalie.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "lina.martinez",
+   "email": "lina.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "nicolas.mercier",
+   "email": "nicolas.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "anne.mercier",
+   "email": "anne.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "manon.leroy",
+   "email": "manon.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "samir.petit",
+   "email": "samir.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "clara.lambert",
+   "email": "clara.lambert@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "anne.bertrand",
+   "email": "anne.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read"
+   ]
+  },
+  {
+   "account_name": "karim.richard",
+   "email": "karim.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "lina.morel",
+   "email": "lina.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "eric.robert",
+   "email": "eric.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "thomas.richard",
+   "email": "thomas.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "sarah.francois",
+   "email": "sarah.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "antoine.andre",
+   "email": "antoine.andre@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "sophie.lambert",
+   "email": "sophie.lambert@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.read"
+   ]
+  },
+  {
+   "account_name": "ines.schmitt",
+   "email": "ines.schmitt@example.com",
+   "active": true,
+   "entitlements": [
+    "intranet:annuaire.read",
+    "intranet:hr.employee.read"
+   ]
+  }
+ ],
+ "keycloak": [
+  {
+   "account_name": "julie.bernard",
+   "email": "julie.bernard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "laura.petit",
+   "email": "laura.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "manon.bernard",
+   "email": "manon.bernard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "pierre.lefebvre",
+   "email": "pierre.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "thomas.francois",
+   "email": "thomas.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lucas.bonnet",
+   "email": "lucas.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nadia.petit",
+   "email": "nadia.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "amina.meyer",
+   "email": "amina.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nathalie.durand",
+   "email": "nathalie.durand@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "eric.lefevre",
+   "email": "eric.lefevre@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "manon.garcia",
+   "email": "manon.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "sarah.mercier",
+   "email": "sarah.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lucas.lefevre",
+   "email": "lucas.lefevre@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "emma.meyer",
+   "email": "emma.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lucas.martinez",
+   "email": "lucas.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "yasmine.thomas",
+   "email": "yasmine.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "karim.roux",
+   "email": "karim.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nathan.haddad",
+   "email": "nathan.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "paul.leroy",
+   "email": "paul.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "francois.bonnet",
+   "email": "francois.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "laura.nguyen",
+   "email": "laura.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "julie.moreau",
+   "email": "julie.moreau@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "olivier.robert",
+   "email": "olivier.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "sophie.bertrand",
+   "email": "sophie.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nathalie.roux",
+   "email": "nathalie.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "antoine.bonnet",
+   "email": "antoine.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "isabelle.laurent",
+   "email": "isabelle.laurent@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "isabelle.meyer",
+   "email": "isabelle.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lucas.diallo",
+   "email": "lucas.diallo@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "yasmine.haddad",
+   "email": "yasmine.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "theo.thomas",
+   "email": "theo.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "claire.robert",
+   "email": "claire.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "laura.benali",
+   "email": "laura.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "olivier.bonnet",
+   "email": "olivier.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "louis.fournier",
+   "email": "louis.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "sophie.francois",
+   "email": "sophie.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nadia.bernard",
+   "email": "nadia.bernard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "thomas.martin",
+   "email": "thomas.martin@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "emma.dubois",
+   "email": "emma.dubois@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "theo.roux",
+   "email": "theo.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "laura.silva",
+   "email": "laura.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "mehdi.lefebvre",
+   "email": "mehdi.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "amina.bonnet",
+   "email": "amina.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "sarah.thomas",
+   "email": "sarah.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "theo.lefebvre",
+   "email": "theo.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "rayan.laurent",
+   "email": "rayan.laurent@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "samir.rossi",
+   "email": "samir.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "camille.richard",
+   "email": "camille.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "mehdi.haddad",
+   "email": "mehdi.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lucas.mercier",
+   "email": "lucas.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "pierre.haddad",
+   "email": "pierre.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "chloe.kowalski",
+   "email": "chloe.kowalski@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "anne.nguyen",
+   "email": "anne.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "isabelle.richard",
+   "email": "isabelle.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "emma.david",
+   "email": "emma.david@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "francois.meyer",
+   "email": "francois.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "francois.silva",
+   "email": "francois.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "yasmine.david",
+   "email": "yasmine.david@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "julien.martinez",
+   "email": "julien.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "eric.silva",
+   "email": "eric.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "isabelle.bertrand",
+   "email": "isabelle.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "sofia.vincent",
+   "email": "sofia.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "julien.schmitt",
+   "email": "julien.schmitt@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "pierre.fournier",
+   "email": "pierre.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "julie.petit",
+   "email": "julie.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "antoine.meyer",
+   "email": "antoine.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "paul.nguyen",
+   "email": "paul.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "rayan.roux",
+   "email": "rayan.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:realm-admin",
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "paul.simon",
+   "email": "paul.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "pierre.martin",
+   "email": "pierre.martin@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nathalie.dubois",
+   "email": "nathalie.dubois@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "rayan.leroy",
+   "email": "rayan.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "amina.michel",
+   "email": "amina.michel@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:realm-admin",
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "amina.rossi",
+   "email": "amina.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:realm-admin",
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "theo.simon",
+   "email": "theo.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "hugo.girard",
+   "email": "hugo.girard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:realm-admin",
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "maxime.simon",
+   "email": "maxime.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "anne.garcia",
+   "email": "anne.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:realm-admin",
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "thomas.garcia",
+   "email": "thomas.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user",
+    "keycloak:user-support"
+   ]
+  },
+  {
+   "account_name": "maxime.robert",
+   "email": "maxime.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user",
+    "keycloak:user-support"
+   ]
+  },
+  {
+   "account_name": "nathalie.girard",
+   "email": "nathalie.girard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "francois.bertrand",
+   "email": "francois.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "amina.morel",
+   "email": "amina.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lina.silva",
+   "email": "lina.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:realm-admin",
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "camille.traore",
+   "email": "camille.traore@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "sofia.bonnet",
+   "email": "sofia.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "julie.fournier",
+   "email": "julie.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user",
+    "keycloak:user-support"
+   ]
+  },
+  {
+   "account_name": "yasmine.dupont",
+   "email": "yasmine.dupont@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "louis.lambert",
+   "email": "louis.lambert@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "julien.dupont",
+   "email": "julien.dupont@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nathan.bonnet",
+   "email": "nathan.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user",
+    "keycloak:user-support"
+   ]
+  },
+  {
+   "account_name": "bilal.francois",
+   "email": "bilal.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user",
+    "keycloak:user-support"
+   ]
+  },
+  {
+   "account_name": "lucas.richard",
+   "email": "lucas.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "ines.david",
+   "email": "ines.david@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user",
+    "keycloak:user-support"
+   ]
+  },
+  {
+   "account_name": "clara.bernard",
+   "email": "clara.bernard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "bilal.lambert",
+   "email": "bilal.lambert@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:realm-admin",
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lina.haddad",
+   "email": "lina.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "camille.petit",
+   "email": "camille.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "sophie.martinez",
+   "email": "sophie.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "bilal.leroy",
+   "email": "bilal.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "pierre.meyer",
+   "email": "pierre.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "isabelle.bonnet",
+   "email": "isabelle.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "anne.francois",
+   "email": "anne.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "sophie.haddad",
+   "email": "sophie.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "emma.vincent",
+   "email": "emma.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nathalie.richard",
+   "email": "nathalie.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "clara.michel",
+   "email": "clara.michel@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nathalie.martinez",
+   "email": "nathalie.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lina.kowalski",
+   "email": "lina.kowalski@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lina.benali",
+   "email": "lina.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "mehdi.diallo",
+   "email": "mehdi.diallo@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "thomas.haddad",
+   "email": "thomas.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lea.mercier",
+   "email": "lea.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "eric.diallo",
+   "email": "eric.diallo@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lea.richard",
+   "email": "lea.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "hugo.thomas",
+   "email": "hugo.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "bilal.morel",
+   "email": "bilal.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "paul.richard",
+   "email": "paul.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "chloe.andre",
+   "email": "chloe.andre@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lea.schmitt",
+   "email": "lea.schmitt@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "julie.silva",
+   "email": "julie.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "sofia.simon",
+   "email": "sofia.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "julie.simon",
+   "email": "julie.simon@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "julien.silva",
+   "email": "julien.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "louis.robert",
+   "email": "louis.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "julien.meyer",
+   "email": "julien.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "manon.andre",
+   "email": "manon.andre@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "emma.nguyen",
+   "email": "emma.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "claire.petit",
+   "email": "claire.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "clara.bonnet",
+   "email": "clara.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "anne.martinez",
+   "email": "anne.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "theo.richard",
+   "email": "theo.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nicolas.schmitt",
+   "email": "nicolas.schmitt@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "claire.morel",
+   "email": "claire.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "paul.girard",
+   "email": "paul.girard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "sophie.lefebvre",
+   "email": "sophie.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "pierre.david",
+   "email": "pierre.david@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "claire.francois",
+   "email": "claire.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "thomas.dupont",
+   "email": "thomas.dupont@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "francois.lefevre",
+   "email": "francois.lefevre@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "rayan.rossi",
+   "email": "rayan.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "maxime.fournier",
+   "email": "maxime.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "louis.morel",
+   "email": "louis.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "hugo.lefebvre",
+   "email": "hugo.lefebvre@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "francois.traore",
+   "email": "francois.traore@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "antoine.garcia",
+   "email": "antoine.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nathalie.leroy",
+   "email": "nathalie.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "antoine.leroy",
+   "email": "antoine.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nicolas.vincent",
+   "email": "nicolas.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "paul.benali",
+   "email": "paul.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "emma.silva",
+   "email": "emma.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nicolas.fournier",
+   "email": "nicolas.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "mehdi.meyer",
+   "email": "mehdi.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lina.francois",
+   "email": "lina.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "eric.thomas",
+   "email": "eric.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nathan.bertrand",
+   "email": "nathan.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "hugo.rossi",
+   "email": "hugo.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "samir.meyer",
+   "email": "samir.meyer@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "thomas.vincent",
+   "email": "thomas.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "emma.garcia",
+   "email": "emma.garcia@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "louis.bonnet",
+   "email": "louis.bonnet@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "clara.roux",
+   "email": "clara.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lucas.fournier",
+   "email": "lucas.fournier@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "julie.martinez",
+   "email": "julie.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "maxime.nguyen",
+   "email": "maxime.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "olivier.dubois",
+   "email": "olivier.dubois@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "thomas.silva",
+   "email": "thomas.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "maxime.silva",
+   "email": "maxime.silva@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "samir.roux",
+   "email": "samir.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "claire.richard",
+   "email": "claire.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "yasmine.petit",
+   "email": "yasmine.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "claire.vincent",
+   "email": "claire.vincent@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "manon.martinez",
+   "email": "manon.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "julie.dupont",
+   "email": "julie.dupont@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "mehdi.thomas",
+   "email": "mehdi.thomas@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "chloe.michel",
+   "email": "chloe.michel@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "samir.haddad",
+   "email": "samir.haddad@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "julien.rossi",
+   "email": "julien.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "thomas.durand",
+   "email": "thomas.durand@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "isabelle.roux",
+   "email": "isabelle.roux@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "bilal.rossi",
+   "email": "bilal.rossi@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "isabelle.leroy",
+   "email": "isabelle.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nadia.nguyen",
+   "email": "nadia.nguyen@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "julien.kowalski",
+   "email": "julien.kowalski@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nathalie.benali",
+   "email": "nathalie.benali@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lina.martinez",
+   "email": "lina.martinez@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "nicolas.mercier",
+   "email": "nicolas.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "anne.mercier",
+   "email": "anne.mercier@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "manon.leroy",
+   "email": "manon.leroy@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "samir.petit",
+   "email": "samir.petit@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "clara.lambert",
+   "email": "clara.lambert@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "anne.bertrand",
+   "email": "anne.bertrand@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "karim.richard",
+   "email": "karim.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "lina.morel",
+   "email": "lina.morel@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "eric.robert",
+   "email": "eric.robert@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "thomas.richard",
+   "email": "thomas.richard@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "sarah.francois",
+   "email": "sarah.francois@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "antoine.andre",
+   "email": "antoine.andre@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "sophie.lambert",
+   "email": "sophie.lambert@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  },
+  {
+   "account_name": "ines.schmitt",
+   "email": "ines.schmitt@example.com",
+   "active": true,
+   "entitlements": [
+    "keycloak:user"
+   ]
+  }
+ ],
+ "_planted": [
+  {
+   "type": "missing_account",
+   "system": "ldap",
+   "account_name": "laura.petit"
+  },
+  {
+   "type": "attribute_mismatch",
+   "system": "ldap",
+   "account_name": "manon.bernard"
+  },
+  {
+   "type": "excess_entitlement",
+   "system": "odoo",
+   "account_name": "pierre.lefebvre",
+   "entitlement": "odoo:account.payment.validate"
+  },
+  {
+   "type": "leaver_still_active",
+   "system": "intranet",
+   "account_name": "amina.rossi"
+  },
+  {
+   "type": "leaver_still_active",
+   "system": "keycloak",
+   "account_name": "amina.rossi"
+  },
+  {
+   "type": "leaver_still_active",
+   "system": "ldap",
+   "account_name": "amina.rossi"
+  },
+  {
+   "type": "leaver_still_active",
+   "system": "intranet",
+   "account_name": "hugo.thomas"
+  },
+  {
+   "type": "leaver_still_active",
+   "system": "keycloak",
+   "account_name": "hugo.thomas"
+  },
+  {
+   "type": "leaver_still_active",
+   "system": "ldap",
+   "account_name": "hugo.thomas"
+  },
+  {
+   "type": "leaver_still_active",
+   "system": "odoo",
+   "account_name": "hugo.thomas"
+  },
+  {
+   "type": "leaver_still_active",
+   "system": "intranet",
+   "account_name": "manon.leroy"
+  },
+  {
+   "type": "leaver_still_active",
+   "system": "keycloak",
+   "account_name": "manon.leroy"
+  },
+  {
+   "type": "leaver_still_active",
+   "system": "ldap",
+   "account_name": "manon.leroy"
+  },
+  {
+   "type": "leaver_still_active",
+   "system": "odoo",
+   "account_name": "manon.leroy"
+  },
+  {
+   "type": "orphan_account",
+   "system": "ldap",
+   "account_name": "ancien.stagiaire"
+  },
+  {
+   "type": "orphan_account",
+   "system": "odoo",
+   "account_name": "fournisseur.test"
+  },
+  {
+   "type": "orphan_account",
+   "system": "ldap",
+   "account_name": "svc-backup-old"
+  }
+ ]
+}

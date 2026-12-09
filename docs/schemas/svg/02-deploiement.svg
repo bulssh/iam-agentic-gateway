@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="610" viewBox="0 0 960 610">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/></marker><marker id="ahs" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<rect x="10" y="86" width="940" height="510" rx="8" fill="#FFFFFF" stroke="#8A94A3" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="938.0" y="105.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#374151" text-anchor="end">Hôte Docker : réseau iam-network</text>
+<rect x="24" y="114" width="620" height="470" rx="8" fill="#F8FAFC" stroke="#A8B3C2" stroke-width="1.2"/>
+<text x="36.0" y="133.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#374151" text-anchor="start">Profil léger : ./start.sh</text>
+<rect x="658" y="114" width="280" height="470" rx="8" fill="#FFFFFF" stroke="#8A94A3" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="670.0" y="133.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#374151" text-anchor="start">Ajouts du profil complet : --full</text>
+<path d="M678.0,521.0 L600.0,521.0" fill="none" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<path d="M798.0,374.0 L798.0,386.0" fill="none" stroke="#4B5563" stroke-width="1.4"/>
+<path d="M798.0,212.0 L798.0,224.0" fill="none" stroke="#4B5563" stroke-width="1.4"/>
+<path d="M648.0,343.0 L678.0,343.0" fill="none" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<path d="M470.0,395.0 L648.0,395.0 L648.0,181.0 L678.0,181.0" fill="none" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<path d="M380.0,470.0 L500.0,470.0 L500.0,490.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M380.0,426.0 L380.0,470.0 L225.0,470.0 L225.0,484.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M290.0,395.0 L230.0,395.0" fill="none" stroke="#4B5563" stroke-width="1.4"/>
+<path d="M380.0,232.0 L380.0,364.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M380.0,232.0 L520.0,232.0 L520.0,250.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M380.0,232.0 L273.0,232.0 L273.0,250.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M380.0,212.0 L380.0,232.0 L115.0,232.0 L115.0,250.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M420.0,150.0 L420.0,39.0 L690.0,39.0" fill="none" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<path d="M220.0,181.0 L290.0,181.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M145.0,64.0 L145.0,150.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="30" y="14" width="230" height="50" rx="25.0" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="5 4"/>
+<rect x="690" y="14" width="250" height="50" rx="25.0" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="5 4"/>
+<rect x="40" y="150" width="180" height="62" rx="6" fill="#E6EEF8" stroke="#3B6EA8" stroke-width="1.4"/>
+<rect x="290" y="150" width="180" height="62" rx="6" fill="#E6EEF8" stroke="#3B6EA8" stroke-width="1.4"/>
+<path d="M40,259 A75.0,9 0 0 1 190,259 L190,315 A75.0,9 0 0 1 40,315 Z" fill="#FBF3E4" stroke="#A87A22" stroke-width="1.4"/>
+<path d="M40,259 A75.0,9 0 0 0 190,259" fill="none" stroke="#A87A22" stroke-width="1.4"/>
+<path d="M206,259 A67.0,9 0 0 1 340,259 L340,315 A67.0,9 0 0 1 206,315 Z" fill="#FBF3E4" stroke="#A87A22" stroke-width="1.4"/>
+<path d="M206,259 A67.0,9 0 0 0 340,259" fill="none" stroke="#A87A22" stroke-width="1.4"/>
+<path d="M420,259 A100.0,9 0 0 1 620,259 L620,315 A100.0,9 0 0 1 420,315 Z" fill="#FBF3E4" stroke="#A87A22" stroke-width="1.4"/>
+<path d="M420,259 A100.0,9 0 0 0 620,259" fill="none" stroke="#A87A22" stroke-width="1.4"/>
+<rect x="290" y="364" width="180" height="62" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<path d="M60,367 A85.0,9 0 0 1 230,367 L230,423 A85.0,9 0 0 1 60,423 Z" fill="#FBF3E4" stroke="#A87A22" stroke-width="1.4"/>
+<path d="M60,367 A85.0,9 0 0 0 230,367" fill="none" stroke="#A87A22" stroke-width="1.4"/>
+<path d="M140,493 A85.0,9 0 0 1 310,493 L310,549 A85.0,9 0 0 1 140,549 Z" fill="#FBF3E4" stroke="#A87A22" stroke-width="1.4"/>
+<path d="M140,493 A85.0,9 0 0 0 310,493" fill="none" stroke="#A87A22" stroke-width="1.4"/>
+<rect x="400" y="490" width="200" height="62" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<rect x="678" y="150" width="240" height="62" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<path d="M708,233 A90.0,9 0 0 1 888,233 L888,277 A90.0,9 0 0 1 708,277 Z" fill="#FBF3E4" stroke="#A87A22" stroke-width="1.4"/>
+<path d="M708,233 A90.0,9 0 0 0 888,233" fill="none" stroke="#A87A22" stroke-width="1.4"/>
+<rect x="678" y="312" width="240" height="62" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<path d="M708,395 A90.0,9 0 0 1 888,395 L888,439 A90.0,9 0 0 1 708,439 Z" fill="#FBF3E4" stroke="#A87A22" stroke-width="1.4"/>
+<path d="M708,395 A90.0,9 0 0 0 888,395" fill="none" stroke="#A87A22" stroke-width="1.4"/>
+<rect x="678" y="490" width="240" height="62" rx="6" fill="#EEF1F5" stroke="#5B6B82" stroke-width="1.4"/>
+<text x="145.0" y="35.7" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Navigateur</text>
+<text x="145.0" y="53.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">poste de l&#x27;utilisateur</text>
+<text x="815.0" y="35.7" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">API LLM externe</text>
+<text x="815.0" y="53.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">Groq (HTTPS) ou Ollama local</text>
+<text x="130.0" y="170.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1F2937" text-anchor="middle">gateway-frontend</text>
+<text x="130.0" y="187.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">nginx + React</text>
+<text x="130.0" y="202.3" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">port 3000</text>
+<text x="380.0" y="170.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1F2937" text-anchor="middle">gateway</text>
+<text x="380.0" y="187.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">FastAPI + embeddings</text>
+<text x="380.0" y="202.3" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">port 8000</text>
+<text x="115.0" y="287.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="middle">gateway-db</text>
+<text x="115.0" y="304.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">postgres:15 · 5434</text>
+<text x="273.0" y="287.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="middle">redis</text>
+<text x="273.0" y="304.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">redis:7 · 6379</text>
+<text x="520.0" y="287.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="middle">qdrant</text>
+<text x="520.0" y="304.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">v1.12.4 · 6333 / 6334</text>
+<text x="380.0" y="384.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1F2937" text-anchor="middle">midpoint</text>
+<text x="380.0" y="401.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">evolveum/midpoint:4.4</text>
+<text x="380.0" y="416.3" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">port 8080</text>
+<text x="145.0" y="395.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="middle">midpoint-postgres</text>
+<text x="145.0" y="412.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">postgres:15 · 5433</text>
+<text x="225.0" y="521.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="middle">intranet-db</text>
+<text x="225.0" y="538.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">postgres:15 · 55432</text>
+<text x="500.0" y="510.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1F2937" text-anchor="middle">openldap</text>
+<text x="500.0" y="527.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">osixia/openldap:1.5.0</text>
+<text x="500.0" y="542.3" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">ports 10389 / 10636</text>
+<text x="798.0" y="170.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1F2937" text-anchor="middle">odoo</text>
+<text x="798.0" y="187.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">odoo:17</text>
+<text x="798.0" y="202.3" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">port 8069</text>
+<text x="798.0" y="255.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="middle">odoo-db</text>
+<text x="798.0" y="272.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">postgres:15</text>
+<text x="798.0" y="332.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1F2937" text-anchor="middle">keycloak</text>
+<text x="798.0" y="349.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">keycloak:23.0</text>
+<text x="798.0" y="364.3" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">port 8081</text>
+<text x="798.0" y="417.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="middle">keycloak-db</text>
+<text x="798.0" y="434.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">postgres:15</text>
+<text x="798.0" y="510.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#1F2937" text-anchor="middle">phpldapadmin</text>
+<text x="798.0" y="527.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">osixia/phpldapadmin</text>
+<text x="798.0" y="542.3" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">port 8088</text>
+<rect x="110.2" y="94.8" width="69.6" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="145.0" y="108.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">HTTP :3000</text>
+<rect x="240.2" y="171.8" width="29.5" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="255.0" y="185.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">/api</text>
+<rect x="499.2" y="29.8" width="121.6" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="560.0" y="43.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">sortant, si configuré</text>
+<rect x="360.6" y="330.8" width="38.8" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="380.0" y="344.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">REST</text>
+</svg>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="770" viewBox="0 0 960 770">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/></marker><marker id="ahs" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<rect x="20" y="172" width="580" height="292" rx="8" fill="#F8FAFC" stroke="#A8B3C2" stroke-width="1.2"/>
+<text x="588.0" y="191.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#374151" text-anchor="end">Boucle bornée : 6 étapes et 150 secondes au plus</text>
+<rect x="640" y="292" width="300" height="330" rx="8" fill="#FFFFFF" stroke="#B6C0CD" stroke-width="1.2"/>
+<text x="652.0" y="311.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#374151" text-anchor="start">Liste blanche (10 outils)</text>
+<path d="M435.0,690.0 L460.0,690.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M185.0,690.0 L160.0,690.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M310.0,628.0 L310.0,650.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M310.0,550.0 L310.0,574.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M44.0,238.0 L30.0,238.0 L30.0,492.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M565.0,238.0 L640.0,238.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M515.0,360.0 L515.0,384.0" fill="none" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<path d="M202.0,300.0 L202.0,268.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M330.0,330.0 L280.0,330.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M450.0,274.0 L450.0,300.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M280.0,238.0 L335.0,238.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M162.0,148.0 L162.0,208.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M310.0,72.0 L310.0,96.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="20" y="14" width="580" height="58" rx="29.0" fill="#E6EEF8" stroke="#3B6EA8" stroke-width="1.4"/>
+<rect x="20" y="96" width="580" height="52" rx="6" fill="#EEF1F5" stroke="#5B6B82" stroke-width="1.4"/>
+<rect x="44" y="208" width="236" height="60" rx="6" fill="#EFEAF7" stroke="#6B4FA0" stroke-width="1.4"/>
+<polygon points="450,202.0 565.0,238 450,274.0 335.0,238" fill="#FFFFFF" stroke="#5B6B82" stroke-width="1.4"/>
+<rect x="330" y="300" width="250" height="60" rx="6" fill="#EEF1F5" stroke="#5B6B82" stroke-width="1.4"/>
+<rect x="44" y="300" width="236" height="60" rx="6" fill="#EEF1F5" stroke="#5B6B82" stroke-width="1.4"/>
+<rect x="44" y="384" width="536" height="54" rx="6" fill="#FFFBEA" stroke="#C9A227" stroke-width="1.4"/>
+<rect x="640" y="208" width="300" height="60" rx="6" fill="#F9E7E7" stroke="#A33A3A" stroke-width="1.4"/>
+<rect x="20" y="492" width="580" height="58" rx="6" fill="#EFEAF7" stroke="#6B4FA0" stroke-width="1.4"/>
+<rect x="20" y="574" width="580" height="54" rx="6" fill="#EEF1F5" stroke="#5B6B82" stroke-width="1.4"/>
+<polygon points="310,650.0 435.0,690 310,730.0 185.0,690" fill="#FFFFFF" stroke="#5B6B82" stroke-width="1.4"/>
+<rect x="20" y="664" width="140" height="52" rx="6" fill="#F9E7E7" stroke="#A33A3A" stroke-width="1.4"/>
+<rect x="460" y="650" width="250" height="80" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<rect x="730" y="640" width="210" height="100" rx="6" fill="#FFF6DC" stroke="#B8912A" stroke-width="1.4"/>
+<text x="310.0" y="39.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Personne servie : écran Copilote</text>
+<text x="310.0" y="56.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">« Marie Durand arrive lundi en compta, même accès que Laura Petit »</text>
+<text x="310.0" y="118.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Préparation</text>
+<text x="310.0" y="135.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">outils filtrés selon les droits de la personne servie · enquête ouverte (agent_runs)</text>
+<text x="162.0" y="234.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Le modèle choisit un outil</text>
+<text x="162.0" y="251.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">tool calling, 4 appels par tour</text>
+<text x="450.0" y="233.8" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">Outil dans la liste</text>
+<text x="450.0" y="250.2" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">blanche et autorisé ?</text>
+<text x="455.0" y="326.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Exécution de l&#x27;outil</text>
+<text x="455.0" y="343.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">lecture seule, aucune écriture</text>
+<text x="162.0" y="319.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Résultat rendu au modèle</text>
+<text x="162.0" y="337.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">comme donnée : texte suspect</text>
+<text x="162.0" y="352.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">signalé, jamais obéi</text>
+<text x="312.0" y="406.9" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="middle">Chaque appel est tracé : agent_tool_call, acteur ai-agent,</text>
+<text x="312.0" y="422.8" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="middle">pour le compte de la personne servie</text>
+<rect x="454.3" y="278.8" width="23.4" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="466.0" y="292.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">oui</text>
+<text x="790.0" y="234.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Refusé et journalisé</text>
+<text x="790.0" y="251.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">outil inconnu ou hors des droits</text>
+<rect x="598.9" y="214.8" width="26.3" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="612.0" y="228.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">non</text>
+<text x="656.0" y="336.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" fill="#1F2937" text-anchor="start">find_identities</text>
+<text x="656.0" y="349.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#4B5563" text-anchor="start">chercher une identité</text>
+<text x="656.0" y="364.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" fill="#1F2937" text-anchor="start">get_identity</text>
+<text x="656.0" y="377.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#4B5563" text-anchor="start">fiche d&#x27;une identité</text>
+<text x="656.0" y="392.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" fill="#1F2937" text-anchor="start">list_accounts_and_roles</text>
+<text x="656.0" y="405.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#4B5563" text-anchor="start">comptes et rôles</text>
+<text x="656.0" y="420.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" fill="#1F2937" text-anchor="start">compare_with_peers</text>
+<text x="656.0" y="433.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#4B5563" text-anchor="start">comparer aux collègues</text>
+<text x="656.0" y="448.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" fill="#1F2937" text-anchor="start">check_sod_rules</text>
+<text x="656.0" y="461.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#4B5563" text-anchor="start">conflits SoD</text>
+<text x="656.0" y="476.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" fill="#1F2937" text-anchor="start">find_similar_requests</text>
+<text x="656.0" y="489.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#4B5563" text-anchor="start">demandes passées</text>
+<text x="656.0" y="504.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" fill="#1F2937" text-anchor="start">search_audit</text>
+<text x="656.0" y="517.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#4B5563" text-anchor="start">journal d&#x27;audit</text>
+<text x="656.0" y="532.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" fill="#1F2937" text-anchor="start">get_findings</text>
+<text x="656.0" y="545.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#4B5563" text-anchor="start">constats de la nuit</text>
+<text x="656.0" y="560.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" fill="#1F2937" text-anchor="start">list_business_roles</text>
+<text x="656.0" y="573.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#4B5563" text-anchor="start">rôles métier</text>
+<text x="656.0" y="590.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" fill="#6B4FA0" text-anchor="start">propose_action</text>
+<text x="656.0" y="603.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#6B4FA0" text-anchor="start">ajoute une action au plan, sans effet</text>
+<rect x="39.7" y="461.6" width="104.6" height="32.8" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="92.0" y="475.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">fin : plus d&#x27;outil</text>
+<text x="92.0" y="489.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">demandé ou limite</text>
+<text x="310.0" y="517.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Conclusion en JSON strict validée par le code</text>
+<text x="310.0" y="534.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">modèle léger · faits cités vérifiés · score des règles pour chaque action</text>
+<text x="310.0" y="597.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Plan proposé (action_plans, statut proposed)</text>
+<text x="310.0" y="614.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">actions, conclusion, points d&#x27;attention : aucun effet sur les comptes</text>
+<text x="310.0" y="685.8" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">Validation humaine</text>
+<text x="310.0" y="702.2" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">(demandeur ou admin)</text>
+<text x="90.0" y="686.7" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Plan rejeté</text>
+<text x="90.0" y="704.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">statut rejected</text>
+<rect x="147.7" y="666.8" width="44.6" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="170.0" y="680.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">refuse</text>
+<text x="585.0" y="671.6" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Plan validé</text>
+<text x="585.0" y="689.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">actions retirables avant validation ;</text>
+<text x="585.0" y="704.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">chacune ouvre une demande ordinaire</text>
+<text x="585.0" y="719.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">soumise au circuit d&#x27;approbation</text>
+<rect x="425.6" y="666.8" width="38.8" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="445.0" y="680.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">valide</text>
+<text x="835.0" y="671.6" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Sans modèle ou quota</text>
+<text x="835.0" y="689.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">20 s d&#x27;attente au plus, puis</text>
+<text x="835.0" y="704.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">les règles terminent l&#x27;enquête</text>
+<text x="835.0" y="719.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">et proposent l&#x27;action</text>
+</svg>

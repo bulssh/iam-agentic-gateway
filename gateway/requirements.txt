@@ -1,0 +1,48 @@
+# Gateway IAM - Dependencies
+# Framework
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+python-multipart
+
+# Authentication
+PyJWT>=2.8
+bcrypt
+httpx
+defusedxml>=0.7.1
+
+# Database
+sqlalchemy[asyncio]>=2.0.0
+sqlmodel
+alembic>=1.13
+asyncpg
+psycopg2-binary
+redis
+
+# LDAP Connector
+ldap3
+
+# Rule Engine
+pyyaml
+jinja2
+jsonschema
+
+# IA : client LLM au format OpenAI via httpx ; embeddings locaux ; chiffrement des cles API
+fastembed>=0.9
+cryptography
+
+# Vector Store (optional)
+qdrant-client
+
+# Validation
+pydantic>=2.0.0
+pydantic-settings
+email-validator
+
+# Logging
+structlog
+
+# Scheduler
+apscheduler>=3.10.0
+
+# Utils
+python-dotenv

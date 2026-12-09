@@ -1,0 +1,3 @@
+# Scripts shell et fichiers lus dans les conteneurs : fins de ligne Unix, meme sous Windows
+*.sh text eol=lf
+*.ldif text eol=lf

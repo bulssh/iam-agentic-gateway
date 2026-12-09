@@ -1,0 +1,158 @@
+[
+  {
+    "name": "employe",
+    "department": null,
+    "sensitivity": "normal",
+    "entitlements": [
+      "ldap:grp-employes",
+      "intranet:annuaire.read",
+      "keycloak:user"
+    ]
+  },
+  {
+    "name": "comptable",
+    "department": "FIN",
+    "sensitivity": "high",
+    "entitlements": [
+      "ldap:grp-finance",
+      "odoo:account.invoice.create",
+      "odoo:account.invoice.read"
+    ]
+  },
+  {
+    "name": "comptable-fournisseurs",
+    "department": "FIN",
+    "sensitivity": "high",
+    "entitlements": [
+      "ldap:grp-finance",
+      "odoo:account.payment.validate",
+      "odoo:account.invoice.read"
+    ]
+  },
+  {
+    "name": "tresorier",
+    "department": "FIN",
+    "sensitivity": "critical",
+    "entitlements": [
+      "ldap:grp-finance",
+      "odoo:account.payment.validate",
+      "odoo:bank.statement.edit"
+    ]
+  },
+  {
+    "name": "acheteur",
+    "department": "PUR",
+    "sensitivity": "high",
+    "entitlements": [
+      "ldap:grp-achats",
+      "odoo:purchase.order.create",
+      "odoo:vendor.create"
+    ]
+  },
+  {
+    "name": "acheteur-senior",
+    "department": "PUR",
+    "sensitivity": "high",
+    "entitlements": [
+      "ldap:grp-achats",
+      "odoo:purchase.order.approve",
+      "odoo:purchase.order.read"
+    ]
+  },
+  {
+    "name": "gestionnaire-rh",
+    "department": "HR",
+    "sensitivity": "high",
+    "entitlements": [
+      "ldap:grp-rh",
+      "intranet:hr.employee.edit",
+      "intranet:hr.employee.read"
+    ]
+  },
+  {
+    "name": "gestionnaire-paie",
+    "department": "HR",
+    "sensitivity": "critical",
+    "entitlements": [
+      "ldap:grp-rh",
+      "intranet:hr.payroll.edit",
+      "intranet:hr.employee.read"
+    ]
+  },
+  {
+    "name": "admin-systemes",
+    "department": "IT",
+    "sensitivity": "critical",
+    "entitlements": [
+      "ldap:grp-it",
+      "ldap:grp-admins",
+      "keycloak:realm-admin"
+    ]
+  },
+  {
+    "name": "developpeur",
+    "department": "IT",
+    "sensitivity": "normal",
+    "entitlements": [
+      "ldap:grp-it",
+      "intranet:git.read"
+    ]
+  },
+  {
+    "name": "support",
+    "department": "IT",
+    "sensitivity": "normal",
+    "entitlements": [
+      "ldap:grp-it",
+      "keycloak:user-support"
+    ]
+  },
+  {
+    "name": "commercial",
+    "department": "SAL",
+    "sensitivity": "normal",
+    "entitlements": [
+      "ldap:grp-ventes",
+      "odoo:crm.lead.edit",
+      "odoo:sale.order.create"
+    ]
+  },
+  {
+    "name": "marketing",
+    "department": "MKT",
+    "sensitivity": "normal",
+    "entitlements": [
+      "ldap:grp-marketing",
+      "odoo:crm.lead.read",
+      "intranet:cms.edit"
+    ]
+  },
+  {
+    "name": "logisticien",
+    "department": "LOG",
+    "sensitivity": "normal",
+    "entitlements": [
+      "ldap:grp-logistique",
+      "odoo:stock.move.edit"
+    ]
+  },
+  {
+    "name": "direction",
+    "department": "DIR",
+    "sensitivity": "high",
+    "entitlements": [
+      "ldap:grp-direction",
+      "odoo:account.report.read",
+      "intranet:hr.employee.read"
+    ]
+  },
+  {
+    "name": "controleur-paie",
+    "department": "HR",
+    "sensitivity": "critical",
+    "entitlements": [
+      "ldap:grp-rh",
+      "intranet:hr.payroll.validate"
+    ]
+  }
+]

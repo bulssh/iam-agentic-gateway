@@ -1,0 +1,30 @@
+[
+  {
+    "name": "Créer et payer un fournisseur",
+    "entitlement_a": "odoo:vendor.create",
+    "entitlement_b": "odoo:account.payment.validate",
+    "severity": "critical",
+    "explanation": "Une même personne pourrait créer un faux fournisseur puis le payer."
+  },
+  {
+    "name": "Commander et approuver un achat",
+    "entitlement_a": "odoo:purchase.order.create",
+    "entitlement_b": "odoo:purchase.order.approve",
+    "severity": "high",
+    "explanation": "Une même personne pourrait passer et valider sa propre commande."
+  },
+  {
+    "name": "Saisir et valider la paie",
+    "entitlement_a": "intranet:hr.payroll.edit",
+    "entitlement_b": "intranet:hr.payroll.validate",
+    "severity": "critical",
+    "explanation": "Une même personne pourrait modifier puis valider des salaires."
+  },
+  {
+    "name": "Facturer et encaisser",
+    "entitlement_a": "odoo:account.invoice.create",
+    "entitlement_b": "odoo:account.payment.validate",
+    "severity": "high",
+    "explanation": "Une même personne pourrait émettre une facture et en valider le règlement."
+  }
+]
