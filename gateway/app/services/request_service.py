@@ -97,32 +97,46 @@ async def _load_identity(username: str) -> Optional[Dict[str, Any]]:
     return dict(row) if row else None
 
 
-async def _role_descriptions(names: List[str]) -> Dict[str, str]:
+async def _role_details(names: List[str]) -> Dict[str, Dict[str, Any]]:
+    """{role: {"description": ..., "entitlements": [...]}} depuis business_roles."""
     from app.core.database import async_session
 
     if not names:
         return {}
     async with async_session() as session:
         rows = (await session.execute(text(
-            "SELECT name, COALESCE(description, '') AS d FROM business_roles WHERE name = ANY(:n)"),
+            "SELECT name, COALESCE(description, '') AS d, entitlements FROM business_roles WHERE name = ANY(:n)"),
             {"n": list(names)})).all()
-    return {r.name: r.d for r in rows}
+    out = {}
+    for r in rows:
+        ents = r.entitlements
+        if isinstance(ents, str):
+            ents = json.loads(ents)
+        out[r.name] = {"description": r.d, "entitlements": list(ents or [])}
+    return out
+
+
+def _entitlements(details: Dict[str, Dict[str, Any]], roles: List[str]) -> List[str]:
+    return sorted({e for role in roles for e in (details.get(role) or {}).get("entitlements", [])})
 
 
 async def midpoint_executor(operation: Dict[str, Any], service=None, load_identity=None,
-                            role_descriptions=None) -> Dict[str, Any]:
-    """Execute l'operation approuvee via MidPoint (hub vers LDAP, Odoo, intranet).
+                            role_details=None, propagate=None) -> Dict[str, Any]:
+    """Execute l'operation approuvee : MidPoint (identite, annuaire LDAP) puis applications.
 
-    MidPoint ne connait au depart ni les roles metier ni les 200 identites du jeu : les roles
-    sont crees a la volee (meme nom que le role metier), et une identite absente de MidPoint y est
-    creee depuis le miroir avant un droit ponctuel, une mutation ou un depart. Une arrivee deja
-    presente (relance apres un echec partiel) n'est pas recreee.
+    Chaque role metier est ecrit dans MidPoint avec une inducement vers la ressource OpenLDAP
+    (compte et groupes « ldap:* » du role) : l'affecter cree le compte LDAP. Une identite absente
+    de MidPoint y est creee depuis le miroir avant un droit ponctuel, une mutation ou un depart ;
+    une arrivee deja presente (relance apres un echec partiel) n'est pas recreee.
+    Odoo, Keycloak et l'intranet sont ensuite alimentes par la gateway (target_propagation).
     """
     from app.models.provision import OperationType, ProvisioningRequest
+    from app.services import target_propagation
     from app.services.midpoint_provision_service import get_midpoint_provision_service
 
     load_identity = load_identity or _load_identity
-    role_descriptions = role_descriptions or _role_descriptions
+    role_details = role_details or _role_details
+    propagate = propagate or target_propagation.propagate
     data = operation["input_attributes"]
     request_type = RequestType(operation["request_type"])
     attributes = {
@@ -134,28 +148,48 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
     }
     service = service or await get_midpoint_provision_service()
     account_id = operation["account_id"]
+    requested = list(data.get("roles") or [])
+    removed_roles = list(data.get("roles_to_remove") or [])
+    person = {k: data.get(k) for k in ("first_name", "last_name", "email", "department", "job_title")}
+    held: List[str] = []  # roles deja portes (miroir), pour ne pas retirer un droit encore justifie
     result: Dict[str, Any] = {}
 
+    identity = None
+    if request_type != RequestType.JOINER:
+        identity = await load_identity(account_id)
+        if identity:
+            held = identity.get("roles") or []
+            if isinstance(held, str):
+                held = json.loads(held)
+            for key in person:
+                person[key] = person[key] or identity.get(key)
+
+    details = await role_details(sorted(set(requested) | set(removed_roles) | set(held)))
+
     async def assign(roles: List[str]) -> List[str]:
-        descriptions = await role_descriptions(roles)
         done = []
         for role in roles:
-            await service.ensure_role(role, descriptions.get(role) or f"Role metier {role}")
+            info = details.get(role) or {}
+            ldap_groups = [e.split(":", 1)[1] for e in info.get("entitlements", []) if e.startswith("ldap:")]
+            await service.ensure_role(role, info.get("description") or f"Role metier {role}",
+                                      ldap_groups=ldap_groups)
             if await service.assign_role(account_id, role):
                 done.append(role)
         return done
 
     exists = await service.user_exists(account_id)
+    granted_roles = list(requested)
     if request_type == RequestType.JOINER:
         if exists:
             result = {"success": True, "account_id": account_id, "message": "Deja present dans MidPoint"}
         else:
             result = await service.execute(ProvisioningRequest(
                 operation=OperationType.CREATE, target_systems=[], account_id=account_id, attributes=attributes))
-        return {"midpoint": result, "assigned_roles": await assign(data.get("roles", []))}
+        output = {"midpoint": result, "assigned_roles": await assign(requested)}
+        output["targets"] = await propagate("joiner", account_id, person, _entitlements(details, requested))
+        return output
 
     if not exists:
-        identity = await load_identity(account_id)
         if not identity:
             raise RuntimeError(f"Identite inconnue du miroir et de MidPoint : {account_id}")
         await service.execute(ProvisioningRequest(
@@ -165,23 +199,30 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
                     "email": identity.get("email"), "department": identity.get("department"),
                     "title": identity.get("job_title"), "employee_id": identity.get("employee_id"),
                 }.items() if v}))
-        current = identity.get("roles") or []
-        if isinstance(current, str):
-            current = json.loads(current)
-        await assign([r for r in current if r not in (data.get("roles_to_remove") or [])])
+        kept = [r for r in held if r not in removed_roles]
+        await assign(kept)
+        if request_type != RequestType.LEAVER:
+            granted_roles = kept + [r for r in requested if r not in kept]
 
     if request_type == RequestType.ACCESS:
-        return {"assigned_roles": await assign(data.get("roles", []))}
+        output = {"assigned_roles": await assign(requested)}
+        output["targets"] = await propagate("access", account_id, person, _entitlements(details, granted_roles))
+        return output
 
     op_type = {RequestType.MOVER: OperationType.UPDATE, RequestType.LEAVER: OperationType.DISABLE}[request_type]
     result = await service.execute(ProvisioningRequest(
         operation=op_type, target_systems=[], account_id=account_id, attributes=attributes,
     ))
-    if request_type == RequestType.MOVER:
-        await assign(data.get("roles", []))
-        for role in data.get("roles_to_remove", []):
-            await service.remove_role(account_id, role)
-    return {"midpoint": result}
+    if request_type == RequestType.LEAVER:
+        return {"midpoint": result, "targets": await propagate("leaver", account_id, person, [])}
+    await assign(requested)
+    for role in removed_roles:
+        await service.remove_role(account_id, role)
+    remaining = [r for r in held if r not in removed_roles] + requested
+    still = set(_entitlements(details, remaining))
+    revoked = [e for e in _entitlements(details, removed_roles) if e not in still]
+    return {"midpoint": result,
+            "targets": await propagate("mover", account_id, person, _entitlements(details, granted_roles), revoked)}
 
 
 class RequestService:
@@ -422,6 +463,7 @@ class RequestService:
         await AuditService(self.session).record(
             Category.PROVISION, f"{operation['request_type']}_executed", actor="gateway", actor_type=ActorType.SYSTEM,
             operation_id=operation_id, account_id=operation["account_id"], target_system="MIDPOINT",
+            details={"targets": (result or {}).get("targets") or {}},
         )
         return await self.get(operation_id)
 

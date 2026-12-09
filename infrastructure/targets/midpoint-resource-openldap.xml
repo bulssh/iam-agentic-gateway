@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Ressource MidPoint de l'annuaire OpenLDAP du labo (chargée par scripts/init_targets.sh).
+    Comptes inetOrgPerson sous ou=users, groupes groupOfNames sous ou=groups (association par l'attribut member).
+    Désactivation simulée par employeeType (active / disabled), OpenLDAP n'ayant pas d'état natif.
+    __LDAP_ADMIN_PASSWORD__ est remplacé à l'import par la valeur de .env.
+-->
+<resource oid="5e1f0001-0000-4000-8000-00000000da01"
+          xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+          xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+          xmlns:icfc="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/connector-schema-3"
+          xmlns:icfcldap="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/bundle/com.evolveum.polygon.connector-ldap/com.evolveum.polygon.connector.ldap.LdapConnector"
+          xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+          xmlns:cap="http://midpoint.evolveum.com/xml/ns/public/resource/capabilities-3">
+    <name>OpenLDAP</name>
+    <description>Annuaire du labo (raccordé par la gateway)</description>
+    <connectorRef type="ConnectorType">
+        <filter>
+            <q:equal>
+                <q:path>connectorType</q:path>
+                <q:value>com.evolveum.polygon.connector.ldap.LdapConnector</q:value>
+            </q:equal>
+        </filter>
+    </connectorRef>
+    <connectorConfiguration>
+        <icfc:configurationProperties>
+            <icfcldap:host>openldap</icfcldap:host>
+            <icfcldap:port>389</icfcldap:port>
+            <icfcldap:baseContext>dc=example,dc=com</icfcldap:baseContext>
+            <icfcldap:bindDn>cn=admin,dc=example,dc=com</icfcldap:bindDn>
+            <icfcldap:bindPassword><t:clearValue>__LDAP_ADMIN_PASSWORD__</t:clearValue></icfcldap:bindPassword>
+            <icfcldap:passwordHashAlgorithm>SSHA</icfcldap:passwordHashAlgorithm>
+            <icfcldap:pagingStrategy>none</icfcldap:pagingStrategy>
+            <icfcldap:vlvSortAttribute>uid</icfcldap:vlvSortAttribute>
+            <icfcldap:operationalAttributes>memberOf</icfcldap:operationalAttributes>
+        </icfc:configurationProperties>
+    </connectorConfiguration>
+
+    <schemaHandling>
+        <objectType>
+            <kind>account</kind>
+            <intent>default</intent>
+            <displayName>Compte</displayName>
+            <default>true</default>
+            <objectClass>ri:inetOrgPerson</objectClass>
+            <attribute>
+                <ref>ri:dn</ref>
+                <outbound>
+                    <source><path>$focus/name</path></source>
+                    <expression>
+                        <script><code>'uid=' + name + ',ou=users,dc=example,dc=com'</code></script>
+                    </expression>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:uid</ref>
+                <outbound><source><path>$focus/name</path></source></outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:cn</ref>
+                <outbound>
+                    <source><path>$focus/fullName</path></source>
+                    <source><path>$focus/name</path></source>
+                    <expression>
+                        <script><code>fullName ? basic.stringify(fullName) : basic.stringify(name)</code></script>
+                    </expression>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:sn</ref>
+                <outbound>
+                    <source><path>$focus/familyName</path></source>
+                    <source><path>$focus/name</path></source>
+                    <expression>
+                        <script><code>familyName ? basic.stringify(familyName) : basic.stringify(name)</code></script>
+                    </expression>
+                </outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:givenName</ref>
+                <outbound><source><path>$focus/givenName</path></source></outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:mail</ref>
+                <outbound><source><path>$focus/emailAddress</path></source></outbound>
+            </attribute>
+            <attribute>
+                <ref>ri:title</ref>
+                <outbound><source><path>$focus/title</path></source></outbound>
+            </attribute>
+            <association>
+                <ref>ri:group</ref>
+                <displayName>Groupes LDAP</displayName>
+                <kind>entitlement</kind>
+                <intent>group</intent>
+                <direction>objectToSubject</direction>
+                <associationAttribute>ri:member</associationAttribute>
+                <valueAttribute>ri:dn</valueAttribute>
+                <explicitReferentialIntegrity>true</explicitReferentialIntegrity>
+            </association>
+            <activation>
+                <administrativeStatus>
+                    <outbound/>
+                </administrativeStatus>
+            </activation>
+        </objectType>
+        <objectType>
+            <kind>entitlement</kind>
+            <intent>group</intent>
+            <displayName>Groupe</displayName>
+            <default>true</default>
+            <objectClass>ri:groupOfNames</objectClass>
+        </objectType>
+    </schemaHandling>
+
+    <capabilities>
+        <configured>
+            <cap:activation>
+                <cap:status>
+                    <cap:attribute>ri:employeeType</cap:attribute>
+                    <cap:enableValue>active</cap:enableValue>
+                    <cap:disableValue>disabled</cap:disableValue>
+                </cap:status>
+            </cap:activation>
+        </configured>
+    </capabilities>
+</resource>

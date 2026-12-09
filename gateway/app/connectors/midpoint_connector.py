@@ -7,11 +7,19 @@ la propagation vers les systemes cibles (LDAP, Odoo, SQL, etc.)
 via ses propres connecteurs configures.
 """
 from typing import Dict, Any, Optional, List
+import uuid
+
 import httpx
 import structlog
 
 from app.connectors.base import BaseConnector
 from app.core.config import settings
+
+# Ressource OpenLDAP chargee par scripts/init_targets.sh (infrastructure/targets/midpoint-resource-openldap.xml)
+LDAP_RESOURCE_OID = "5e1f0001-0000-4000-8000-00000000da01"
+LDAP_GROUPS_DN = "ou=groups,dc=example,dc=com"
+# OID stable des roles metier crees par la gateway (derive du nom)
+_ROLE_NAMESPACE = uuid.UUID("5e1f0002-0000-4000-8000-000000000000")
 
 logger = structlog.get_logger()
 
@@ -191,8 +199,7 @@ class MidPointConnector(BaseConnector):
                         "itemDelta": modifications
                     }
                 },
-                params={"options": "raw"}
-            )
+            )  # sans « raw » : MidPoint propage la modification aux ressources (compte LDAP)
 
             if response.status_code in [200, 204]:
                 logger.info("User updated in MidPoint", account_id=account_id, oid=oid)
@@ -690,8 +697,16 @@ class MidPointConnector(BaseConnector):
     async def user_exists(self, account_id: str) -> bool:
         return bool(await self._resolve_oid(account_id))
 
-    async def ensure_role(self, name: str, description: str = "") -> Optional[str]:
-        """Cree le role dans MidPoint s'il n'existe pas encore ; renvoie son OID."""
+    async def ensure_role(self, name: str, description: str = "",
+                          ldap_groups: Optional[List[str]] = None) -> Optional[str]:
+        """Cree ou met a jour le role metier dans MidPoint ; renvoie son OID.
+
+        Avec ldap_groups, le role porte une inducement vers la ressource OpenLDAP : son affectation
+        cree le compte LDAP et l'inscrit dans ces groupes (groupe designe par son DN). Le role
+        est reecrit a chaque appel (PUT), ce qui met a niveau un role cree vide auparavant.
+        """
+        if ldap_groups is not None:
+            return await self._put_role(name, description, ldap_groups)
         oid = await self._resolve_role_oid(name)
         if oid:
             return oid
@@ -702,6 +717,51 @@ class MidPointConnector(BaseConnector):
                             f"{response.text[:300]}")
         logger.info("Role cree dans MidPoint", role=name)
         return self._extract_oid_from_location(response) or await self._resolve_role_oid(name)
+
+    async def _put_role(self, name: str, description: str, ldap_groups: List[str]) -> str:
+        from xml.sax.saxutils import escape
+
+        oid = await self._resolve_role_oid(name) or str(uuid.uuid5(_ROLE_NAMESPACE, name))
+        associations = "".join(f"""
+                <association>
+                    <ref>ri:group</ref>
+                    <outbound>
+                        <expression>
+                            <associationTargetSearch>
+                                <filter>
+                                    <q:equal>
+                                        <q:path>attributes/ri:dn</q:path>
+                                        <q:value>cn={escape(group)},{LDAP_GROUPS_DN}</q:value>
+                                    </q:equal>
+                                </filter>
+                                <searchStrategy>onResourceIfNeeded</searchStrategy>
+                            </associationTargetSearch>
+                        </expression>
+                    </outbound>
+                </association>""" for group in ldap_groups)
+        role_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<role oid="{oid}" xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+      xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+      xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3">
+    <name>{escape(name)}</name>
+    <description>{escape(description or "")}</description>
+    <inducement>
+        <construction>
+            <resourceRef oid="{LDAP_RESOURCE_OID}" type="c:ResourceType"/>
+            <kind>account</kind>
+            <intent>default</intent>{associations}
+        </construction>
+    </inducement>
+</role>"""
+        client = self._get_client()
+        response = await client.put(f"/ws/rest/roles/{oid}", content=role_xml.encode("utf-8"),
+                                    headers={"Content-Type": "application/xml"})
+        if response.status_code not in (200, 201, 202, 204):
+            raise Exception(f"Ecriture du role {name} refusee par MidPoint : {response.status_code} "
+                            f"{response.text[:300]}")
+        logger.info("Role metier ecrit dans MidPoint", role=name, ldap_groups=ldap_groups)
+        return oid
 
     async def _resolve_role_oid(self, role_id: str) -> Optional[str]:
         """Resolve role name to OID."""
@@ -823,11 +883,15 @@ class MidPointConnector(BaseConnector):
             "last_name": "familyName",
             "email": "emailAddress",
             "department": "organizationalUnit",
+            "title": "title",
+            "job_title": "title",
             "administrativeStatus": "activation/administrativeStatus"
         }
 
         for key, value in attributes.items():
-            mp_path = attr_mapping.get(key, key)
+            mp_path = attr_mapping.get(key)
+            if mp_path is None:  # ex. « manager » : pas d'element MidPoint correspondant, MidPoint refuserait tout
+                continue
 
             modifications.append({
                 "modificationType": "replace",

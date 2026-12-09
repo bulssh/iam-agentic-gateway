@@ -126,6 +126,7 @@ Astuce : la session est gardée par navigateur. Pour passer d'un compte à l'aut
 2. Ouvrir la demande : montrer les **attributs calculés** par les règles (identifiant `elodie.durand`, email, nom affiché).
 3. En `julie.bernard` : onglet **À valider**. Ouvrir la demande : le panneau **Analyse du copilote** donne le score, la justification et les faits cités (le rôle RH ne voit pas les analyses de risque, les managers oui). L'analyse arrive quelques secondes après la création. Approuver (niveau 1, manager).
 4. En `rh2` : approuver (niveau 2, RH). La demande passe à l'exécution via MidPoint. Point à souligner : `rh1` n'aurait pas pu valider sa propre demande.
+5. Ouvrir la demande exécutée : la section **Comptes dans les systèmes cibles** liste ce qui a été écrit (rôles affectés dans MidPoint, donc compte LDAP et groupes `grp-employes`, `grp-finance` ; en profil complet, comptes Odoo, Keycloak et intranet avec leurs droits). Pour le montrer dans les cibles, voir « Vérifier les comptes dans les cibles » plus bas.
 
 **Scène 2. Un conflit de séparation des tâches (3 min)**
 
@@ -163,6 +164,20 @@ Les scènes s'enchaînent sans pause : l'analyse de risque, la surveillance et l
 
 **Sans clé Groq**, les scènes 1, 2, 3, 5 et 6 fonctionnent en mode dégradé : les scores et les priorités viennent des règles, sans texte rédigé par le modèle. Le copilote, lui, a besoin du modèle pour comprendre une phrase : sans clé, il répond qu'il est indisponible. L'enquête sur un constat (scène 5) se fait quand même, par les règles.
 
+## Vérifier les comptes dans les cibles
+
+`start.sh` prépare les cibles à chaque démarrage (ligne « Raccordement des systèmes cibles » : `OK` par système). Pour le relancer seul : `./scripts/init_targets.sh`. Exemple pour `elodie.durand` :
+
+| Système | Où regarder |
+|---|---|
+| MidPoint | http://localhost:8080/midpoint, compte `administrator` / `MIDPOINT_ADMIN_PASSWORD`. **Utilisateurs** : rôles affectés et projection sur la ressource **OpenLDAP** |
+| OpenLDAP | phpLDAPadmin (profil complet) http://localhost:8088, `cn=admin,dc=example,dc=com` / `LDAP_ADMIN_PASSWORD` : `ou=users` et membres des groupes `ou=groups`. Ou en ligne de commande : `docker compose exec openldap ldapsearch -x -LLL -D cn=admin,dc=example,dc=com -w "$(grep ^LDAP_ADMIN_PASSWORD= .env \| cut -d= -f2)" -b dc=example,dc=com "(uid=elodie.durand)"` |
+| Odoo | http://localhost:8069, base `odoo`, compte `admin` / `ODOO_ADMIN_PASSWORD`. **Paramètres > Utilisateurs** (groupes nommés comme les droits, par exemple `account.invoice.read`) |
+| Keycloak | http://localhost:8081, console d'administration, `admin` / `KEYCLOAK_ADMIN_PASSWORD`. Realm **gateway**, **Users**, onglet **Role mapping** |
+| Intranet | `docker compose exec intranet-db psql -U intranet -d intranet -c "select username, is_active from users"` |
+
+Un départ désactive les comptes : `employeeType: disabled` dans LDAP, utilisateur archivé dans Odoo, `enabled: false` dans Keycloak, `is_active = false` dans l'intranet.
+
 ## 5. Pannes probables et solutions
 
 Pour voir ce qui se passe dans un service : `docker compose logs gateway` (ou `midpoint`, `gateway-frontend`). Ajouter `-f` pour suivre en direct. Ces commandes prennent le nom du **service** (`midpoint`), pas celui du conteneur affiché par `docker compose ps` (`midpoint-core`).
@@ -180,6 +195,7 @@ Pour voir ce qui se passe dans un service : `docker compose logs gateway` (ou `m
 | L'analyse affiche « mode dégradé », ou le copilote dit qu'il est indisponible | Clé Groq absente ou fausse, ou quota par minute atteint (8 000 jetons par modèle sur le plan gratuit) | **Réglages IA**, **Tester la connexion**. Si la clé est bonne, attendre une minute et relancer. |
 | **Identités** est vide | Données de démonstration pas chargées | `./scripts/demo_setup.sh` |
 | `demo_setup.sh` dit que la gateway ne tourne pas | Plateforme arrêtée ou encore en démarrage | `./start.sh`, attendre les lignes `OK`, puis relancer le script. |
+| « Raccordement des systèmes cibles » affiche `KO` | Service encore en démarrage (Keycloak et Odoo sont lents la première fois) | Attendre une minute puis `./scripts/init_targets.sh`. Une demande exécutée avant se rejoue en `admin` avec **Relancer l'exécution** si elle a échoué ; sinon, la section « Comptes dans les systèmes cibles » indique « non appliqué » pour le système concerné. |
 | Une demande approuvée reste en « Échec exécution » | MidPoint pas encore prêt juste après le démarrage | Attendre que MidPoint réponde sur http://localhost:8080/midpoint, puis, en `admin`, bouton **Relancer l'exécution** sur la demande. La relance ne recrée pas un compte déjà créé. |
 
 Si un problème n'est pas dans la liste, garder la sortie de `docker compose ps` et les dernières lignes de `docker compose logs gateway`. Ne jamais partager le contenu de `.env`, qui contient la clé.

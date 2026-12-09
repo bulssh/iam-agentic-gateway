@@ -1,4 +1,5 @@
-"""Execution via MidPoint : roles crees a la volee, identites du jeu creees avant un droit (recette du 09/12)."""
+"""Execution via MidPoint : roles ecrits avec leurs groupes LDAP, identites du jeu creees avant un droit,
+puis propagation aux applications."""
 import asyncio
 
 import pytest
@@ -10,14 +11,16 @@ class FakeMidPoint:
     def __init__(self, users=()):
         self.users = set(users)
         self.roles = set()
+        self.role_groups = {}
         self.assigned = []
         self.calls = []
 
     async def user_exists(self, account_id):
         return account_id in self.users
 
-    async def ensure_role(self, name, description=""):
+    async def ensure_role(self, name, description="", ldap_groups=None):
         self.roles.add(name)
+        self.role_groups[name] = ldap_groups
         return f"oid-{name}"
 
     async def assign_role(self, account_id, role):
@@ -37,14 +40,29 @@ class FakeMidPoint:
         return {"success": True, "oid": "u-1"}
 
 
-async def no_desc(names):
-    return {}
+ROLES = {
+    "employe": {"description": "", "entitlements": ["ldap:grp-employes", "intranet:annuaire.read", "keycloak:user"]},
+    "comptable": {"description": "", "entitlements": ["ldap:grp-finance", "odoo:account.invoice.read"]},
+}
+PROPAGATED = []
+
+
+async def details(names):
+    return {n: ROLES[n] for n in names if n in ROLES}
+
+
+async def fake_propagate(request_type, account, person, granted, revoked=()):
+    PROPAGATED.append((request_type, account, sorted(granted), sorted(revoked)))
+    return {"odoo": "ok"}
 
 
 def run(op, mp, identity=None):
+    PROPAGATED.clear()
+
     async def load(username):
         return identity
-    return asyncio.run(midpoint_executor(op, service=mp, load_identity=load, role_descriptions=no_desc))
+    return asyncio.run(midpoint_executor(op, service=mp, load_identity=load, role_details=details,
+                                         propagate=fake_propagate))
 
 
 def test_arrivee_cree_l_utilisateur_et_les_roles_absents():
@@ -74,3 +92,29 @@ def test_droit_pour_une_identite_du_jeu_absente_de_midpoint():
 def test_identite_inconnue_partout_refusee():
     with pytest.raises(RuntimeError):
         run({"request_type": "leaver", "account_id": "fantome", "input_attributes": {}}, FakeMidPoint())
+
+
+def test_role_ecrit_avec_ses_groupes_ldap_et_droits_applicatifs_propages():
+    mp = FakeMidPoint()
+    result = run({"request_type": "joiner", "account_id": "elodie.durand",
+                  "input_attributes": {"first_name": "Elodie", "roles": ["employe", "comptable"]}}, mp)
+    assert mp.role_groups == {"employe": ["grp-employes"], "comptable": ["grp-finance"]}
+    assert PROPAGATED == [("joiner", "elodie.durand", ["intranet:annuaire.read", "keycloak:user", "ldap:grp-employes",
+                                                       "ldap:grp-finance", "odoo:account.invoice.read"], [])]
+    assert result["targets"] == {"odoo": "ok"}
+
+
+def test_mutation_retire_seulement_les_droits_qui_ne_sont_plus_justifies():
+    mp = FakeMidPoint(users={"paul.leroy"})
+    identity = {"username": "paul.leroy", "roles": ["employe", "comptable"]}
+    run({"request_type": "mover", "account_id": "paul.leroy",
+         "input_attributes": {"roles": [], "roles_to_remove": ["comptable"]}}, mp, identity)
+    assert PROPAGATED[0][0] == "mover"
+    assert PROPAGATED[0][3] == ["ldap:grp-finance", "odoo:account.invoice.read"]
+
+
+def test_depart_desactive_dans_les_applications():
+    mp = FakeMidPoint(users={"paul.leroy"})
+    run({"request_type": "leaver", "account_id": "paul.leroy", "input_attributes": {}}, mp,
+        {"username": "paul.leroy", "roles": ["employe"]})
+    assert ("disable", "paul.leroy") in mp.calls and PROPAGATED == [("leaver", "paul.leroy", [], [])]

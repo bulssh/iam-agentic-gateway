@@ -199,8 +199,9 @@ class MidPointProvisionService:
     async def user_exists(self, account_id: str) -> bool:
         return await self.midpoint.user_exists(account_id)
 
-    async def ensure_role(self, name: str, description: str = "") -> Optional[str]:
-        return await self.midpoint.ensure_role(name, description)
+    async def ensure_role(self, name: str, description: str = "",
+                          ldap_groups: Optional[List[str]] = None) -> Optional[str]:
+        return await self.midpoint.ensure_role(name, description, ldap_groups=ldap_groups)
 
     async def assign_role(self, account_id: str, role_name: str) -> bool:
         """Assign a role to a user (triggers provisioning to role's Resources)."""

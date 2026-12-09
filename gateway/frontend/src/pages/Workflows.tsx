@@ -275,6 +275,8 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
           <RiskPanel operationId={operationId} canRerun={can('risk:read') && can('workflow:approve')} />
         ) : null}
 
+        <TargetsReport result={data.execution_result} />
+
         {data.error_message && <div className="bg-red-50 text-red-700 p-3 rounded text-sm">{data.error_message}</div>}
         {error && <div className="bg-red-50 text-red-700 p-3 rounded text-sm">{error}</div>}
 
@@ -525,6 +527,37 @@ export default function Workflows() {
           }}
         />
       )}
+    </div>
+  )
+}
+
+// Resultat de l'execution : comptes et droits ecrits dans chaque systeme cible
+function TargetsReport({ result }: { result: unknown }) {
+  let parsed: any = result
+  if (typeof result === 'string') {
+    try { parsed = JSON.parse(result) } catch { parsed = null }
+  }
+  if (!parsed || typeof parsed !== 'object') return null
+  const rows: [string, string][] = []
+  if (parsed.midpoint || parsed.assigned_roles) {
+    const roles = (parsed.assigned_roles || []).join(', ')
+    rows.push(['midpoint / ldap', roles ? `roles affectes : ${roles}` : 'identite mise a jour'])
+  }
+  for (const [system, state] of Object.entries((parsed.targets || {}) as Record<string, string>)) {
+    rows.push([system, String(state)])
+  }
+  if (rows.length === 0) return null
+  return (
+    <div className="border-t pt-4">
+      <h3 className="font-semibold mb-2">Comptes dans les systemes cibles</h3>
+      <div className="text-sm space-y-1">
+        {rows.map(([system, state]) => (
+          <div key={system} className="flex gap-2">
+            <span className="font-mono uppercase text-xs text-gray-500 w-32 shrink-0">{system}</span>
+            <span className={state.startsWith('non applique') ? 'text-amber-700' : ''}>{state}</span>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

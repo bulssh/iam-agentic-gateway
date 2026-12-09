@@ -63,6 +63,8 @@ class Settings(BaseSettings):
     KEYCLOAK_REALM: str = Field(default="gateway")
     KEYCLOAK_CLIENT_ID: str = Field(default="gateway-client")
     KEYCLOAK_CLIENT_SECRET: str = Field(default="")
+    KEYCLOAK_ADMIN_USER: str = Field(default="admin")
+    KEYCLOAK_ADMIN_PASSWORD: str = Field(default="")
 
     # LLM : client au format OpenAI (Groq par defaut, Ollama possible). Valeurs par defaut ;
     # un fournisseur enregistre dans la console (Reglages IA) prend le dessus.
@@ -144,6 +146,8 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = True
+        # Le .env de la racine sert aussi a Docker Compose (mots de passe des cibles) : variables en plus ignorees
+        extra = "ignore"
 
 
 settings = Settings()
