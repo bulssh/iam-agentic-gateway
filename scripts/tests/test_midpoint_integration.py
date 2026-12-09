@@ -73,7 +73,7 @@ async def test_midpoint_connection():
         print()
         print("Prochaines étapes:")
         print("  1. Accédez à http://localhost:3000 (Gateway Frontend)")
-        print("  2. Connectez-vous avec admin/admin123")
+        print("  2. Connectez-vous avec le compte admin de la console")
         print("  3. Créez des opérations de provisionnement")
         print("  4. Les utilisateurs seront créés dans MidPoint et propagés aux systèmes cibles")
         print()

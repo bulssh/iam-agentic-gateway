@@ -11,9 +11,18 @@
 set -e
 
 # Configuration
+# Les mots de passe viennent de .env (generes par ./start.sh)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+env_value() { sed -n "s/^$1=//p" "$SCRIPT_DIR/../.env" 2>/dev/null | tail -1; }
 MIDPOINT_URL="${MIDPOINT_URL:-http://localhost:8080/midpoint}"
 MIDPOINT_USER="${MIDPOINT_USER:-administrator}"
-MIDPOINT_PASSWORD="${MIDPOINT_PASSWORD:-Holimolly1}"
+MIDPOINT_PASSWORD="${MIDPOINT_PASSWORD:-$(env_value MIDPOINT_ADMIN_PASSWORD)}"
+LDAP_ADMIN_PASSWORD="${LDAP_ADMIN_PASSWORD:-$(env_value LDAP_ADMIN_PASSWORD)}"
+ODOO_DB_PASSWORD="${ODOO_DB_PASSWORD:-$(env_value ODOO_DB_PASSWORD)}"
+if [ -z "$MIDPOINT_PASSWORD" ]; then
+    echo "MIDPOINT_ADMIN_PASSWORD introuvable : lancer d'abord ./start.sh" >&2
+    exit 1
+fi
 
 # Colors for output
 RED='\033[0;31m'
@@ -22,7 +31,6 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 # Base directory
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 RESOURCES_DIR="$PROJECT_DIR/infrastructure/midpoint/resources"
 ROLES_DIR="$PROJECT_DIR/infrastructure/midpoint/roles"
@@ -63,13 +71,21 @@ import_xml() {
     filename=$(basename "$file")
     echo -n "  Importing $filename... "
 
+    # Les XML portent les anciens mots de passe d'usine : on y met ceux de .env, sans modifier le fichier
+    local payload
+    payload=$(mktemp)
+    sed -e "s|<icfcldap:bindPassword><t:clearValue>secret</t:clearValue>|<icfcldap:bindPassword><t:clearValue>${LDAP_ADMIN_PASSWORD}</t:clearValue>|" \
+        -e "s|<t:clearValue>odoo</t:clearValue>|<t:clearValue>${ODOO_DB_PASSWORD}</t:clearValue>|" \
+        "$file" > "$payload"
+
     # POST the XML to MidPoint
     RESPONSE=$(curl -s -w "\n%{http_code}" \
         -u "$MIDPOINT_USER:$MIDPOINT_PASSWORD" \
         -H "Content-Type: application/xml" \
         -X POST \
-        -d @"$file" \
+        --data-binary @"$payload" \
         "$MIDPOINT_URL/ws/rest/$endpoint")
+    rm -f "$payload"
 
     HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
     BODY=$(echo "$RESPONSE" | sed '$d')

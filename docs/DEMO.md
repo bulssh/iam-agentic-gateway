@@ -36,7 +36,7 @@ Si le dépôt est déjà cloné, le mettre à jour avec `git pull` à la place.
 cp .env.example .env
 ```
 
-Ouvrir `.env` dans un éditeur (par exemple `notepad .env` depuis Git Bash), trouver la ligne `LLM_API_KEY=` et coller la clé Groq juste après le signe égal, sans espace ni guillemets. Le résultat ressemble à `LLM_API_KEY=gsk_...`. Laisser les autres lignes vides : `start.sh` génère lui-même les secrets (`JWT_SECRET_KEY`, `APP_ENCRYPTION_KEY`, `WEBHOOK_TOKEN`). Ce fichier ne part jamais sur GitHub (il est ignoré par Git).
+Ouvrir `.env` dans un éditeur (par exemple `notepad .env` depuis Git Bash), trouver la ligne `LLM_API_KEY=` et coller la clé Groq juste après le signe égal, sans espace ni guillemets. Le résultat ressemble à `LLM_API_KEY=gsk_...`. Laisser les autres lignes vides : `start.sh` génère lui-même les secrets (`JWT_SECRET_KEY`, `APP_ENCRYPTION_KEY`, `WEBHOOK_TOKEN`) et les mots de passe des systèmes du labo (voir plus bas). Ce fichier ne part jamais sur GitHub (il est ignoré par Git).
 
 Facultatif : pour choisir le mot de passe du compte `admin` au lieu d'un mot de passe aléatoire, remplir `BOOTSTRAP_ADMIN_PASSWORD=` avant le premier démarrage.
 
@@ -88,6 +88,24 @@ Le script peut être relancé sans risque. Il recharge les données, garde les c
 **Étape 6. Première connexion**
 
 Ouvrir [http://localhost:3000](http://localhost:3000) et se connecter en `admin` avec le mot de passe de l'étape 4. La console demande d'en choisir un nouveau.
+
+### Mots de passe des systèmes du labo
+
+Aucun système du labo ne garde son mot de passe d'usine. `start.sh` (qui appelle `scripts/init_env.sh`) écrit dans `.env` un mot de passe aléatoire pour chacun :
+
+| Variable | Sert à |
+|---|---|
+| `GATEWAY_DB_PASSWORD` | Base PostgreSQL de la gateway (port 5434) |
+| `MIDPOINT_DB_PASSWORD` | Base PostgreSQL de MidPoint (port 5433) |
+| `MIDPOINT_ADMIN_PASSWORD` | Compte `administrator` de MidPoint (http://localhost:8080/midpoint). Livré avec `5ecr3t` : `start.sh` le remplace dans MidPoint dès que celui-ci est prêt |
+| `LDAP_ADMIN_PASSWORD`, `LDAP_CONFIG_PASSWORD`, `LDAP_READONLY_PASSWORD` | Comptes `cn=admin`, `cn=admin,cn=config` et `readonly` d'OpenLDAP (phpLDAPadmin : `cn=admin,dc=example,dc=com`) |
+| `INTRANET_DB_PASSWORD` | Base PostgreSQL de l'intranet (port 55432) |
+| `ODOO_DB_PASSWORD`, `ODOO_ADMIN_PASSWORD` | Base d'Odoo, et compte `admin` d'Odoo utilisé par la gateway |
+| `KEYCLOAK_DB_PASSWORD`, `KEYCLOAK_ADMIN_PASSWORD` | Base de Keycloak, et compte `admin` de la console Keycloak (http://localhost:8081) |
+
+Pour lire un mot de passe : `grep MIDPOINT_ADMIN_PASSWORD .env`. Une valeur déjà présente dans `.env` n'est jamais remplacée. Lancer `docker compose up` sans passer une première fois par `start.sh` échoue avec le message `lancer ./start.sh ou ./scripts/init_env.sh`.
+
+**Installation existante.** Les mots de passe des bases, d'OpenLDAP et de Keycloak ne s'appliquent qu'à la création de leur volume Docker. Si le volume existe déjà, `init_env.sh` écrit l'ancienne valeur d'usine dans `.env` et l'indique (« valeur historique »), pour que tout continue de fonctionner ; seul le compte MidPoint est changé sur place. Pour passer aux mots de passe générés, en effaçant les données : `docker compose --profile full down -v`, vider les lignes concernées dans `.env`, puis `./start.sh` et l'étape 5.
 
 ## 3. Vérifier que tout tourne
 

@@ -19,25 +19,8 @@ for arg in "$@"; do
     esac
 done
 
-if [ ! -f .env ]; then
-    echo "Fichier .env absent : copie de .env.example." >&2
-    cp .env.example .env
-fi
-
-# Remplit une variable vide du .env avec un secret aleatoire (sans toucher aux valeurs existantes).
-fill_secret() {
-    local name=$1 value=$2
-    if grep -qE "^${name}=$" .env; then
-        sed -i.bak "s|^${name}=$|${name}=${value}|" .env && rm -f .env.bak
-        echo "  ${name} genere dans .env"
-    elif ! grep -qE "^${name}=" .env; then
-        echo "${name}=${value}" >> .env
-        echo "  ${name} genere dans .env"
-    fi
-}
-fill_secret JWT_SECRET_KEY "$(openssl rand -hex 32)"
-fill_secret APP_ENCRYPTION_KEY "$(openssl rand -base64 32 | tr '+/' '-_')"
-fill_secret WEBHOOK_TOKEN "$(openssl rand -hex 24)"
+# .env : secrets de la gateway et mots de passe des systemes du labo (voir scripts/init_env.sh)
+./scripts/init_env.sh
 
 if [ "$RESET" = true ]; then
     docker compose "${PROFILE_ARGS[@]}" down --remove-orphans
@@ -49,6 +32,32 @@ docker compose "${PROFILE_ARGS[@]}" up -d --build --wait --wait-timeout 600 || {
     docker compose "${PROFILE_ARGS[@]}" ps >&2
     exit 1
 }
+
+# Compte « administrator » de MidPoint : remplace le mot de passe d'usine (5ecr3t) par MIDPOINT_ADMIN_PASSWORD.
+rotate_midpoint_admin() {
+    local url=http://localhost:8080/midpoint new old=5ecr3t code
+    new=$(sed -n 's/^MIDPOINT_ADMIN_PASSWORD=//p' .env | tail -1)
+    [ -n "$new" ] || return 0
+    code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 -u "administrator:${new}" "$url/ws/rest/self" || true)
+    [ "$code" = "200" ] && return 0
+    code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 -u "administrator:${old}" "$url/ws/rest/self" || true)
+    if [ "$code" != "200" ]; then
+        echo "  !! MidPoint refuse MIDPOINT_ADMIN_PASSWORD et le mot de passe d'usine : verifier .env" >&2
+        return 0
+    fi
+    code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 -u "administrator:${old}" -X PATCH \
+        -H "Content-Type: application/json" \
+        --data-binary @- "$url/ws/rest/users/00000000-0000-0000-0000-000000000002" <<JSON || true
+{"objectModification": {"itemDelta": {"modificationType": "replace",
+  "path": "credentials/password/value", "value": {"clearValue": "${new}"}}}}
+JSON
+)
+    case $code in
+        200|204|240|250) echo "  Mot de passe d'usine de MidPoint remplace par MIDPOINT_ADMIN_PASSWORD" ;;
+        *) echo "  !! Changement du mot de passe MidPoint refuse (HTTP $code)" >&2 ;;
+    esac
+}
+rotate_midpoint_admin
 
 check() {
     local name=$1 url=$2 code

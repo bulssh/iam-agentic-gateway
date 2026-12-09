@@ -1,6 +1,7 @@
 # Profils :
 #   docker compose up -d                  -> profil leger (gateway, console, MidPoint, OpenLDAP, intranet, Redis, Qdrant)
 #   docker compose --profile full up -d   -> profil complet (+ Odoo, Keycloak, phpLDAPadmin)
+# Les mots de passe viennent de .env (rempli par ./start.sh ou ./scripts/init_env.sh) : aucun mot de passe d'usine.
 
 services:
   # ===========================================
@@ -12,7 +13,7 @@ services:
     environment:
       POSTGRES_DB: midpoint
       POSTGRES_USER: midpoint
-      POSTGRES_PASSWORD: midpoint
+      POSTGRES_PASSWORD: ${MIDPOINT_DB_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
     ports:
       - "5433:5432"
     volumes:
@@ -41,10 +42,11 @@ services:
       - MP_SET_midpoint_repository_database=postgresql
       - MP_SET_midpoint_repository_jdbcUrl=jdbc:postgresql://midpoint-postgres:5432/midpoint
       - MP_SET_midpoint_repository_jdbcUsername=midpoint
-      - MP_SET_midpoint_repository_jdbcPassword=midpoint
+      - MP_SET_midpoint_repository_jdbcPassword=${MIDPOINT_DB_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
       - MP_SET_midpoint_repository_missingSchemaAction=create
       - MP_SET_midpoint_repository_upgradeableSchemaAction=upgrade
       - MP_SET_midpoint_keystore_keyStorePath=/opt/midpoint/var/keystore.jceks
+      # Le keystore est livre par l'image avec ce mot de passe ; il ne quitte pas le volume midpoint_home.
       - MP_SET_midpoint_keystore_keyStorePassword=changeit
       - MP_MEM_MAX=2048m
       - MP_MEM_INIT=1024m
@@ -75,25 +77,28 @@ services:
         condition: service_started
     environment:
       DEBUG: "false"
-      DATABASE_URL: postgresql+asyncpg://gateway:gateway@gateway-db:5432/gateway
+      DATABASE_URL: postgresql+asyncpg://gateway:${GATEWAY_DB_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}@gateway-db:5432/gateway
       REDIS_URL: redis://redis:6379/0
       MIDPOINT_URL: http://midpoint-core:8080/midpoint
       MIDPOINT_USER: administrator
-      MIDPOINT_PASSWORD: 5ecr3t
+      # Mot de passe remplace dans MidPoint par start.sh (5ecr3t a la livraison)
+      MIDPOINT_PASSWORD: ${MIDPOINT_ADMIN_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
       LDAP_HOST: openldap
       LDAP_PORT: 389
       LDAP_BIND_DN: cn=admin,dc=example,dc=com
-      LDAP_BIND_PASSWORD: secret
+      LDAP_BIND_PASSWORD: ${LDAP_ADMIN_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
       LDAP_BASE_DN: dc=example,dc=com
       ODOO_URL: http://odoo:8069
       ODOO_DB: odoo
       ODOO_USER: admin
-      ODOO_PASSWORD: admin
-      INTRANET_DB_URL: postgresql://intranet:intranet@intranet-db:5432/intranet
+      ODOO_PASSWORD: ${ODOO_ADMIN_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
+      INTRANET_DB_URL: postgresql://intranet:${INTRANET_DB_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}@intranet-db:5432/intranet
       KEYCLOAK_URL: http://keycloak:8080
       KEYCLOAK_REALM: gateway
       KEYCLOAK_CLIENT_ID: gateway-client
       KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:-}
+      KEYCLOAK_ADMIN_USER: admin
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
       # LLM (client au format OpenAI ; Groq par defaut, Ollama possible)
       LLM_BASE_URL: ${LLM_BASE_URL:-https://api.groq.com/openai/v1}
       LLM_MODEL: ${LLM_MODEL:-openai/gpt-oss-120b}
@@ -131,7 +136,7 @@ services:
     environment:
       POSTGRES_DB: gateway
       POSTGRES_USER: gateway
-      POSTGRES_PASSWORD: gateway
+      POSTGRES_PASSWORD: ${GATEWAY_DB_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
     ports:
       - "5434:5432"
     volumes:
@@ -200,11 +205,11 @@ services:
     environment:
       LDAP_ORGANISATION: "Example Corp"
       LDAP_DOMAIN: "example.com"
-      LDAP_ADMIN_PASSWORD: secret
-      LDAP_CONFIG_PASSWORD: config
+      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
+      LDAP_CONFIG_PASSWORD: ${LDAP_CONFIG_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
       LDAP_READONLY_USER: "true"
       LDAP_READONLY_USER_USERNAME: readonly
-      LDAP_READONLY_USER_PASSWORD: readonly
+      LDAP_READONLY_USER_PASSWORD: ${LDAP_READONLY_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
     ports:
       - "10389:389"
       - "10636:636"
@@ -236,7 +241,7 @@ services:
     environment:
       POSTGRES_DB: odoo
       POSTGRES_USER: odoo
-      POSTGRES_PASSWORD: odoo
+      POSTGRES_PASSWORD: ${ODOO_DB_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
     volumes:
       - odoo_db_data:/var/lib/postgresql/data
     networks:
@@ -259,7 +264,7 @@ services:
     environment:
       HOST: odoo-db
       USER: odoo
-      PASSWORD: odoo
+      PASSWORD: ${ODOO_DB_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
       PORT: 5432
     volumes:
       - odoo_data:/var/lib/odoo
@@ -274,7 +279,7 @@ services:
     environment:
       POSTGRES_DB: intranet
       POSTGRES_USER: intranet
-      POSTGRES_PASSWORD: intranet
+      POSTGRES_PASSWORD: ${INTRANET_DB_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
     ports:
       - "55432:5432"
     volumes:
@@ -298,7 +303,7 @@ services:
     environment:
       POSTGRES_DB: keycloak
       POSTGRES_USER: keycloak
-      POSTGRES_PASSWORD: keycloak
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
     volumes:
       - keycloak_db_data:/var/lib/postgresql/data
     networks:
@@ -320,9 +325,9 @@ services:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
       KC_DB_USERNAME: keycloak
-      KC_DB_PASSWORD: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
       KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?lancer ./start.sh ou ./scripts/init_env.sh}
       KC_HOSTNAME_STRICT: "false"
       KC_HTTP_ENABLED: "true"
       KC_PROXY: edge
