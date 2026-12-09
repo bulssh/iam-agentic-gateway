@@ -92,6 +92,21 @@ et auditeur (voir [docs/DEMO.md](docs/DEMO.md)). L'administrateur modifie les ci
 L'exécution crée au besoin dans MidPoint l'identité (depuis le miroir) et les rôles métier demandés.
 Aucun email n'est envoyé : la file de chaque approbateur est dans la console.
 
+### Raccordement des systèmes cibles
+
+`start.sh` raccorde les cibles du labo à chaque démarrage (`scripts/init_targets.sh`, sans effet s'il n'y a rien à faire) :
+branches `ou=users` et `ou=groups` d'OpenLDAP et groupes des rôles métier (`grp-*`), ressource OpenLDAP dans MidPoint,
+et, en profil complet, base `odoo` (compte `admin` = `ODOO_ADMIN_PASSWORD`) et realm Keycloak `gateway`.
+
+À l'exécution d'une demande approuvée, chaque rôle métier est écrit dans MidPoint avec une inducement vers la
+ressource OpenLDAP : MidPoint crée le compte LDAP (`uid=<identifiant>,ou=users`) et l'inscrit dans les groupes `ldap:*`
+du rôle ; un départ le désactive (`employeeType: disabled`). MidPoint 4.4 n'ayant pas de connecteur livré pour
+Odoo (XML-RPC) ni pour l'API d'administration de Keycloak, la gateway alimente ensuite elle-même Odoo, Keycloak et
+l'intranet d'après les droits `odoo:*`, `keycloak:*` et `intranet:*` des rôles : compte créé, droits accordés
+(groupes Odoo, rôles de realm Keycloak, permissions de l'intranet), droits retirés lors d'une mutation, compte
+désactivé lors d'un départ. Le détail de la demande indique le résultat par système ; un système arrêté (profil léger)
+y est signalé sans faire échouer la demande.
+
 ### Journal d'audit et réconciliation
 
 Le journal d'audit est en ajout seul : la base refuse toute modification ou suppression, et chaque entrée

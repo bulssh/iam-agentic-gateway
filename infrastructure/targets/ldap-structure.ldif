@@ -1,0 +1,61 @@
+# Structure de l'annuaire du labo : branches des comptes et des groupes, groupes des rôles métier.
+# Chargé par scripts/init_targets.sh (les entrées déjà présentes sont ignorées).
+# groupOfNames exige au moins un membre : le compte d'administration sert de membre permanent.
+
+dn: ou=users,dc=example,dc=com
+objectClass: organizationalUnit
+ou: users
+
+dn: ou=groups,dc=example,dc=com
+objectClass: organizationalUnit
+ou: groups
+
+dn: cn=grp-achats,ou=groups,dc=example,dc=com
+objectClass: groupOfNames
+cn: grp-achats
+member: cn=admin,dc=example,dc=com
+
+dn: cn=grp-admins,ou=groups,dc=example,dc=com
+objectClass: groupOfNames
+cn: grp-admins
+member: cn=admin,dc=example,dc=com
+
+dn: cn=grp-direction,ou=groups,dc=example,dc=com
+objectClass: groupOfNames
+cn: grp-direction
+member: cn=admin,dc=example,dc=com
+
+dn: cn=grp-employes,ou=groups,dc=example,dc=com
+objectClass: groupOfNames
+cn: grp-employes
+member: cn=admin,dc=example,dc=com
+
+dn: cn=grp-finance,ou=groups,dc=example,dc=com
+objectClass: groupOfNames
+cn: grp-finance
+member: cn=admin,dc=example,dc=com
+
+dn: cn=grp-it,ou=groups,dc=example,dc=com
+objectClass: groupOfNames
+cn: grp-it
+member: cn=admin,dc=example,dc=com
+
+dn: cn=grp-logistique,ou=groups,dc=example,dc=com
+objectClass: groupOfNames
+cn: grp-logistique
+member: cn=admin,dc=example,dc=com
+
+dn: cn=grp-marketing,ou=groups,dc=example,dc=com
+objectClass: groupOfNames
+cn: grp-marketing
+member: cn=admin,dc=example,dc=com
+
+dn: cn=grp-rh,ou=groups,dc=example,dc=com
+objectClass: groupOfNames
+cn: grp-rh
+member: cn=admin,dc=example,dc=com
+
+dn: cn=grp-ventes,ou=groups,dc=example,dc=com
+objectClass: groupOfNames
+cn: grp-ventes
+member: cn=admin,dc=example,dc=com

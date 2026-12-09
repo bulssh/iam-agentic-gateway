@@ -222,6 +222,7 @@ export interface AccessRequestDetail {
   input_attributes: Record<string, any>
   requested_by: string
   error_message: string | null
+  execution_result?: unknown
   created_at: string | null
   workflow: WorkflowInstance | null
   decisions: WorkflowDecision[]

@@ -1,0 +1,267 @@
+"""Propagation d'une demande approuvee vers les applications du labo : Odoo, Keycloak, intranet.
+
+MidPoint gere l'annuaire (ressource OpenLDAP : compte et groupes, par les inducements des roles
+metier). Les applications n'ont pas de connecteur MidPoint 4.4 livre avec l'image (XML-RPC pour
+Odoo, API d'administration pour Keycloak) : la gateway les alimente elle-meme, juste apres
+MidPoint, a partir des droits des roles metier (prefixes « odoo: », « keycloak: », « intranet: »).
+
+- Odoo     : utilisateur res.users (login = identifiant), droits = groupes Odoo du meme nom.
+- Keycloak : utilisateur du realm KEYCLOAK_REALM, droits = roles de realm du meme nom.
+- Intranet : ligne de la table users, droits = table permissions / user_permissions.
+
+Chaque systeme est traite a part : un systeme injoignable (profil leger, service arrete) est
+signale dans le resultat sans faire echouer la demande, qui reste relancable.
+"""
+from __future__ import annotations
+
+import asyncio
+import xmlrpc.client  # nosec B411 (defusedxml.xmlrpc applique au demarrage)
+from typing import Any, Dict, Iterable, List, Optional, Protocol, Set
+
+import httpx
+import structlog
+
+from app.core.config import settings
+
+logger = structlog.get_logger()
+
+APP_SYSTEMS = ("odoo", "keycloak", "intranet")
+
+
+def rights_by_system(entitlements: Iterable[str]) -> Dict[str, Set[str]]:
+    """{"odoo": {"account.invoice.read"}, ...} pour les systemes applicatifs."""
+    out: Dict[str, Set[str]] = {}
+    for ent in entitlements:
+        system, _, right = str(ent).partition(":")
+        if system in APP_SYSTEMS and right:
+            out.setdefault(system, set()).add(right)
+    return out
+
+
+class AppTarget(Protocol):
+    async def find(self, account: str) -> Optional[Dict[str, Any]]: ...
+    async def create(self, account: str, person: Dict[str, Any]) -> None: ...
+    async def set_active(self, account: str, active: bool) -> None: ...
+    async def grant(self, account: str, rights: Set[str]) -> None: ...
+    async def revoke(self, account: str, rights: Set[str]) -> None: ...
+
+
+# --- Odoo (XML-RPC) -------------------------------------------------------------
+
+class OdooTarget:
+    def __init__(self):
+        self.url, self.db = settings.ODOO_URL, settings.ODOO_DB
+        self.user, self.password = settings.ODOO_USER, settings.ODOO_PASSWORD
+        self._uid: Optional[int] = None
+
+    def _call(self, model: str, method: str, *args, **kwargs):
+        if self._uid is None:
+            common = xmlrpc.client.ServerProxy(f"{self.url}/xmlrpc/2/common")
+            self._uid = common.authenticate(self.db, self.user, self.password, {})
+            if not self._uid:
+                raise RuntimeError("authentification Odoo refusee")
+        models = xmlrpc.client.ServerProxy(f"{self.url}/xmlrpc/2/object")
+        return models.execute_kw(self.db, self._uid, self.password, model, method, list(args), kwargs)
+
+    async def _run(self, *args, **kwargs):
+        return await asyncio.to_thread(self._call, *args, **kwargs)
+
+    async def find(self, account):
+        rows = await self._run("res.users", "search_read", [("login", "=", account)],
+                               fields=["id", "active"], context={"active_test": False})
+        return rows[0] if rows else None
+
+    async def create(self, account, person):
+        name = " ".join(p for p in (person.get("first_name"), person.get("last_name")) if p) or account
+        values = {"name": name, "login": account}
+        if person.get("email"):
+            values["email"] = person["email"]
+        await self._run("res.users", "create", [values])
+
+    async def set_active(self, account, active):
+        user = await self.find(account)
+        if user:
+            await self._run("res.users", "write", [user["id"]], {"active": active})
+
+    async def _group_ids(self, rights: Set[str], create: bool) -> List[int]:
+        ids = []
+        for right in sorted(rights):
+            found = await self._run("res.groups", "search", [("name", "=", right)])
+            if found:
+                ids.append(found[0])
+            elif create:
+                ids.append(await self._run("res.groups", "create", {"name": right}))
+        return ids
+
+    async def grant(self, account, rights):
+        user = await self.find(account)
+        groups = await self._group_ids(rights, create=True)
+        if user and groups:
+            await self._run("res.users", "write", [user["id"]], {"groups_id": [(4, g) for g in groups]})
+
+    async def revoke(self, account, rights):
+        user = await self.find(account)
+        groups = await self._group_ids(rights, create=False)
+        if user and groups:
+            await self._run("res.users", "write", [user["id"]], {"groups_id": [(3, g) for g in groups]})
+
+
+# --- Keycloak (API d'administration) ------------------------------------------------
+
+class KeycloakTarget:
+    def __init__(self):
+        self.base = settings.KEYCLOAK_URL.rstrip("/")
+        self.realm = settings.KEYCLOAK_REALM
+        self._token: Optional[str] = None
+
+    async def _request(self, method: str, path: str, allow: tuple = (409,), **kwargs) -> httpx.Response:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            if self._token is None:
+                response = await client.post(
+                    f"{self.base}/realms/master/protocol/openid-connect/token",
+                    data={"grant_type": "password", "client_id": "admin-cli",
+                          "username": settings.KEYCLOAK_ADMIN_USER, "password": settings.KEYCLOAK_ADMIN_PASSWORD})
+                response.raise_for_status()
+                self._token = response.json()["access_token"]
+            response = await client.request(method, f"{self.base}/admin/realms/{self.realm}{path}",
+                                            headers={"Authorization": f"Bearer {self._token}"}, **kwargs)
+            if response.status_code >= 400 and response.status_code not in allow:
+                raise RuntimeError(f"Keycloak {method} {path} : HTTP {response.status_code}")
+            return response
+
+    async def find(self, account):
+        users = (await self._request("GET", "/users", params={"username": account, "exact": "true"})).json()
+        return {"id": users[0]["id"], "active": users[0].get("enabled", True)} if users else None
+
+    async def create(self, account, person):
+        await self._request("POST", "/users", json={
+            "username": account, "enabled": True, "email": person.get("email"),
+            "firstName": person.get("first_name") or "", "lastName": person.get("last_name") or "",
+        })
+
+    async def set_active(self, account, active):
+        user = await self.find(account)
+        if user:
+            await self._request("PUT", f"/users/{user['id']}", json={"enabled": active})
+
+    async def _roles(self, rights: Set[str], create: bool) -> List[Dict[str, Any]]:
+        roles = []
+        for right in sorted(rights):
+            response = await self._request("GET", f"/roles/{right}", allow=(404,))
+            if response.status_code == 404 and create:
+                await self._request("POST", "/roles", json={"name": right})
+                response = await self._request("GET", f"/roles/{right}")
+            if response.status_code == 200:
+                role = response.json()
+                roles.append({"id": role["id"], "name": role["name"]})
+        return roles
+
+    async def grant(self, account, rights):
+        user = await self.find(account)
+        roles = await self._roles(rights, create=True)
+        if user and roles:
+            await self._request("POST", f"/users/{user['id']}/role-mappings/realm", json=roles)
+
+    async def revoke(self, account, rights):
+        user = await self.find(account)
+        roles = await self._roles(rights, create=False)
+        if user and roles:
+            await self._request("DELETE", f"/users/{user['id']}/role-mappings/realm", json=roles)
+
+
+# --- Intranet (PostgreSQL) ------------------------------------------------------------
+
+class IntranetTarget:
+    async def _conn(self):
+        import asyncpg
+        return await asyncpg.connect(settings.INTRANET_DB_URL, timeout=10)
+
+    async def find(self, account):
+        conn = await self._conn()
+        try:
+            row = await conn.fetchrow("SELECT id, is_active FROM users WHERE username = $1", account)
+            return {"id": row["id"], "active": row["is_active"]} if row else None
+        finally:
+            await conn.close()
+
+    async def create(self, account, person):
+        conn = await self._conn()
+        try:
+            await conn.execute(
+                "INSERT INTO users (username, email, first_name, last_name, department, job_title, is_active) "
+                "VALUES ($1, $2, $3, $4, $5, $6, true) ON CONFLICT (username) DO NOTHING",
+                account, person.get("email") or f"{account}@example.com", person.get("first_name"),
+                person.get("last_name"), person.get("department"), person.get("job_title"))
+        finally:
+            await conn.close()
+
+    async def set_active(self, account, active):
+        conn = await self._conn()
+        try:
+            await conn.execute("UPDATE users SET is_active = $2, updated_at = now() WHERE username = $1",
+                               account, active)
+        finally:
+            await conn.close()
+
+    async def grant(self, account, rights):
+        conn = await self._conn()
+        try:
+            for right in sorted(rights):
+                await conn.execute("INSERT INTO permissions (name) VALUES ($1) ON CONFLICT (name) DO NOTHING", right)
+                await conn.execute(
+                    "INSERT INTO user_permissions (user_id, permission_id, granted_by) "
+                    "SELECT u.id, p.id, 'gateway' FROM users u, permissions p WHERE u.username = $1 AND p.name = $2 "
+                    "ON CONFLICT (user_id, permission_id) DO NOTHING", account, right)
+        finally:
+            await conn.close()
+
+    async def revoke(self, account, rights):
+        conn = await self._conn()
+        try:
+            await conn.execute(
+                "DELETE FROM user_permissions up USING users u, permissions p "
+                "WHERE up.user_id = u.id AND up.permission_id = p.id AND u.username = $1 AND p.name = ANY($2::text[])",
+                account, sorted(rights))
+        finally:
+            await conn.close()
+
+
+def default_targets() -> Dict[str, AppTarget]:
+    return {"odoo": OdooTarget(), "keycloak": KeycloakTarget(), "intranet": IntranetTarget()}
+
+
+async def propagate(request_type: str, account: str, person: Dict[str, Any], granted: Iterable[str],
+                    revoked: Iterable[str] = (), targets: Optional[Dict[str, AppTarget]] = None) -> Dict[str, str]:
+    """Applique la demande aux applications ; renvoie l'etat par systeme (lisible dans la console)."""
+    targets = targets if targets is not None else default_targets()
+    to_grant, to_revoke = rights_by_system(granted), rights_by_system(revoked)
+    report: Dict[str, str] = {}
+    for system, target in targets.items():
+        try:
+            if request_type == "leaver":
+                if await target.find(account):
+                    await target.set_active(account, False)
+                    report[system] = "compte desactive"
+                continue
+            rights, removed = to_grant.get(system, set()), to_revoke.get(system, set())
+            if not rights and not removed:
+                continue
+            account_state = await target.find(account)
+            steps = []
+            if rights and not account_state:
+                await target.create(account, person)
+                steps.append("compte cree")
+            elif rights and account_state and not account_state.get("active", True):
+                await target.set_active(account, True)
+                steps.append("compte reactive")
+            if rights:
+                await target.grant(account, rights)
+                steps.append("droits : " + ", ".join(sorted(rights)))
+            if removed and (account_state or rights):
+                await target.revoke(account, removed)
+                steps.append("retires : " + ", ".join(sorted(removed)))
+            report[system] = " ; ".join(steps)
+        except Exception as exc:  # systeme arrete (profil leger), refus, mot de passe...
+            logger.warning("Propagation impossible", system=system, account=account, error=str(exc))
+            report[system] = f"non applique : {str(exc)[:200]}"
+    return report

@@ -59,6 +59,9 @@ JSON
 }
 rotate_midpoint_admin
 
+# Structure LDAP, ressource MidPoint, base Odoo, realm Keycloak (voir scripts/init_targets.sh)
+./scripts/init_targets.sh || echo "  !! Raccordement des cibles incomplet : relancer ./scripts/init_targets.sh" >&2
+
 check() {
     local name=$1 url=$2 code
     # Quelques essais : un service recree peut mettre quelques secondes a ouvrir son port.
