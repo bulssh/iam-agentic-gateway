@@ -91,33 +91,3 @@ class ProvisioningOperation(SQLModel, table=True):
     created_by: Optional[str] = None
 
 
-class TargetAccountState(SQLModel, table=True):
-    """Etat cache des comptes dans les systemes cibles."""
-    __tablename__ = "target_account_states"
-
-    id: Optional[str] = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
-    account_id: str = Field(index=True)
-    target_system: TargetSystem
-    target_account_id: str
-    attributes: str  # JSON string
-    is_active: bool = True
-    last_sync_at: datetime = Field(default_factory=datetime.utcnow)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-
-    class Config:
-        # Unique constraint on account_id + target_system
-        pass
-
-
-class RollbackAction(SQLModel, table=True):
-    """Actions de rollback pour une operation."""
-    __tablename__ = "rollback_actions"
-
-    id: Optional[str] = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
-    operation_id: str = Field(index=True)
-    target_system: TargetSystem
-    action_type: str
-    action_data: str  # JSON string
-    executed: bool = False
-    executed_at: Optional[datetime] = None
-    created_at: datetime = Field(default_factory=datetime.utcnow)
