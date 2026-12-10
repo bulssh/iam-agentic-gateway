@@ -112,9 +112,14 @@ class Settings(BaseSettings):
     BOOTSTRAP_ADMIN_EMAIL: str = Field(default="admin@gateway.local")
     BOOTSTRAP_ADMIN_PASSWORD: str = Field(default="")
 
-    # Verrouillage apres echecs de connexion
-    LOGIN_MAX_FAILURES: int = Field(default=5)
-    LOGIN_LOCK_MINUTES: int = Field(default=15)
+    # Protection de la connexion à la console
+    LOGIN_MAX_FAILURES: int = Field(default=5, ge=1)
+    LOGIN_LOCK_MINUTES: int = Field(default=15, ge=1)
+    LOGIN_RATE_LIMIT: int = Field(default=60, ge=1)
+    LOGIN_RATE_WINDOW_SECONDS: int = Field(default=60, ge=1)
+
+    # Activer uniquement pour les réponses servies en HTTPS.
+    HSTS_MAX_AGE_SECONDS: int = Field(default=0, ge=0)
 
     # Jeton partage exige sur les webhooks entrants (en-tete X-Gateway-Webhook-Token).
     # Vide = webhooks desactives.
