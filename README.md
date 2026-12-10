@@ -31,6 +31,7 @@ depuis elle.
 
 **Guide pas à pas (prérequis Windows, clé Groq, données de démo, déroulé, pannes) : [docs/DEMO.md](docs/DEMO.md).**
 Une fois la plateforme démarrée, `./scripts/demo_setup.sh` charge le jeu synthétique et crée les comptes de démonstration.
+`./scripts/demo_reset.sh` remet ensuite la démo dans son état initial (demandes d'essai et comptes créés dans les cibles supprimés).
 
 Au premier lancement, `start.sh` crée `.env` à partir de `.env.example` et génère les secrets vides
 (`JWT_SECRET_KEY`, `APP_ENCRYPTION_KEY`, `WEBHOOK_TOKEN`). La gateway refuse de démarrer sans `JWT_SECRET_KEY`.
