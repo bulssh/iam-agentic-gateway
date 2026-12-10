@@ -8,6 +8,9 @@
  *   - Circuits  : niveaux d'approbation de chaque type de demande
  * Le detail d'une demande montre ses niveaux, les decisions et le resultat.
  */
+import { formatLocalDate } from '../i18n/format'
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -32,37 +35,36 @@ import { useAuthStore } from '../store/auth'
 import { AlertTriangle, Bot, CheckCircle, Clock, GitPullRequest, Plus, RefreshCw, XCircle } from 'lucide-react'
 
 const TYPE_LABELS: Record<RequestType, string> = {
-  joiner: 'Arrivee',
-  mover: 'Mutation',
-  leaver: 'Depart',
-  access: "Demande d'acces",
+  get joiner() { return i18n.t('pages.workflows.joiner') },
+  get mover() { return i18n.t('pages.workflows.mover') },
+  get leaver() { return i18n.t('pages.workflows.leaver') },
+  get access() { return i18n.t('pages.workflows.access') },
 }
 
 const STATUS_LABELS: Record<string, { label: string; className: string }> = {
-  AWAITING_APPROVAL: { label: 'En attente', className: 'badge-warning' },
-  APPROVED: { label: 'Approuvee', className: 'badge-info' },
-  IN_PROGRESS: { label: 'En cours', className: 'badge-info' },
-  SUCCESS: { label: 'Executee', className: 'badge-success' },
-  FAILED: { label: 'Echec execution', className: 'badge-danger' },
-  ROLLED_BACK: { label: 'Échec du provisionnement', className: 'badge-danger' },
-  REJECTED: { label: 'Refusee / close', className: 'badge-danger' },
+  AWAITING_APPROVAL: { get label() { return i18n.t('workflows.pending') }, className: 'badge-warning' },
+  APPROVED: { get label() { return i18n.t('pages.workflows.approvedStatus') }, className: 'badge-info' },
+  IN_PROGRESS: { get label() { return i18n.t('pages.workflows.inProgress') }, className: 'badge-info' },
+  SUCCESS: { get label() { return i18n.t('pages.workflows.success') }, className: 'badge-success' },
+  FAILED: { get label() { return i18n.t('pages.workflows.failed') }, className: 'badge-danger' },
+  ROLLED_BACK: { get label() { return i18n.t('pages.workflows.rolledBack') }, className: 'badge-danger' },
+  REJECTED: { get label() { return i18n.t('pages.workflows.closed') }, className: 'badge-danger' },
 }
 
 // Avancement d'un circuit termine (statut du workflow, pas de l'operation).
 const WORKFLOW_PROGRESS: Record<string, string> = {
-  approved: 'Approuve',
-  rejected: 'Refuse',
-  cancelled: 'Annule',
-  expired: 'Expire',
+  get approved() { return i18n.t('workflows.approved') },
+  get rejected() { return i18n.t('pages.workflows.rejected') },
+  get cancelled() { return i18n.t('pages.workflows.cancelled') },
+  get expired() { return i18n.t('pages.workflows.expired') },
 }
 
 const errorMessage = (err: any) => {
   const detail = err?.response?.data?.detail
   if (Array.isArray(detail)) return detail.map((d: any) => d.msg).join(', ')
-  return detail || 'Erreur inattendue'
+  return detail || i18n.t('pages.workflows.unexpected')
 }
 
-const formatDate = (value: string | null) => (value ? new Date(value).toLocaleString('fr-FR') : '-')
 
 function StatusBadge({ status }: { status: string }) {
   const s = STATUS_LABELS[status] || { label: status, className: 'badge' }
@@ -70,6 +72,7 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 function Levels({ instance, decisions }: { instance: WorkflowInstance; decisions: AccessRequestDetail['decisions'] }) {
+  const { t } = useTranslation()
   return (
     <ol className="space-y-2">
       {instance.levels.map((level) => {
@@ -86,12 +89,12 @@ function Levels({ instance, decisions }: { instance: WorkflowInstance; decisions
             )}
             <div>
               <div className="font-medium">
-                Niveau {level.level} : {level.name}
-                {current && <span className="ml-2 text-amber-600">(en attente)</span>}
+                {t('workflows.level')}{' '}{level.level} : {level.name}
+                {current && <span className="ml-2 text-amber-600">{t('pages.workflows.waiting')}</span>}
               </div>
               {decision && (
                 <div className="text-gray-500">
-                  {decision.decision === 'approved' ? 'Approuve' : 'Refuse'} par {decision.approver}, {formatDate(decision.decided_at)}
+                  {decision.decision === 'approved' ? t('workflows.approved') : t('pages.workflows.rejected')}{' '}{t('pages.workflows.by')}{' '}{decision.approver}, {formatLocalDate(decision.decided_at)}
                   {decision.comments && <span className="italic"> : « {decision.comments} »</span>}
                 </div>
               )}
@@ -104,25 +107,27 @@ function Levels({ instance, decisions }: { instance: WorkflowInstance; decisions
 }
 
 const RISK_STYLES: Record<RiskLevel, { label: string; className: string }> = {
-  low: { label: 'Faible', className: 'bg-green-100 text-green-800' },
-  medium: { label: 'Moyen', className: 'bg-yellow-100 text-yellow-800' },
-  high: { label: 'Eleve', className: 'bg-orange-100 text-orange-800' },
-  critical: { label: 'Critique', className: 'bg-red-100 text-red-800' },
+  low: { get label() { return i18n.t('pages.workflows.low') }, className: 'bg-green-100 text-green-800' },
+  medium: { get label() { return i18n.t('pages.workflows.medium') }, className: 'bg-yellow-100 text-yellow-800' },
+  high: { get label() { return i18n.t('pages.workflows.high') }, className: 'bg-orange-100 text-orange-800' },
+  critical: { get label() { return i18n.t('pages.workflows.critical') }, className: 'bg-red-100 text-red-800' },
 }
 
 const RECOMMENDATIONS: Record<RiskAssessment['recommendation'], string> = {
-  approve: 'Approbation envisageable',
-  review: 'Examen attentif conseille',
-  reject: 'Refus conseille',
+  get approve() { return i18n.t('pages.workflows.recommendApprove') },
+  get review() { return i18n.t('pages.workflows.recommendReview') },
+  get reject() { return i18n.t('pages.workflows.recommendReject') },
 }
 
 function RiskBadge({ score, level }: { score: number; level: RiskLevel }) {
+  const { t } = useTranslation()
   const s = RISK_STYLES[level]
-  return <span className={`px-2 py-0.5 rounded text-xs font-medium ${s.className}`}>Risque {s.label} {score}</span>
+  return <span className={`px-2 py-0.5 rounded text-xs font-medium ${s.className}`}>{t('pages.workflows.risk')}{' '}{s.label} {score}</span>
 }
 
 /** Analyse du copilote : un avis, jamais une decision. */
 function RiskPanel({ operationId, canRerun }: { operationId: string; canRerun: boolean }) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const { data, isLoading, isError } = useQuery({
     queryKey: ['requestRisk', operationId],
@@ -141,27 +146,27 @@ function RiskPanel({ operationId, canRerun }: { operationId: string; canRerun: b
   return (
     <div className="border-t pt-4 space-y-3">
       <div className="flex justify-between items-center">
-        <h3 className="font-semibold flex items-center gap-2"><Bot className="w-4 h-4 text-blue-500" /> Analyse du copilote</h3>
+        <h3 className="font-semibold flex items-center gap-2"><Bot className="w-4 h-4 text-blue-500" />{' '}{t('pages.workflows.riskAnalysis')}</h3>
         {canRerun && (
           <button className="text-xs text-blue-600 hover:underline disabled:opacity-50" disabled={rerun.isPending} onClick={() => rerun.mutate()}>
-            {rerun.isPending ? 'Analyse...' : 'Relancer'}
+            {rerun.isPending ? t('pages.workflows.checking') : t('pages.workflows.rerunRisk')}
           </button>
         )}
       </div>
-      {isLoading && <p className="text-sm text-gray-500">Chargement...</p>}
-      {isError && <p className="text-sm text-gray-500">Analyse non accessible.</p>}
-      {data === null && <p className="text-sm text-gray-500">Analyse en cours ou pas encore disponible.</p>}
+      {isLoading && <p className="text-sm text-gray-500">{t('common.loading')}</p>}
+      {isError && <p className="text-sm text-gray-500">{t('pages.workflows.analysisDenied')}</p>}
+      {data === null && <p className="text-sm text-gray-500">{t('pages.workflows.analysisPending')}</p>}
       {data && (
         <>
           <div className="flex flex-wrap items-center gap-2">
             <RiskBadge score={data.score} level={data.level} />
             <span className="text-sm text-gray-700">{RECOMMENDATIONS[data.recommendation]}</span>
-            {data.degraded && <span className="badge-warning">Mode degrade (regles seules)</span>}
+            {data.degraded && <span className="badge-warning">{t('pages.workflows.fallback')}</span>}
           </div>
           {data.sod_conflicts.length > 0 && (
             <div className="bg-red-50 text-red-800 p-3 rounded text-sm space-y-1">
               {data.sod_conflicts.map((c, i) => (
-                <div key={i} className="flex gap-2"><AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" /> Conflit SoD : {c.rule} ({c.severity})</div>
+                <div key={i} className="flex gap-2"><AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />{' '}{t('pages.workflows.sod')}{' '}{c.rule} ({c.severity})</div>
               ))}
             </div>
           )}
@@ -172,11 +177,11 @@ function RiskPanel({ operationId, canRerun }: { operationId: string; canRerun: b
             </ul>
           )}
           <details className="text-sm">
-            <summary className="cursor-pointer text-gray-600">Faits et regles ({data.facts.length} faits, score des regles {data.rule_score ?? '-'})</summary>
+            <summary className="cursor-pointer text-gray-600">{t('pages.workflows.evidence', { count: data.facts.length, score: data.rule_score ?? '-' })}</summary>
             <ul className="mt-2 space-y-1">
               {data.facts.map((f) => (
                 <li key={f.id} className={f.cited ? 'font-medium' : 'text-gray-500'}>
-                  {f.id} {f.cited && '(cite)'} : {typeof f.text === 'string' ? f.text : JSON.stringify(f.text)}
+                  {f.id} {f.cited && t('pages.workflows.cited')} : {typeof f.text === 'string' ? f.text : JSON.stringify(f.text)}
                 </li>
               ))}
             </ul>
@@ -185,8 +190,7 @@ function RiskPanel({ operationId, canRerun }: { operationId: string; canRerun: b
             </ul>
           </details>
           <p className="text-xs text-gray-400">
-            {data.degraded ? 'Score calcule par les regles' : `Modele ${data.llm_model} (${data.llm_provider})`}, {formatDate(data.created_at)}.
-            La decision reste humaine.
+            {data.degraded ? t('pages.workflows.ruleBased') : t('pages.workflows.modelInfo', { model: data.llm_model, provider: data.llm_provider })}, {formatLocalDate(data.created_at)}{t('pages.workflows.humanDecision')}
           </p>
         </>
       )}
@@ -195,6 +199,7 @@ function RiskPanel({ operationId, canRerun }: { operationId: string; canRerun: b
 }
 
 function RequestDetail({ operationId, onClose }: { operationId: string; onClose: () => void }) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const { user, can } = useAuthStore()
   const [comments, setComments] = useState('')
@@ -233,7 +238,7 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
         <div className="flex justify-between items-start">
           <div>
             <h2 className="text-lg font-semibold">{TYPE_LABELS[data.request_type]} : {data.account_id}</h2>
-            <p className="text-sm text-gray-500">Demandee par {data.requested_by}, {formatDate(data.created_at)}</p>
+            <p className="text-sm text-gray-500">{t('pages.workflows.requestedBy')}{' '}{data.requested_by}, {formatLocalDate(data.created_at)}</p>
           </div>
           <StatusBadge status={data.status} />
         </div>
@@ -251,7 +256,7 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
 
         {attrs.target_attributes && (
           <details className="text-sm border-t pt-3">
-            <summary className="cursor-pointer font-semibold">Attributs calculés par les règles</summary>
+            <summary className="cursor-pointer font-semibold">{t('pages.workflows.computedAttributes')}</summary>
             <div className="grid md:grid-cols-2 gap-2 mt-2">
               {Object.entries(attrs.target_attributes as Record<string, Record<string, string>>).map(([target, values]) => (
                 <div key={target} className="border rounded p-2">
@@ -265,10 +270,10 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
 
         {wf && (
           <div className="border-t pt-4">
-            <h3 className="font-semibold mb-2">Circuit d'approbation</h3>
+            <h3 className="font-semibold mb-2">{t('workflows.approvalChain')}</h3>
             <Levels instance={wf} decisions={data.decisions} />
-            {wf.status === 'expired' && <p className="text-sm text-red-600 mt-2">Delai depasse : la demande a expire.</p>}
-            {wf.status === 'cancelled' && <p className="text-sm text-gray-600 mt-2">Annulee par {wf.closed_by}.</p>}
+            {wf.status === 'expired' && <p className="text-sm text-red-600 mt-2">{t('pages.workflows.expiredDetail')}</p>}
+            {wf.status === 'cancelled' && <p className="text-sm text-gray-600 mt-2">{t('pages.workflows.cancelledBy')}{' '}{wf.closed_by}.</p>}
           </div>
         )}
 
@@ -287,28 +292,28 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
 
         {canDecide && (
           <div className="border-t pt-4 space-y-2">
-            <textarea className="input" rows={2} placeholder="Commentaire (obligatoire pour un refus)"
+            <textarea className="input" rows={2} placeholder={t('pages.workflows.comment')}
               value={comments} onChange={(e) => setComments(e.target.value)} />
             <div className="flex gap-2 justify-end">
-              <button className="btn-danger" disabled={decide.isPending} onClick={() => decide.mutate({ approve: false })}>Refuser</button>
-              <button className="btn-primary" disabled={decide.isPending} onClick={() => decide.mutate({ approve: true })}>Approuver</button>
+              <button className="btn-danger" disabled={decide.isPending} onClick={() => decide.mutate({ approve: false })}>{t('pages.workflows.reject')}</button>
+              <button className="btn-primary" disabled={decide.isPending} onClick={() => decide.mutate({ approve: true })}>{t('pages.workflows.approve')}</button>
             </div>
           </div>
         )}
         {wf?.status === 'pending' && isRequester && (
-          <p className="text-sm text-gray-500 border-t pt-4">Vous ne pouvez pas valider votre propre demande.</p>
+          <p className="text-sm text-gray-500 border-t pt-4">{t('pages.workflows.selfApproval')}</p>
         )}
 
         <div className="flex justify-end gap-2">
           {wf?.status === 'pending' && (isRequester || can('workflow:admin')) && (
-            <button className="btn-secondary" onClick={() => confirm('Annuler cette demande ?') && cancel.mutate()}>Annuler la demande</button>
+            <button className="btn-secondary" onClick={() => confirm(t('pages.workflows.cancelPrompt')) && cancel.mutate()}>{t('pages.workflows.cancelRequest')}</button>
           )}
           {(data.status === 'FAILED' || data.status === 'ROLLED_BACK') && can('identities:write') && (
             <button className="btn-secondary" disabled={retry.isPending} onClick={() => retry.mutate()}>
-              {retry.isPending ? 'Execution en cours...' : "Relancer l'execution"}
+              {retry.isPending ? t('pages.workflows.executing') : t('pages.workflows.retryExecution')}
             </button>
           )}
-          <button className="btn-secondary" onClick={onClose}>Fermer</button>
+          <button className="btn-secondary" onClick={onClose}>{t('common.close')}</button>
         </div>
       </div>
     </div>
@@ -322,6 +327,7 @@ const EMPTY_FORM = {
 }
 
 function NewRequestForm({ onCreated, onClose }: { onCreated: (id: string) => void; onClose: () => void }) {
+  const { t } = useTranslation()
   const [form, setForm] = useState(EMPTY_FORM)
   const [error, setError] = useState('')
   const create = useMutation({
@@ -329,7 +335,7 @@ function NewRequestForm({ onCreated, onClose }: { onCreated: (id: string) => voi
     onSuccess: (r) => onCreated(r.id),
     onError: (e) => setError(errorMessage(e)),
   })
-  const t = form.request_type
+  const requestType = form.request_type
   const field = (name: keyof typeof EMPTY_FORM, label: string, required = false, type = 'text') => (
     <input className="input" type={type} placeholder={label + (required ? ' *' : '')} required={required}
       value={form[name]} onChange={(e) => setForm({ ...form, [name]: e.target.value })} />
@@ -338,7 +344,7 @@ function NewRequestForm({ onCreated, onClose }: { onCreated: (id: string) => voi
     e.preventDefault()
     setError('')
     const list = (v: string) => v.split(',').map((x) => x.trim()).filter(Boolean)
-    const payload: Record<string, any> = { request_type: t, roles: list(form.roles), roles_to_remove: list(form.roles_to_remove) }
+    const payload: Record<string, any> = { request_type: requestType, roles: list(form.roles), roles_to_remove: list(form.roles_to_remove) }
     for (const k of ['account_id', 'first_name', 'last_name', 'email', 'department', 'job_title', 'manager', 'start_date', 'justification'] as const) {
       if (form[k].trim()) payload[k] = form[k].trim()
     }
@@ -348,49 +354,49 @@ function NewRequestForm({ onCreated, onClose }: { onCreated: (id: string) => voi
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
       <form className="bg-white rounded-xl p-6 w-full max-w-lg space-y-3" onSubmit={submit}>
-        <h2 className="text-lg font-semibold">Nouvelle demande</h2>
+        <h2 className="text-lg font-semibold">{t('pages.workflows.createRequest')}</h2>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(TYPE_LABELS) as RequestType[]).map((type) => (
             <button type="button" key={type} onClick={() => setForm({ ...form, request_type: type })}
-              className={`px-3 py-1 rounded-lg text-sm ${t === type ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'}`}>
+              className={`px-3 py-1 rounded-lg text-sm ${requestType === type ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'}`}>
               {TYPE_LABELS[type]}
             </button>
           ))}
         </div>
-        {t === 'joiner' ? (
+        {requestType === 'joiner' ? (
           <>
             <div className="grid grid-cols-2 gap-2">
-              {field('first_name', 'Prenom', true)}
-              {field('last_name', 'Nom', true)}
+              {field('first_name', t('users.firstname'), true)}
+              {field('last_name', t('common.name'), true)}
             </div>
-            {field('account_id', 'Identifiant (par defaut prenom.nom)')}
-            {field('email', 'Email')}
+            {field('account_id', t('pages.workflows.defaultAccount'))}
+            {field('email', t('common.email'))}
           </>
         ) : (
-          field('account_id', 'Identifiant du compte', true)
+          field('account_id', t('pages.workflows.account'), true)
         )}
-        {(t === 'joiner' || t === 'mover') && (
+        {(requestType === 'joiner' || requestType === 'mover') && (
           <div className="grid grid-cols-2 gap-2">
-            {field('department', t === 'mover' ? 'Nouveau service' : 'Service', t === 'joiner')}
-            {field('job_title', t === 'mover' ? 'Nouveau poste' : 'Poste', t === 'joiner')}
+            {field('department', requestType === 'mover' ? t('pages.workflows.newDepartment') : t('pages.workflows.department'), requestType === 'joiner')}
+            {field('job_title', requestType === 'mover' ? t('pages.workflows.newTitle') : t('pages.workflows.jobTitle'), requestType === 'joiner')}
           </div>
         )}
-        {t === 'joiner' && (
+        {requestType === 'joiner' && (
           <div className="grid grid-cols-2 gap-2">
-            {field('manager', 'Manager (identifiant)', true)}
-            {field('start_date', 'Date d\'arrivee', false, 'date')}
+            {field('manager', t('pages.workflows.manager'), true)}
+            {field('start_date', t('pages.workflows.startDate'), false, 'date')}
           </div>
         )}
-        {t !== 'leaver' && field('roles', t === 'access' ? 'Roles demandes (separes par des virgules)' : 'Roles a attribuer (virgules)', t === 'access')}
-        {t === 'mover' && field('manager', 'Nouveau manager (identifiant, si change)')}
-        {t === 'mover' && field('roles_to_remove', "Roles de l'ancien poste a retirer (virgules)")}
-        <textarea className="input" rows={2} placeholder={'Justification' + (t === 'access' ? ' *' : '')} required={t === 'access'}
+        {requestType !== 'leaver' && field('roles', requestType === 'access' ? t('pages.workflows.requestedRoles') : t('pages.workflows.grantRoles'), requestType === 'access')}
+        {requestType === 'mover' && field('manager', t('pages.workflows.newManager'))}
+        {requestType === 'mover' && field('roles_to_remove', t('pages.workflows.formerRoles'))}
+        <textarea className="input" rows={2} placeholder={t('pages.workflows.justification') + (requestType === 'access' ? ' *' : '')} required={requestType === 'access'}
           value={form.justification} onChange={(e) => setForm({ ...form, justification: e.target.value })} />
         {error && <div className="bg-red-50 text-red-700 p-3 rounded text-sm">{error}</div>}
-        <p className="text-xs text-gray-500">Rien n'est cree dans les systemes cibles avant la derniere approbation.</p>
+        <p className="text-xs text-gray-500">{t('pages.workflows.approvalHint')}</p>
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-secondary" onClick={onClose}>Annuler</button>
-          <button type="submit" className="btn-primary" disabled={create.isPending}>Envoyer la demande</button>
+          <button type="button" className="btn-secondary" onClick={onClose}>{t('common.cancel')}</button>
+          <button type="submit" className="btn-primary" disabled={create.isPending}>{t('pages.workflows.submit')}</button>
         </div>
       </form>
     </div>
@@ -398,6 +404,7 @@ function NewRequestForm({ onCreated, onClose }: { onCreated: (id: string) => voi
 }
 
 export default function Workflows() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const can = useAuthStore((s) => s.can)
   const canApprove = can('workflow:approve')
@@ -410,9 +417,9 @@ export default function Workflows() {
   const configs = useQuery({ queryKey: ['workflowConfigs'], queryFn: getWorkflowConfigs, enabled: tab === 'configs' })
 
   const tabs = [
-    ...(canApprove ? [{ id: 'queue' as const, label: `A valider (${queue.data?.length ?? 0})` }] : []),
-    { id: 'requests' as const, label: 'Demandes' },
-    { id: 'configs' as const, label: 'Circuits' },
+    ...(canApprove ? [{ id: 'queue' as const, label: t('pages.workflows.queue', { count: queue.data?.length ?? 0 }) }] : []),
+    { id: 'requests' as const, label: t('pages.workflows.requests') },
+    { id: 'configs' as const, label: t('pages.workflows.circuits') },
   ]
 
   return (
@@ -421,17 +428,17 @@ export default function Workflows() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
             <GitPullRequest className="w-7 h-7 text-blue-500" />
-            Demandes et approbations
+            {t('pages.workflows.title')}
           </h1>
-          <p className="text-gray-500 mt-1">Arrivees, mutations, departs et droits ponctuels, valides niveau par niveau</p>
+          <p className="text-gray-500 mt-1">{t('pages.workflows.description')}</p>
         </div>
         <div className="flex gap-2">
           <button className="btn-secondary flex items-center gap-2" onClick={() => queryClient.invalidateQueries()}>
-            <RefreshCw className="w-4 h-4" /> Actualiser
+            <RefreshCw className="w-4 h-4" />{' '}{t('common.refresh')}
           </button>
           {can('workflow:open') && (
             <button className="btn-primary flex items-center gap-2" onClick={() => setShowForm(true)}>
-              <Plus className="w-4 h-4" /> Nouvelle demande
+              <Plus className="w-4 h-4" />{' '}{t('pages.workflows.createRequest')}
             </button>
           )}
         </div>
@@ -448,7 +455,7 @@ export default function Workflows() {
 
       {tab === 'queue' && (
         <div className="card p-0 divide-y">
-          {(queue.data || []).length === 0 && <p className="p-6 text-gray-500 text-sm">Aucune demande en attente de votre validation.</p>}
+          {(queue.data || []).length === 0 && <p className="p-6 text-gray-500 text-sm">{t('pages.workflows.emptyQueue')}</p>}
           {(queue.data || []).map((wf) => (
             <button key={wf.id} className="w-full text-left p-4 hover:bg-gray-50 flex justify-between items-center"
               onClick={() => setSelected(wf.operation_id)}>
@@ -457,12 +464,15 @@ export default function Workflows() {
                   {TYPE_LABELS[wf.request_type]} : {wf.request_data.first_name ? `${wf.request_data.first_name} ${wf.request_data.last_name}` : wf.request_data.account_id}
                 </div>
                 <div className="text-sm text-gray-500">
-                  Niveau {wf.current_level}/{wf.total_levels} ({wf.current_level_name}), demandee par {wf.requested_by} le {formatDate(wf.started_at)}
+                  {t('pages.workflows.queueEntry', {
+                    level: wf.current_level, total: wf.total_levels, name: wf.current_level_name,
+                    user: wf.requested_by, date: formatLocalDate(wf.started_at),
+                  })}
                 </div>
               </div>
               <div className="flex flex-col items-end gap-1">
                 {wf.risk && <RiskBadge score={wf.risk.score} level={wf.risk.level} />}
-                <span className="text-xs text-gray-400">Echeance {formatDate(wf.expires_at)}</span>
+                <span className="text-xs text-gray-400">{t('pages.workflows.deadline')}{' '}{formatLocalDate(wf.expires_at)}</span>
               </div>
             </button>
           ))}
@@ -474,12 +484,12 @@ export default function Workflows() {
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-left text-gray-500">
               <tr>
-                <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Personne</th>
-                <th className="px-4 py-3">Demandeur</th>
-                <th className="px-4 py-3">Avancement</th>
-                <th className="px-4 py-3">Statut</th>
-                <th className="px-4 py-3">Date</th>
+                <th className="px-4 py-3">{t('audit.type')}</th>
+                <th className="px-4 py-3">{t('pages.workflows.person')}</th>
+                <th className="px-4 py-3">{t('pages.workflows.requester')}</th>
+                <th className="px-4 py-3">{t('pages.workflows.progress')}</th>
+                <th className="px-4 py-3">{t('common.status')}</th>
+                <th className="px-4 py-3">{t('workflows.date')}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -492,15 +502,15 @@ export default function Workflows() {
                   </td>
                   <td className="px-4 py-3">{r.requested_by}</td>
                   <td className="px-4 py-3">
-                    {r.workflow_status === 'pending' ? `Niveau ${r.current_level}/${r.total_levels}` : (WORKFLOW_PROGRESS[r.workflow_status] || r.workflow_status || '-')}
+                    {r.workflow_status === 'pending' ? t('pages.workflows.progressLevel', { current: r.current_level, total: r.total_levels }) : (WORKFLOW_PROGRESS[r.workflow_status] || r.workflow_status || '-')}
                   </td>
                   <td className="px-4 py-3"><StatusBadge status={r.status} /></td>
-                  <td className="px-4 py-3 text-gray-500">{formatDate(r.created_at)}</td>
+                  <td className="px-4 py-3 text-gray-500">{formatLocalDate(r.created_at)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {(requests.data || []).length === 0 && <p className="p-6 text-gray-500 text-sm">Aucune demande.</p>}
+          {(requests.data || []).length === 0 && <p className="p-6 text-gray-500 text-sm">{t('pages.workflows.empty')}</p>}
         </div>
       )}
 
@@ -512,7 +522,7 @@ export default function Workflows() {
               <p className="text-sm text-gray-500 mb-3">{c.description}</p>
               <ol className="text-sm space-y-1">
                 {c.levels.map((l) => (
-                  <li key={l.level}>Niveau {l.level} : {l.name} (role {l.role}, delai {l.timeout_hours} h)</li>
+                  <li key={l.level}>{t('pages.workflows.approvalLevel', { level: l.level, name: l.name, role: l.role, timeout: l.timeout_hours })}</li>
                 ))}
               </ol>
             </div>
@@ -538,6 +548,7 @@ export default function Workflows() {
 
 // Resultat de l'execution : comptes et droits ecrits dans chaque systeme cible
 function TargetsReport({ result }: { result: unknown }) {
+  const { t } = useTranslation()
   let parsed: any = result
   if (typeof result === 'string') {
     try { parsed = JSON.parse(result) } catch { parsed = null }
@@ -546,7 +557,7 @@ function TargetsReport({ result }: { result: unknown }) {
   const rows: [string, string][] = []
   if (parsed.midpoint || parsed.assigned_roles) {
     const roles = (parsed.assigned_roles || []).join(', ')
-    rows.push(['midpoint / ldap', roles ? `roles affectes : ${roles}` : 'identite mise a jour'])
+    rows.push([t('pages.workflows.midpointTargets'), roles ? t('pages.workflows.assignedRoles', { roles: roles }) : t('pages.workflows.identityUpdated')])
   }
   for (const [system, state] of Object.entries((parsed.targets || {}) as Record<string, string>)) {
     rows.push([system, String(state)])
@@ -554,12 +565,12 @@ function TargetsReport({ result }: { result: unknown }) {
   if (rows.length === 0) return null
   return (
     <div className="border-t pt-4">
-      <h3 className="font-semibold mb-2">Comptes dans les systemes cibles</h3>
+      <h3 className="font-semibold mb-2">{t('pages.workflows.targetAccounts')}</h3>
       <div className="text-sm space-y-1">
         {rows.map(([system, state]) => (
           <div key={system} className="flex gap-2">
             <span className="font-mono uppercase text-xs text-gray-500 w-32 shrink-0">{system}</span>
-            <span className={state.startsWith('non applique') ? 'text-amber-700' : ''}>{state}</span>
+            <span className={state.startsWith(t('pages.workflows.notApplied')) ? 'text-amber-700' : ''}>{state}</span>
           </div>
         ))}
       </div>

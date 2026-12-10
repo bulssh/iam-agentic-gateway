@@ -7,6 +7,9 @@
  * - Reinitialisation du mot de passe, fermeture des sessions, desactivation
  * - Rappel de la matrice : roles et permissions
  */
+import { formatLocalDate } from '../i18n/format'
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -35,7 +38,7 @@ const ROLE_COLORS: Record<string, string> = {
 const errorMessage = (err: any) => {
   const detail = err?.response?.data?.detail
   if (Array.isArray(detail)) return detail.map((d: any) => d.msg).join(', ')
-  return detail || 'Erreur inattendue'
+  return detail || i18n.t('pages.users.unexpected')
 }
 
 function RolePicker({
@@ -71,6 +74,7 @@ function RolePicker({
 }
 
 export default function UsersPage() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const me = useAuthStore((s) => s.user)
   const [showCreate, setShowCreate] = useState(false)
@@ -94,7 +98,7 @@ export default function UsersPage() {
     onSuccess: (u) => {
       setShowCreate(false)
       setNewUser({ username: '', email: '', password: '', full_name: '', roles: [] })
-      done(`Compte ${u.username} cree. Le mot de passe provisoire devra etre change a la premiere connexion.`)
+      done(t('pages.users.created', { username: u.username }))
     },
     onError: failed,
   })
@@ -102,24 +106,24 @@ export default function UsersPage() {
     mutationFn: ({ username, roles }: { username: string; roles: string[] }) => updateUserRoles(username, roles),
     onSuccess: (_, v) => {
       setEditing(null)
-      done(`Roles de ${v.username} mis a jour.`)
+      done(t('pages.users.rolesChanged', { username: v.username }))
     },
     onError: failed,
   })
   const resetMutation = useMutation({
     mutationFn: resetGatewayUserPassword,
     onSuccess: (r) =>
-      done(`Mot de passe provisoire de ${r.username} : ${r.temporary_password} (affiche une seule fois, a transmettre de vive voix).`),
+      done(t('pages.users.temporaryPassword', { username: r.username, password: r.temporary_password })),
     onError: failed,
   })
   const revokeMutation = useMutation({
     mutationFn: revokeGatewayUserSessions,
-    onSuccess: (_, username) => done(`Sessions de ${username} fermees.`),
+    onSuccess: (_, username) => done(t('pages.users.sessionsRevoked', { username: username })),
     onError: failed,
   })
   const deactivateMutation = useMutation({
     mutationFn: deleteGatewayUser,
-    onSuccess: (_, username) => done(`Compte ${username} desactive.`),
+    onSuccess: (_, username) => done(t('pages.users.deactivated', { username: username })),
     onError: failed,
   })
 
@@ -127,10 +131,10 @@ export default function UsersPage() {
     list.includes(role) ? list.filter((r) => r !== role) : [...list, role]
 
   const status = (u: GatewayUser) => {
-    if (!u.is_active) return <span className="badge-danger">Desactive</span>
-    if (u.locked_until && new Date(u.locked_until) > new Date()) return <span className="badge-warning">Verrouille</span>
-    if (u.must_change_password) return <span className="badge-info">Mot de passe a changer</span>
-    return <span className="badge-success">Actif</span>
+    if (!u.is_active) return <span className="badge-danger">{t('common.disabled')}</span>
+    if (u.locked_until && new Date(u.locked_until) > new Date()) return <span className="badge-warning">{t('pages.users.locked')}</span>
+    if (u.must_change_password) return <span className="badge-info">{t('pages.users.mustChange')}</span>
+    return <span className="badge-success">{t('pages.users.active')}</span>
   }
 
   return (
@@ -139,18 +143,18 @@ export default function UsersPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
             <Users className="w-7 h-7 text-blue-500" />
-            Comptes de la console
+            {t('pages.users.title')}
           </h1>
-          <p className="text-gray-500 mt-1">Qui peut se connecter, avec quels roles</p>
+          <p className="text-gray-500 mt-1">{t('pages.users.description')}</p>
         </div>
         <div className="flex gap-2">
           <button onClick={() => refetch()} className="btn-secondary flex items-center gap-2">
             <RefreshCw className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} />
-            Actualiser
+            {t('common.refresh')}
           </button>
           <button onClick={() => setShowCreate(true)} className="btn-primary flex items-center gap-2">
             <UserPlus className="w-4 h-4" />
-            Nouveau compte
+            {t('pages.users.newUser')}
           </button>
         </div>
       </div>
@@ -162,7 +166,7 @@ export default function UsersPage() {
           }`}
         >
           <span className="break-all">{notice.text}</span>
-          <button onClick={() => setNotice(null)} aria-label="Fermer">
+          <button onClick={() => setNotice(null)} aria-label={t('common.close')}>
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -172,12 +176,12 @@ export default function UsersPage() {
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-left text-gray-500">
             <tr>
-              <th className="px-4 py-3">Compte</th>
-              <th className="px-4 py-3">Email</th>
-              <th className="px-4 py-3">Roles</th>
-              <th className="px-4 py-3">Etat</th>
-              <th className="px-4 py-3">Derniere connexion</th>
-              <th className="px-4 py-3 text-right">Actions</th>
+              <th className="px-4 py-3">{t('pages.users.account')}</th>
+              <th className="px-4 py-3">{t('common.email')}</th>
+              <th className="px-4 py-3">{t('pages.users.roles')}</th>
+              <th className="px-4 py-3">{t('common.status')}</th>
+              <th className="px-4 py-3">{t('pages.users.lastLogin')}</th>
+              <th className="px-4 py-3 text-right">{t('common.actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -203,7 +207,7 @@ export default function UsersPage() {
                 </td>
                 <td className="px-4 py-3">{status(u)}</td>
                 <td className="px-4 py-3 text-gray-500">
-                  {u.last_login ? new Date(u.last_login).toLocaleString('fr-FR') : 'Jamais'}
+                  {u.last_login ? formatLocalDate(u.last_login) : t('pages.users.never')}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end gap-1">
@@ -211,12 +215,12 @@ export default function UsersPage() {
                       <>
                         <button
                           className="p-2 text-green-600 hover:bg-green-50 rounded"
-                          title="Enregistrer"
+                          title={t('common.save')}
                           onClick={() => rolesMutation.mutate({ username: u.username, roles: editRoles })}
                         >
                           <Save className="w-4 h-4" />
                         </button>
-                        <button className="p-2 text-gray-500 hover:bg-gray-100 rounded" title="Annuler" onClick={() => setEditing(null)}>
+                        <button className="p-2 text-gray-500 hover:bg-gray-100 rounded" title={t('common.cancel')} onClick={() => setEditing(null)}>
                           <X className="w-4 h-4" />
                         </button>
                       </>
@@ -225,7 +229,7 @@ export default function UsersPage() {
                         <>
                           <button
                             className="p-2 text-blue-600 hover:bg-blue-50 rounded"
-                            title="Modifier les roles"
+                            title={t('pages.users.editRoles')}
                             onClick={() => {
                               setEditing(u.username)
                               setEditRoles(u.roles)
@@ -235,14 +239,14 @@ export default function UsersPage() {
                           </button>
                           <button
                             className="p-2 text-amber-600 hover:bg-amber-50 rounded"
-                            title="Reinitialiser le mot de passe"
-                            onClick={() => confirm(`Reinitialiser le mot de passe de ${u.username} ?`) && resetMutation.mutate(u.username)}
+                            title={t('pages.users.resetPassword')}
+                            onClick={() => confirm(t('pages.users.resetPrompt', { username: u.username })) && resetMutation.mutate(u.username)}
                           >
                             <KeyRound className="w-4 h-4" />
                           </button>
                           <button
                             className="p-2 text-gray-600 hover:bg-gray-100 rounded"
-                            title="Fermer toutes ses sessions"
+                            title={t('pages.users.revokeSessions')}
                             onClick={() => revokeMutation.mutate(u.username)}
                           >
                             <LogOut className="w-4 h-4" />
@@ -250,8 +254,8 @@ export default function UsersPage() {
                           {u.username !== me?.username && (
                             <button
                               className="p-2 text-red-600 hover:bg-red-50 rounded"
-                              title="Desactiver"
-                              onClick={() => confirm(`Desactiver le compte ${u.username} ?`) && deactivateMutation.mutate(u.username)}
+                              title={t('users.disable')}
+                              onClick={() => confirm(t('pages.users.disablePrompt', { username: u.username })) && deactivateMutation.mutate(u.username)}
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -270,7 +274,7 @@ export default function UsersPage() {
       <div className="card">
         <h3 className="font-semibold mb-4 flex items-center gap-2">
           <Shield className="w-5 h-5 text-blue-600" />
-          Matrice des roles
+          {t('pages.users.roleMatrix')}
         </h3>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {roles.map((role) => (
@@ -279,7 +283,7 @@ export default function UsersPage() {
                 <span className={`px-2 py-1 rounded text-xs font-medium ${ROLE_COLORS[role.name] || 'bg-gray-100'}`}>
                   {role.display_name}
                 </span>
-                {role.level > 0 && <span className="text-xs text-gray-500">Approbation niveau {role.level}</span>}
+                {role.level > 0 && <span className="text-xs text-gray-500">{t('pages.users.approvalLevel')}{' '}{role.level}</span>}
               </div>
               <p className="text-sm text-gray-600 mb-2">{role.description}</p>
               <p className="text-xs text-gray-400">{role.permissions.join(' · ')}</p>
@@ -297,25 +301,25 @@ export default function UsersPage() {
               createMutation.mutate(newUser)
             }}
           >
-            <h2 className="text-lg font-semibold">Nouveau compte</h2>
-            <input className="input" placeholder="Nom d'utilisateur" required value={newUser.username}
+            <h2 className="text-lg font-semibold">{t('pages.users.newUser')}</h2>
+            <input className="input" placeholder={t('users.username')} required value={newUser.username}
               onChange={(e) => setNewUser({ ...newUser, username: e.target.value })} />
-            <input className="input" placeholder="Nom complet" value={newUser.full_name}
+            <input className="input" placeholder={t('users.fullName')} value={newUser.full_name}
               onChange={(e) => setNewUser({ ...newUser, full_name: e.target.value })} />
-            <input className="input" type="email" placeholder="Email" required value={newUser.email}
+            <input className="input" type="email" placeholder={t('common.email')} required value={newUser.email}
               onChange={(e) => setNewUser({ ...newUser, email: e.target.value })} />
-            <input className="input" type="password" placeholder="Mot de passe provisoire (12 caracteres, lettres et chiffres)"
+            <input className="input" type="password" placeholder={t('pages.users.temporaryPlaceholder')}
               required minLength={12} value={newUser.password}
               onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} />
             <div>
-              <p className="text-sm text-gray-600 mb-2">Roles</p>
+              <p className="text-sm text-gray-600 mb-2">{t('pages.users.roles')}</p>
               <RolePicker roles={roles} selected={newUser.roles}
                 onToggle={(r) => setNewUser({ ...newUser, roles: toggle(newUser.roles, r) })} />
             </div>
             <div className="flex justify-end gap-2">
-              <button type="button" className="btn-secondary" onClick={() => setShowCreate(false)}>Annuler</button>
+              <button type="button" className="btn-secondary" onClick={() => setShowCreate(false)}>{t('common.cancel')}</button>
               <button type="submit" className="btn-primary" disabled={newUser.roles.length === 0 || createMutation.isPending}>
-                Creer
+                {t('common.create')}
               </button>
             </div>
           </form>

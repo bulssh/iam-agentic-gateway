@@ -5,6 +5,7 @@
  * Apres le changement, la session est fermee : on se reconnecte avec le
  * nouveau mot de passe.
  */
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { KeyRound } from 'lucide-react'
@@ -12,6 +13,7 @@ import { changePassword } from '../lib/api'
 import { useAuthStore } from '../store/auth'
 
 export default function ChangePassword() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { isAuthenticated, user, logout } = useAuthStore()
   const [current, setCurrent] = useState('')
@@ -26,7 +28,7 @@ export default function ChangePassword() {
     e.preventDefault()
     setError('')
     if (next !== confirmation) {
-      setError('Les deux saisies du nouveau mot de passe different')
+      setError(t('pages.changePassword.mismatch'))
       return
     }
     setLoading(true)
@@ -36,7 +38,7 @@ export default function ChangePassword() {
       navigate('/login')
     } catch (err: any) {
       const detail = err.response?.data?.detail
-      setError(typeof detail === 'string' ? detail : 'Changement refuse')
+      setError(typeof detail === 'string' ? detail : t('pages.changePassword.failure'))
     } finally {
       setLoading(false)
     }
@@ -49,24 +51,24 @@ export default function ChangePassword() {
           <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <KeyRound className="w-8 h-8 text-blue-600" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Nouveau mot de passe</h1>
+          <h1 className="text-2xl font-bold text-gray-900">{t('pages.changePassword.title')}</h1>
           <p className="text-gray-500 mt-2">
             {user?.must_change_password
-              ? 'Votre mot de passe est provisoire : choisissez-en un nouveau pour continuer.'
-              : 'Changez le mot de passe de votre compte.'}
+              ? t('pages.changePassword.temporary')
+              : t('pages.changePassword.description')}
           </p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && <div className="bg-red-50 text-red-600 p-4 rounded-lg text-sm">{error}</div>}
-          <input className="input" type="password" placeholder="Mot de passe actuel" required
+          <input className="input" type="password" placeholder={t('pages.changePassword.current')} required
             value={current} onChange={(e) => setCurrent(e.target.value)} />
-          <input className="input" type="password" placeholder="Nouveau mot de passe" required minLength={12}
+          <input className="input" type="password" placeholder={t('pages.changePassword.title')} required minLength={12}
             value={next} onChange={(e) => setNext(e.target.value)} />
-          <input className="input" type="password" placeholder="Confirmer le nouveau mot de passe" required minLength={12}
+          <input className="input" type="password" placeholder={t('pages.changePassword.confirm')} required minLength={12}
             value={confirmation} onChange={(e) => setConfirmation(e.target.value)} />
-          <p className="text-xs text-gray-500">12 caracteres minimum, avec au moins une lettre et un chiffre.</p>
+          <p className="text-xs text-gray-500">{t('pages.changePassword.policy')}</p>
           <button type="submit" disabled={loading} className="w-full btn-primary py-3 disabled:opacity-50">
-            {loading ? 'Enregistrement...' : 'Changer le mot de passe'}
+            {loading ? t('pages.changePassword.submitting') : t('pages.changePassword.submit')}
           </button>
         </form>
       </div>

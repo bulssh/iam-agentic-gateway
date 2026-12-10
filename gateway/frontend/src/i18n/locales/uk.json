@@ -58,7 +58,7 @@
     "firstname": "Ім'я",
     "lastname": "Прізвище",
     "department": "Відділ",
-    "title": "Посада",
+    "jobTitle": "Посада",
     "password": "Пароль",
     "passwordPlaceholder": "Залиште порожнім для генерації",
     "noUsersFound": "Користувачів не знайдено",

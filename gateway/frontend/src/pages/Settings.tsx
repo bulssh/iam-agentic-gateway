@@ -11,6 +11,8 @@
  *
  * Le statut est rafraichi toutes les 5 secondes pour un suivi en temps reel.
  */
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -34,9 +36,10 @@ import {
 } from 'lucide-react'
 
 const healthLabel = (health?: string) =>
-  health === 'healthy' ? 'Connecte' : health === 'unhealthy' || health === 'error' ? 'Erreur' : 'Non teste'
+  health === 'healthy' ? i18n.t('pages.settings.connected') : health === 'unhealthy' || health === 'error' ? i18n.t('common.error') : i18n.t('pages.settings.notTested')
 
 export default function Settings() {
+  const { t } = useTranslation()
   const [confirmStop, setConfirmStop] = useState(false)
   const queryClient = useQueryClient()
   const can = useAuthStore((s) => s.can)
@@ -83,10 +86,10 @@ export default function Settings() {
       <div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
           <SettingsIcon className="w-8 h-8 text-gray-400" />
-          Parametres
+          {t('nav.settings')}
         </h1>
         <p className="text-gray-500 mt-1">
-          Configuration et controle du systeme
+          {t('pages.settings.description')}
         </p>
       </div>
 
@@ -94,18 +97,18 @@ export default function Settings() {
       <div className="card">
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
           <Power className="w-5 h-5" />
-          Etat du systeme
+          {t('pages.settings.systemStatus')}
         </h2>
 
         <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg mb-4">
           <div>
-            <p className="font-medium">Provisionnement</p>
+            <p className="font-medium">{t('pages.settings.provisioning')}</p>
             <p className="text-sm text-gray-500">
               {statusLoading || !status
-                ? 'Lecture de l\'etat...'
+                ? t('pages.settings.loadingStatus')
                 : enabled
-                  ? 'Le systeme traite les operations normalement'
-                  : 'Le systeme est en pause - aucune operation traitee'}
+                  ? t('pages.settings.running')
+                  : t('pages.settings.paused')}
             </p>
           </div>
           {status && (
@@ -114,7 +117,7 @@ export default function Settings() {
                 enabled ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
               }`}
             >
-              {enabled ? 'Actif' : 'Arrete'}
+              {enabled ? t('pages.settings.active') : t('pages.settings.stopped')}
             </div>
           )}
         </div>
@@ -127,7 +130,7 @@ export default function Settings() {
                 className="btn-danger flex items-center gap-2"
               >
                 <AlertTriangle className="w-5 h-5" />
-                Arret d'urgence
+                {t('nav.emergencyStop')}
               </button>
             ) : (
               <button
@@ -136,7 +139,7 @@ export default function Settings() {
                 className="btn-primary flex items-center gap-2"
               >
                 <Play className="w-5 h-5" />
-                Reprendre le provisionnement
+                {t('pages.settings.resume')}
               </button>
             )}
           </div>
@@ -146,11 +149,10 @@ export default function Settings() {
         {canControl && confirmStop && (
           <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
             <p className="text-red-700 font-medium mb-3">
-              Etes-vous sur de vouloir arreter le systeme?
+              {t('pages.settings.question')}
             </p>
             <p className="text-red-600 text-sm mb-4">
-              Toutes les operations en cours seront suspendues. Les nouvelles
-              requetes seront rejetees.
+              {t('pages.settings.effects')}
             </p>
             <div className="flex gap-3">
               <button
@@ -158,13 +160,13 @@ export default function Settings() {
                 disabled={stopMutation.isPending}
                 className="btn-danger"
               >
-                {stopMutation.isPending ? 'Arret en cours...' : 'Confirmer l\'arret'}
+                {stopMutation.isPending ? t('pages.settings.stopping') : t('pages.settings.confirm')}
               </button>
               <button
                 onClick={() => setConfirmStop(false)}
                 className="btn-secondary"
               >
-                Annuler
+                {t('common.cancel')}
               </button>
             </div>
           </div>
@@ -177,7 +179,7 @@ export default function Settings() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold flex items-center gap-2">
               <Database className="w-5 h-5" />
-              Connecteurs
+              {t('nav.connectors')}
             </h2>
             {canWriteConfig && (
               <button
@@ -186,7 +188,7 @@ export default function Settings() {
                 className="btn-secondary flex items-center gap-2"
               >
                 <RefreshCw className={`w-4 h-4 ${healthMutation.isPending || connectorsFetching ? 'animate-spin' : ''}`} />
-                Tester
+                {t('pages.settings.test')}
               </button>
             )}
           </div>
@@ -213,7 +215,7 @@ export default function Settings() {
               )
             })}
             {connectors && connectors.length === 0 && (
-              <p className="text-sm text-gray-500">Aucun connecteur configure.</p>
+              <p className="text-sm text-gray-500">{t('pages.settings.noConnectors')}</p>
             )}
           </div>
         </div>

@@ -8,9 +8,11 @@
  * - Resolution : creer, importer, desactiver, supprimer, retirer, accorder,
  *   mettre a jour ou ignorer (commentaire obligatoire). Chaque action est tracee.
  */
+import { formatLocalDate } from '../i18n/format'
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { format } from 'date-fns'
 import { AlertTriangle, CheckCircle, FileUp, Play, RefreshCw, Scale, XCircle } from 'lucide-react'
 import {
   Discrepancy,
@@ -27,38 +29,38 @@ import { useAuthStore } from '../store/auth'
 const SYSTEMS = ['ldap', 'odoo', 'intranet', 'keycloak', 'midpoint']
 
 const SEVERITY: Record<Severity, { label: string; className: string }> = {
-  critical: { label: 'Critique', className: 'bg-red-600 text-white' },
-  high: { label: 'Élevée', className: 'bg-orange-100 text-orange-800' },
-  medium: { label: 'Moyenne', className: 'bg-yellow-100 text-yellow-800' },
-  low: { label: 'Faible', className: 'bg-gray-100 text-gray-700' },
+  critical: { get label() { return i18n.t('pages.reconciliation.critical') }, className: 'bg-red-600 text-white' },
+  high: { get label() { return i18n.t('pages.reconciliation.high') }, className: 'bg-orange-100 text-orange-800' },
+  medium: { get label() { return i18n.t('pages.reconciliation.medium') }, className: 'bg-yellow-100 text-yellow-800' },
+  low: { get label() { return i18n.t('pages.reconciliation.low') }, className: 'bg-gray-100 text-gray-700' },
 }
 
 const TYPE_LABELS: Record<string, string> = {
-  leaver_still_active: 'Départ encore actif',
-  orphan_account: 'Compte orphelin',
-  disabled_still_active: 'Identité désactivée, compte actif',
-  excess_entitlement: 'Droit en trop',
-  missing_account: 'Compte manquant',
-  missing_entitlement: 'Droit manquant',
-  attribute_mismatch: 'Attribut différent',
+  get leaver_still_active() { return i18n.t('pages.reconciliation.activeLeaver') },
+  get orphan_account() { return i18n.t('pages.reconciliation.orphan') },
+  get disabled_still_active() { return i18n.t('pages.reconciliation.disabledIdentity') },
+  get excess_entitlement() { return i18n.t('pages.reconciliation.extraEntitlement') },
+  get missing_account() { return i18n.t('pages.reconciliation.missingAccount') },
+  get missing_entitlement() { return i18n.t('pages.reconciliation.missingEntitlement') },
+  get attribute_mismatch() { return i18n.t('pages.reconciliation.attributeMismatch') },
 }
 
 const ACTION_LABELS: Record<ResolutionAction, string> = {
-  create: 'Créer le compte',
-  import: 'Importer dans la référence',
-  disable: 'Désactiver le compte',
-  delete: 'Supprimer le compte',
-  revoke: 'Retirer le droit',
-  grant: 'Accorder le droit',
-  update: 'Corriger l’attribut',
-  ignore: 'Ignorer',
+  get create() { return i18n.t('pages.reconciliation.createAccount') },
+  get import() { return i18n.t('pages.reconciliation.import') },
+  get disable() { return i18n.t('pages.reconciliation.disableAccount') },
+  get delete() { return i18n.t('pages.reconciliation.deleteAccount') },
+  get revoke() { return i18n.t('pages.reconciliation.revoke') },
+  get grant() { return i18n.t('pages.reconciliation.grant') },
+  get update() { return i18n.t('pages.reconciliation.update') },
+  get ignore() { return i18n.t('pages.reconciliation.ignore') },
 }
 
 const STATUS_LABELS: Record<Discrepancy['status'], string> = {
-  open: 'Ouvert',
-  resolved: 'Résolu',
-  ignored: 'Ignoré',
-  failed: 'Échec',
+  get open() { return i18n.t('pages.reconciliation.open') },
+  get resolved() { return i18n.t('pages.reconciliation.resolved') },
+  get ignored() { return i18n.t('pages.reconciliation.ignored') },
+  get failed() { return i18n.t('pages.reconciliation.failed') },
 }
 
 function describe(d: Discrepancy): string {
@@ -66,26 +68,27 @@ function describe(d: Discrepancy): string {
   const act = d.actual ?? {}
   switch (d.discrepancy_type) {
     case 'excess_entitlement':
-      return `Présent dans le système : ${act.entitlement}`
+      return i18n.t('pages.reconciliation.currentEntitlement', { entitlement: act.entitlement })
     case 'missing_entitlement':
-      return `Attendu : ${exp.entitlement}`
+      return i18n.t('pages.reconciliation.expectedEntitlement', { entitlement: exp.entitlement })
     case 'attribute_mismatch':
-      return `Mail attendu ${exp.email}, trouvé ${act.email}`
+      return i18n.t('pages.reconciliation.differentEmail', { expected: exp.email, actual: act.email })
     case 'leaver_still_active':
     case 'disabled_still_active':
-      return `Identité ${exp.status}, compte actif`
+      return i18n.t('pages.reconciliation.identityStatus', { status: exp.status })
     case 'orphan_account':
       return Array.isArray(act.entitlements) && act.entitlements.length
-        ? `Droits : ${(act.entitlements as string[]).join(', ')}`
-        : 'Aucune identité dans la référence'
+        ? i18n.t('pages.reconciliation.orphanRights', { entitlements: (act.entitlements as string[]).join(', ') })
+        : i18n.t('pages.reconciliation.noIdentity')
     case 'missing_account':
-      return Array.isArray(exp.entitlements) ? `Droits attendus : ${(exp.entitlements as string[]).join(', ')}` : ''
+      return Array.isArray(exp.entitlements) ? i18n.t('pages.reconciliation.expectedRights', { entitlements: (exp.entitlements as string[]).join(', ') }) : ''
     default:
       return ''
   }
 }
 
 export default function Reconciliation() {
+  const { t } = useTranslation()
   const can = useAuthStore((s) => s.can)
   const queryClient = useQueryClient()
   const fileInput = useRef<HTMLInputElement>(null)
@@ -146,17 +149,17 @@ export default function Reconciliation() {
       for (const [key, value] of Object.entries(parsed)) {
         if (!key.startsWith('_') && Array.isArray(value)) data[key] = value
       }
-      if (Object.keys(data).length === 0) throw new Error('aucun système trouvé')
+      if (Object.keys(data).length === 0) throw new Error(t('pages.reconciliation.noSystem'))
       setSnapshot({ name: file.name, data })
       setTargets(Object.keys(data).filter((k) => SYSTEMS.includes(k)))
     } catch (e) {
       setSnapshot(null)
-      setSnapshotError(`Instantané illisible : ${(e as Error).message}`)
+      setSnapshotError(t('pages.reconciliation.badSnapshot', { error: (e as Error).message }))
     }
   }
 
   const errorMessage = (err: unknown) =>
-    (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? 'Action impossible'
+    (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? t('pages.reconciliation.actionFailed')
 
   const openBySeverity = summary.data?.open_by_severity ?? {}
 
@@ -166,19 +169,19 @@ export default function Reconciliation() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
             <Scale className="w-8 h-8 text-gray-400" />
-            Réconciliation
+            {t('nav.reconciliation')}
           </h1>
-          <p className="text-gray-500 mt-1">La référence des identités comparée aux comptes réels des systèmes.</p>
+          <p className="text-gray-500 mt-1">{t('pages.reconciliation.description')}</p>
         </div>
         <button onClick={refresh} className="btn-secondary flex items-center gap-2">
-          <RefreshCw className="w-4 h-4" /> Rafraîchir
+          <RefreshCw className="w-4 h-4" />{' '}{t('common.refresh')}
         </button>
       </div>
 
       {/* Ecarts ouverts par gravite */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <div className="card">
-          <p className="text-sm text-gray-500">Écarts ouverts</p>
+          <p className="text-sm text-gray-500">{t('pages.reconciliation.openDiscrepancies')}</p>
           <p className="text-2xl font-bold">{summary.data?.open_total ?? '-'}</p>
         </div>
         {(Object.keys(SEVERITY) as Severity[]).map((s) => (
@@ -195,7 +198,7 @@ export default function Reconciliation() {
 
       {can('reconcile:run') && (
         <div className="card space-y-4">
-          <h2 className="font-semibold">Nouvelle comparaison</h2>
+          <h2 className="font-semibold">{t('pages.reconciliation.newComparison')}</h2>
           <div className="flex flex-wrap gap-3">
             {SYSTEMS.map((s) => (
               <label key={s} className="flex items-center gap-2 text-sm">
@@ -218,11 +221,11 @@ export default function Reconciliation() {
             />
             <button onClick={() => fileInput.current?.click()} className="btn-secondary flex items-center gap-2">
               <FileUp className="w-4 h-4" />
-              {snapshot ? `Instantané : ${snapshot.name}` : 'Importer un instantané (optionnel)'}
+              {snapshot ? t('pages.reconciliation.snapshot', { name: snapshot.name }) : t('pages.reconciliation.importSnapshot')}
             </button>
             {snapshot && (
               <button onClick={() => setSnapshot(null)} className="text-sm text-gray-500 hover:underline">
-                Revenir aux connecteurs
+                {t('pages.reconciliation.useConnectors')}
               </button>
             )}
             <button
@@ -231,11 +234,11 @@ export default function Reconciliation() {
               className="btn-primary flex items-center gap-2"
             >
               <Play className="w-4 h-4" />
-              {start.isPending ? 'Comparaison…' : 'Lancer'}
+              {start.isPending ? t('pages.reconciliation.running') : t('pages.reconciliation.run')}
             </button>
           </div>
           <p className="text-xs text-gray-500">
-            Sans instantané, les connecteurs des systèmes sont interrogés en direct.
+            {t('pages.reconciliation.liveComparison')}
           </p>
           {snapshotError && <p className="text-sm text-red-600">{snapshotError}</p>}
           {start.isError && <p className="text-sm text-red-600">{errorMessage(start.error)}</p>}
@@ -254,9 +257,9 @@ export default function Reconciliation() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Historique */}
         <div className="card lg:col-span-1">
-          <h2 className="font-semibold mb-3">Exécutions</h2>
+          <h2 className="font-semibold mb-3">{t('pages.reconciliation.runs')}</h2>
           <div className="space-y-2 max-h-[520px] overflow-y-auto">
-            {jobs.data?.length === 0 && <p className="text-sm text-gray-500">Aucune exécution</p>}
+            {jobs.data?.length === 0 && <p className="text-sm text-gray-500">{t('pages.reconciliation.noRuns')}</p>}
             {jobs.data?.map((job) => (
               <button
                 key={job.id}
@@ -266,7 +269,7 @@ export default function Reconciliation() {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span>{format(new Date(job.started_at), 'dd/MM HH:mm')}</span>
+                  <span>{formatLocalDate(job.started_at, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                   {job.status === 'completed' ? (
                     <CheckCircle className="w-4 h-4 text-green-500" />
                   ) : job.status === 'failed' ? (
@@ -276,10 +279,10 @@ export default function Reconciliation() {
                   )}
                 </div>
                 <p className="text-xs text-gray-500">
-                  {job.target_systems.join(', ').toUpperCase()} · {job.source === 'snapshot' ? 'instantané' : 'direct'}
+                  {job.target_systems.join(', ').toUpperCase()} · {job.source === 'snapshot' ? t('pages.reconciliation.snapshotSource') : t('pages.reconciliation.liveSource')}
                 </p>
                 <p className="text-xs text-gray-500">
-                  {job.stats.total ?? 0} écart(s) · {job.started_by}
+                  {t('pages.reconciliation.runSummary', { count: job.stats.total ?? 0, user: job.started_by })}
                 </p>
               </button>
             ))}
@@ -289,10 +292,10 @@ export default function Reconciliation() {
         {/* Ecarts */}
         <div className="card lg:col-span-3 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-            <h2 className="font-semibold">Écarts</h2>
+            <h2 className="font-semibold">{t('pages.reconciliation.discrepancies')}</h2>
             <div className="flex gap-2">
               <select value={status} onChange={(e) => setStatus(e.target.value)} className="input w-36">
-                <option value="">Tous statuts</option>
+                <option value="">{t('pages.reconciliation.allStatuses')}</option>
                 {Object.entries(STATUS_LABELS).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}
@@ -300,7 +303,7 @@ export default function Reconciliation() {
                 ))}
               </select>
               <select value={severity} onChange={(e) => setSeverity(e.target.value)} className="input w-36">
-                <option value="">Toutes gravités</option>
+                <option value="">{t('pages.reconciliation.allSeverities')}</option>
                 {(Object.keys(SEVERITY) as Severity[]).map((s) => (
                   <option key={s} value={s}>
                     {SEVERITY[s].label}
@@ -313,31 +316,31 @@ export default function Reconciliation() {
             <table className="w-full text-sm">
               <thead className="sticky top-0 bg-white">
                 <tr className="border-b border-gray-200 text-left text-gray-500">
-                  <th className="py-2 px-3 font-medium">Gravité</th>
-                  <th className="py-2 px-3 font-medium">Type</th>
-                  <th className="py-2 px-3 font-medium">Système</th>
-                  <th className="py-2 px-3 font-medium">Compte</th>
-                  <th className="py-2 px-3 font-medium">Détail</th>
-                  <th className="py-2 px-3 font-medium">Statut</th>
+                  <th className="py-2 px-3 font-medium">{t('pages.reconciliation.severity')}</th>
+                  <th className="py-2 px-3 font-medium">{t('audit.type')}</th>
+                  <th className="py-2 px-3 font-medium">{t('pages.reconciliation.system')}</th>
+                  <th className="py-2 px-3 font-medium">{t('audit.account')}</th>
+                  <th className="py-2 px-3 font-medium">{t('pages.reconciliation.detail')}</th>
+                  <th className="py-2 px-3 font-medium">{t('common.status')}</th>
                 </tr>
               </thead>
               <tbody>
                 {!currentJob ? (
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-gray-500">
-                      Lancez une première comparaison.
+                      {t('pages.reconciliation.firstComparison')}
                     </td>
                   </tr>
                 ) : discrepancies.isLoading ? (
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-gray-500">
-                      Chargement…
+                      {t('pages.reconciliation.loading')}
                     </td>
                   </tr>
                 ) : discrepancies.data?.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-gray-500">
-                      Aucun écart pour ces filtres.
+                      {t('pages.reconciliation.noDiscrepancies')}
                     </td>
                   </tr>
                 ) : (
@@ -390,13 +393,13 @@ export default function Reconciliation() {
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <p className="text-gray-500 mb-1">Référence</p>
+                <p className="text-gray-500 mb-1">{t('pages.reconciliation.reference')}</p>
                 <pre className="bg-gray-50 rounded p-2 overflow-auto max-h-40">
                   {JSON.stringify(selected.expected, null, 2) ?? '-'}
                 </pre>
               </div>
               <div>
-                <p className="text-gray-500 mb-1">Système</p>
+                <p className="text-gray-500 mb-1">{t('pages.reconciliation.system')}</p>
                 <pre className="bg-gray-50 rounded p-2 overflow-auto max-h-40">
                   {JSON.stringify(selected.actual, null, 2) ?? '-'}
                 </pre>
@@ -407,12 +410,12 @@ export default function Reconciliation() {
               can('reconcile:run') ? (
                 <div className="space-y-3">
                   <p className="text-sm">
-                    Recommandation : <strong>{ACTION_LABELS[selected.recommendation]}</strong>
+                    {t('pages.reconciliation.recommendation')}{' '}<strong>{ACTION_LABELS[selected.recommendation]}</strong>
                   </p>
                   <textarea
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
-                    placeholder="Commentaire (obligatoire pour ignorer)"
+                    placeholder={t('pages.reconciliation.comment')}
                     className="input w-full h-20"
                   />
                   <div className="flex flex-wrap gap-2">
@@ -434,19 +437,19 @@ export default function Reconciliation() {
                   )}
                 </div>
               ) : (
-                <p className="text-sm text-gray-500">Lecture seule.</p>
+                <p className="text-sm text-gray-500">{t('pages.reconciliation.readOnly')}</p>
               )
             ) : (
               <p className="text-sm text-gray-600">
-                {STATUS_LABELS[selected.status]} par {selected.resolved_by}
-                {selected.resolved_at && ` le ${format(new Date(selected.resolved_at), 'dd/MM/yyyy HH:mm')}`}
+                {STATUS_LABELS[selected.status]}{' '}{t('pages.reconciliation.by')}{' '}{selected.resolved_by}
+                {selected.resolved_at && ' ' + t('pages.reconciliation.resolvedAt', { date: formatLocalDate(selected.resolved_at, { dateStyle: 'short', timeStyle: 'short' }) })}
                 {selected.resolution && ` (${ACTION_LABELS[selected.resolution]})`}
                 {selected.comment && ` : « ${selected.comment} »`}
               </p>
             )}
             <div className="flex justify-end">
               <button onClick={() => setSelected(null)} className="btn-secondary">
-                Fermer
+                {t('common.close')}
               </button>
             </div>
           </div>
