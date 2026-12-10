@@ -19,7 +19,8 @@ depuis elle.
 | [Analyse de risque](docs/schemas/svg/05-analyse-risque.svg) | Règles, modèle et mode dégradé |
 | [Copilote](docs/schemas/svg/06-copilote.svg) | Boucle d'outils bornée et plan validé par un humain |
 | [Surveillance de nuit](docs/schemas/svg/07-surveillance.svg) | Des règles au rapport priorisé |
-| [Tous les schémas](docs/schemas/README.md) | Les 11 schémas du compte rendu, sources et régénération |
+| [Exécution dans les cibles](docs/schemas/svg/12-execution-cibles.svg) | MidPoint, OpenLDAP, propagation, annulation et mode dégradé |
+| [Tous les schémas](docs/schemas/README.md) | Les 12 schémas du compte rendu, sources et régénération |
 
 ## Démarrage
 
@@ -210,6 +211,16 @@ règles et le plan reprend la proposition de la surveillance.
 Le **Tableau de bord** montre, selon les droits de la personne connectée, les demandes à valider, les demandes
 récentes, les alertes de la surveillance et les écarts de réconciliation ouverts. L'état des connecteurs est contrôlé 30 secondes après le démarrage puis toutes les 10 minutes ;
 la section n'apparaît qu'avec le droit `config:read`, et les boutons d'écriture qu'avec `config:write`.
+
+### Limites connues
+
+- Résoudre depuis la réconciliation un écart « compte manquant » sur OpenLDAP recrée le compte, mais sans ses groupes.
+- Après une annulation (rollback), le détail de la demande peut annoncer la suppression de l'utilisateur dans MidPoint
+  alors qu'elle n'a pas eu lieu ; les comptes et droits des cibles sont bien défaits.
+- Les connecteurs créés dans la console servent au contrôle de santé, pas au provisionnement : une nouvelle cible
+  passe par une ressource MidPoint ou par `gateway/app/services/target_propagation.py`.
+- Les cibles du labo sont jointes en clair (LDAP 389, MidPoint en HTTP) et le magasin de clés de MidPoint garde le mot
+  de passe livré par l'image.
 
 ### Tests
 

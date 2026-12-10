@@ -1,15 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="700" viewBox="0 0 960 700">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="725" viewBox="0 0 960 725">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/></marker><marker id="ahs" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/></marker></defs>
 <rect width="100%" height="100%" fill="#FFFFFF"/>
 <rect x="20" y="120" width="680" height="310" rx="8" fill="#F8FAFC" stroke="#A8B3C2" stroke-width="1.2"/>
 <text x="32.0" y="139.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#374151" text-anchor="start">Circuit selon le type (niveau, rôle requis, délai)</text>
-<rect x="20" y="460" width="420" height="226" rx="8" fill="#FFFFFF" stroke="#B6C0CD" stroke-width="1.2"/>
+<rect x="20" y="460" width="380" height="250" rx="8" fill="#FFFFFF" stroke="#B6C0CD" stroke-width="1.2"/>
 <text x="32.0" y="479.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#374151" text-anchor="start">Règles du circuit</text>
-<path d="M660.0,553.0 L660.0,580.0 L665.0,580.0 L665.0,610.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M520.0,553.0 L520.0,580.0 L515.0,580.0 L515.0,610.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M840.0,566.0 L840.0,610.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M745.0,520.0 L710.0,520.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M940.0,281.0 L952.0,281.0 L952.0,520.0 L935.0,520.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M665.0,553.0 L665.0,584.0 L730.0,584.0 L730.0,610.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M565.0,553.0 L565.0,584.0 L605.0,584.0 L605.0,610.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M465.0,553.0 L465.0,584.0 L471.0,584.0 L471.0,610.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M828.0,576.0 L828.0,590.0 L865.0,590.0 L865.0,610.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M725.0,520.0 L690.0,520.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M940.0,281.0 L952.0,281.0 L952.0,520.0 L931.0,520.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
 <path d="M700.0,390.0 L740.0,390.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
 <path d="M670.0,281.0 L740.0,281.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
 <path d="M740.0,150.0 L700.0,150.0" fill="none" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
@@ -46,11 +47,12 @@
 <rect x="740" y="130" width="200" height="96" rx="6" fill="#EFEAF7" stroke="#6B4FA0" stroke-width="1.4"/>
 <rect x="740" y="256" width="200" height="50" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
 <rect x="740" y="336" width="200" height="84" rx="6" fill="#F9E7E7" stroke="#A33A3A" stroke-width="1.4"/>
-<polygon points="840,474.0 935.0,520 840,566.0 745.0,520" fill="#FFFFFF" stroke="#5B6B82" stroke-width="1.4"/>
-<rect x="470" y="487" width="240" height="66" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
-<rect x="745" y="610" width="190" height="56" rx="6" fill="#FFF6DC" stroke="#B8912A" stroke-width="1.4"/>
-<rect x="440" y="610" width="150" height="56" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
-<rect x="605" y="610" width="120" height="56" rx="6" fill="#F9E7E7" stroke="#A33A3A" stroke-width="1.4"/>
+<polygon points="828,464.0 931.0,520 828,576.0 725.0,520" fill="#FFFFFF" stroke="#5B6B82" stroke-width="1.4"/>
+<rect x="420" y="487" width="270" height="66" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<rect x="790" y="610" width="150" height="62" rx="6" fill="#FFF6DC" stroke="#B8912A" stroke-width="1.4"/>
+<rect x="412" y="610" width="118" height="62" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<rect x="540" y="610" width="130" height="62" rx="6" fill="#F9E7E7" stroke="#A33A3A" stroke-width="1.4"/>
+<rect x="680" y="610" width="100" height="62" rx="6" fill="#F9E7E7" stroke="#A33A3A" stroke-width="1.4"/>
 <text x="120.0" y="42.8" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">1. Saisie</text>
 <text x="120.0" y="60.6" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">console, API ou plan</text>
 <text x="120.0" y="77.1" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">du copilote validé</text>
@@ -98,22 +100,28 @@
 <text x="840.0" y="407.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">d&#x27;approbation implicite</text>
 <rect x="695.7" y="366.8" width="44.6" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
 <text x="718.0" y="380.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">refuse</text>
-<text x="840.0" y="515.8" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">Arrêt d&#x27;urgence</text>
-<text x="840.0" y="532.2" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">actif ?</text>
-<text x="590.0" y="509.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Exécution via MidPoint</text>
-<text x="590.0" y="527.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">identité et rôles créés si absents,</text>
-<text x="590.0" y="542.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">mise à jour, désactivation, rôles</text>
-<rect x="714.9" y="498.8" width="26.3" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
-<text x="728.0" y="512.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">non</text>
-<text x="840.0" y="634.7" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Reste APPROVED</text>
-<text x="840.0" y="652.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">exécutée à la reprise</text>
-<rect x="828.3" y="578.8" width="23.4" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
-<text x="840.0" y="592.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">oui</text>
-<text x="515.0" y="627.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">SUCCESS</text>
-<text x="515.0" y="645.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">miroir des identités</text>
-<text x="515.0" y="660.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">mis à jour</text>
-<text x="665.0" y="634.7" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">FAILED</text>
-<text x="665.0" y="652.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">relance possible</text>
+<text x="828.0" y="507.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">Arrêt d&#x27;urgence</text>
+<text x="828.0" y="524.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">ou MidPoint</text>
+<text x="828.0" y="540.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">injoignable ?</text>
+<text x="555.0" y="509.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Exécution : MidPoint puis cibles</text>
+<text x="555.0" y="527.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">identité et rôles, donc compte LDAP,</text>
+<text x="555.0" y="542.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">puis Odoo, Keycloak et intranet</text>
+<rect x="694.9" y="498.8" width="26.3" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="708.0" y="512.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">non</text>
+<text x="865.0" y="630.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Reste APPROVED</text>
+<text x="865.0" y="648.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">exécutée à la reprise,</text>
+<text x="865.0" y="663.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">relance auto 5 min</text>
+<rect x="838.3" y="580.8" width="23.4" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="850.0" y="594.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">oui</text>
+<text x="471.0" y="630.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">SUCCESS</text>
+<text x="471.0" y="648.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">miroir des</text>
+<text x="471.0" y="663.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">identités à jour</text>
+<text x="605.0" y="630.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">ROLLED_BACK</text>
+<text x="605.0" y="648.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">étapes annulées,</text>
+<text x="605.0" y="663.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">relance possible</text>
+<text x="730.0" y="630.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">FAILED</text>
+<text x="730.0" y="648.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">relance</text>
+<text x="730.0" y="663.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">possible</text>
 <text x="36.0" y="506.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="start">•</text>
 <text x="50.0" y="506.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">Quatre yeux : le demandeur ne valide jamais</text>
 <text x="50.0" y="522.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">sa propre demande.</text>
@@ -121,12 +129,15 @@
 <text x="50.0" y="542.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">Au niveau Manager, seul le manager de la</text>
 <text x="50.0" y="558.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">personne concernée décide.</text>
 <text x="36.0" y="578.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="start">•</text>
-<text x="50.0" y="578.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">Chaque décision est liée au compte authentifié</text>
-<text x="50.0" y="594.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">et tracée dans l&#x27;audit (refus motivé).</text>
+<text x="50.0" y="578.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">Chaque décision est liée au compte</text>
+<text x="50.0" y="594.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">authentifié et tracée dans l&#x27;audit.</text>
 <text x="36.0" y="614.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="start">•</text>
 <text x="50.0" y="614.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">Aucun email : la file d&#x27;attente de chaque</text>
 <text x="50.0" y="630.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">approbateur est dans la console.</text>
 <text x="36.0" y="650.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="start">•</text>
-<text x="50.0" y="650.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">Départ : comptes désactivés le jour même,</text>
-<text x="50.0" y="666.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">supprimés après 30 jours.</text>
+<text x="50.0" y="650.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">Étape refusée par une cible : ce qui a été</text>
+<text x="50.0" y="666.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">fait est défait dans l&#x27;ordre inverse.</text>
+<text x="36.0" y="686.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="start">•</text>
+<text x="50.0" y="686.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">Départ : comptes désactivés le jour même,</text>
+<text x="50.0" y="702.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">supprimés après 30 jours.</text>
 </svg>
