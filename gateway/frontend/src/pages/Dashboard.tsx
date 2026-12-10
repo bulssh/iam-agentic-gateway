@@ -67,18 +67,18 @@ function Activity() {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
       {can('workflow:approve') && (
         <Link to="/dashboard/workflows" className="card hover:shadow-md">
-          <div className="text-sm text-gray-500">{t('pages.dashboard.approvals')}</div>
+          <div className="text-sm text-gray-500 dark:text-gray-400">{t('pages.dashboard.approvals')}</div>
           <div className="text-3xl font-bold">{approvals.data?.length ?? '-'}</div>
-          <div className="text-xs text-gray-500 mt-1">
+          <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
             {t('pages.dashboard.riskyRequests', { count: (approvals.data || []).filter((w) => w.risk && (w.risk.level === 'high' || w.risk.level === 'critical')).length })}
           </div>
         </Link>
       )}
       {can('reconcile:read') && (
         <Link to="/dashboard/monitoring" className="card hover:shadow-md">
-          <div className="text-sm text-gray-500">{t('pages.dashboard.monitoringAlerts')}</div>
-          <div className={`text-3xl font-bold ${urgent.length ? 'text-red-600' : ''}`}>{urgent.length}</div>
-          <div className="text-xs text-gray-500 mt-1">
+          <div className="text-sm text-gray-500 dark:text-gray-400">{t('pages.dashboard.monitoringAlerts')}</div>
+          <div className={`text-3xl font-bold ${urgent.length ? 'text-red-600 dark:text-red-400' : ''}`}>{urgent.length}</div>
+          <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
             {t('pages.dashboard.urgentFindings', { total: findings.data?.length ?? 0 })}
             {lastRun?.finished_at && t('pages.dashboard.reportDate', { date: formatLocalDate(lastRun.finished_at) })}
           </div>
@@ -86,9 +86,9 @@ function Activity() {
       )}
       {can('reconcile:read') && (
         <Link to="/dashboard/reconciliation" className="card hover:shadow-md">
-          <div className="text-sm text-gray-500">{t('pages.dashboard.openDiscrepancies')}</div>
+          <div className="text-sm text-gray-500 dark:text-gray-400">{t('pages.dashboard.openDiscrepancies')}</div>
           <div className="text-3xl font-bold">{recon.data?.open_total ?? '-'}</div>
-          <div className="text-xs text-gray-500 mt-1">
+          <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
             {t('pages.dashboard.criticalCount', { count: recon.data?.open_by_severity?.critical ?? 0 })}
             {recon.data?.last_job?.started_at && t('pages.dashboard.comparisonDate', { date: formatLocalDate(recon.data.last_job.started_at) })}
           </div>
@@ -103,12 +103,12 @@ function Activity() {
                 <tr key={r.id}>
                   <td className="px-4 py-2">{REQUEST_TYPES[r.request_type] || r.request_type}</td>
                   <td className="px-4 py-2 font-medium">{r.display_name || r.account_id}</td>
-                  <td className="px-4 py-2 text-gray-500">{t('pages.dashboard.by')}{' '}{r.requested_by}</td>
+                  <td className="px-4 py-2 text-gray-500 dark:text-gray-400">{t('pages.dashboard.by')}{' '}{r.requested_by}</td>
                   <td className="px-4 py-2">{REQUEST_STATUS[r.status] || r.status}</td>
-                  <td className="px-4 py-2 text-gray-500">{r.created_at ? formatLocalDate(r.created_at) : '-'}</td>
+                  <td className="px-4 py-2 text-gray-500 dark:text-gray-400">{r.created_at ? formatLocalDate(r.created_at) : '-'}</td>
                 </tr>
               ))}
-              {(requests.data || []).length === 0 && <tr><td className="px-4 py-3 text-gray-500">{t('pages.dashboard.noRequests')}</td></tr>}
+              {(requests.data || []).length === 0 && <tr><td className="px-4 py-3 text-gray-500 dark:text-gray-400">{t('pages.dashboard.noRequests')}</td></tr>}
             </tbody>
           </table>
         </div>
@@ -118,8 +118,8 @@ function Activity() {
           <div className="font-semibold">{t('pages.dashboard.priorityAlerts')}</div>
           {urgent.slice(0, 5).map((f) => (
             <div key={f.id} className="text-sm flex gap-2">
-              <span className={`px-2 rounded text-xs ${f.severity === 'critical' ? 'bg-red-600 text-white' : 'bg-orange-100 text-orange-800'}`}>{f.priority}</span>
-              <span className="text-gray-500">{f.kind_label}</span> {f.summary}
+              <span className={`px-2 rounded text-xs ${f.severity === 'critical' ? 'bg-red-600 text-white' : 'bg-orange-100 dark:bg-orange-900/40 text-orange-800 dark:text-orange-300'}`}>{f.priority}</span>
+              <span className="text-gray-500 dark:text-gray-400">{f.kind_label}</span> {f.summary}
             </div>
           ))}
         </div>
@@ -171,36 +171,36 @@ export default function Dashboard() {
   const getHealthColor = (health: string) => {
     switch (health) {
       case 'healthy':
-        return 'text-green-500'
+        return 'text-green-500 dark:text-green-400'
       case 'unhealthy':
       case 'error':
-        return 'text-red-500'
+        return 'text-red-500 dark:text-red-400'
       default:
-        return 'text-yellow-500'
+        return 'text-yellow-500 dark:text-yellow-400'
     }
   }
 
   const getHealthBg = (health: string) => {
     switch (health) {
       case 'healthy':
-        return 'bg-green-50 border-green-200'
+        return 'bg-green-50 dark:bg-green-900/40 border-green-200 dark:border-green-700'
       case 'unhealthy':
       case 'error':
-        return 'bg-red-50 border-red-200'
+        return 'bg-red-50 dark:bg-red-900/40 border-red-200 dark:border-red-700'
       default:
-        return 'bg-yellow-50 border-yellow-200'
+        return 'bg-yellow-50 dark:bg-yellow-900/40 border-yellow-200 dark:border-yellow-700'
     }
   }
 
   const getHealthIcon = (health: string) => {
     switch (health) {
       case 'healthy':
-        return <CheckCircle className="w-5 h-5 text-green-500" />
+        return <CheckCircle className="w-5 h-5 text-green-500 dark:text-green-400" />
       case 'unhealthy':
       case 'error':
-        return <XCircle className="w-5 h-5 text-red-500" />
+        return <XCircle className="w-5 h-5 text-red-500 dark:text-red-400" />
       default:
-        return <Clock className="w-5 h-5 text-yellow-500" />
+        return <Clock className="w-5 h-5 text-yellow-500 dark:text-yellow-400" />
     }
   }
 
@@ -221,16 +221,16 @@ export default function Dashboard() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('nav.dashboard')}</h1>
-          <p className="text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('nav.dashboard')}</h1>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">
             {t('pages.dashboard.description')}
           </p>
         </div>
         <div
           className={`flex items-center px-4 py-2 rounded-lg ${
             status?.provisioning_enabled
-              ? 'bg-green-100 text-green-700'
-              : 'bg-red-100 text-red-700'
+              ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300'
+              : 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300'
           }`}
         >
           <ActivityIcon className="w-5 h-5 mr-2" />
@@ -262,7 +262,7 @@ export default function Dashboard() {
               }
             }}
             disabled={testingConnectors}
-            className="flex items-center px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors disabled:opacity-50"
+            className="flex items-center px-3 py-1.5 text-sm bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 mr-1.5 ${testingConnectors ? 'animate-spin' : ''}`} />
             {testingConnectors ? t('pages.dashboard.testing') : t('pages.dashboard.testAll')}
@@ -285,8 +285,8 @@ export default function Dashboard() {
                   </div>
                   {getHealthIcon(conn.last_health_status)}
                 </div>
-                <h3 className="font-semibold text-gray-900 text-sm">{conn.display_name}</h3>
-                <p className="text-xs text-gray-500 mt-0.5">{conn.connector_subtype?.toUpperCase()}</p>
+                <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">{conn.display_name}</h3>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{conn.connector_subtype?.toUpperCase()}</p>
                 <div className="mt-2 flex items-center">
                   <span className={`text-xs font-medium ${getHealthColor(conn.last_health_status)}`}>
                     {getHealthLabel(conn.last_health_status)}
@@ -301,13 +301,13 @@ export default function Dashboard() {
             )
           })}
           {(!connectorsList || connectorsList.length === 0) && (
-            <div className="col-span-full text-center py-8 text-gray-500">
+            <div className="col-span-full text-center py-8 text-gray-500 dark:text-gray-400">
               <Plug className="w-8 h-8 mx-auto mb-2 opacity-50" />
               <p>{t('connectors.noConnectors')}</p>
               {canWriteConfig && (
                 <button
                   onClick={() => navigate('/dashboard/connectors')}
-                  className="mt-2 text-blue-600 hover:text-blue-700 text-sm"
+                  className="mt-2 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-200 text-sm"
                 >
                   {t('connectors.addConnector')}
                 </button>
@@ -330,7 +330,7 @@ export default function Dashboard() {
               ([name, serviceStatus]: [string, any]) => (
                 <div
                   key={name}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                  className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg"
                 >
                   <span className="font-medium capitalize text-sm">{name}</span>
                   <div className={`flex items-center ${getHealthColor(serviceStatus)}`}>

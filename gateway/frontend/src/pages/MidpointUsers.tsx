@@ -230,11 +230,11 @@ export default function MidpointUsers() {
   const getStatusColor = (status?: string) => {
     switch (status) {
       case 'enabled':
-        return 'text-green-600 bg-green-100'
+        return 'text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/40'
       case 'disabled':
-        return 'text-red-600 bg-red-100'
+        return 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/40'
       default:
-        return 'text-gray-600 bg-gray-100'
+        return 'text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800'
     }
   }
 
@@ -267,10 +267,10 @@ export default function MidpointUsers() {
   // Obtenir la couleur du badge selon la catégorie
   const getCategoryBadgeColor = (role: Role) => {
     const cats = categorizeRole(role)
-    if (cats.includes('departments')) return 'bg-blue-100 text-blue-800'
-    if (cats.includes('odoo')) return 'bg-orange-100 text-orange-800'
-    if (cats.includes('ldap')) return 'bg-green-100 text-green-800'
-    return 'bg-gray-100 text-gray-800'
+    if (cats.includes('departments')) return 'bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300'
+    if (cats.includes('odoo')) return 'bg-orange-100 dark:bg-orange-900/40 text-orange-800 dark:text-orange-300'
+    if (cats.includes('ldap')) return 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300'
+    return 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100'
   }
 
   // Obtenir le label de catégorie
@@ -287,8 +287,8 @@ export default function MidpointUsers() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('users.title')}</h1>
-          <p className="text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('users.title')}</h1>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">
             {t('users.subtitle')}
           </p>
         </div>
@@ -297,8 +297,8 @@ export default function MidpointUsers() {
           <div
             className={`flex items-center px-3 py-1.5 rounded-lg ${
               healthData?.status === 'connected'
-                ? 'bg-green-100 text-green-700'
-                : 'bg-red-100 text-red-700'
+                ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300'
+                : 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300'
             }`}
           >
             <Server className="w-4 h-4 mr-2" />
@@ -325,27 +325,27 @@ export default function MidpointUsers() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="card">
           <div className="flex items-center">
-            <Users className="w-8 h-8 text-blue-500" />
+            <Users className="w-8 h-8 text-blue-500 dark:text-blue-400" />
             <div className="ml-4">
-              <p className="text-sm text-gray-500">{t('users.totalUsers')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{t('users.totalUsers')}</p>
               <p className="text-2xl font-bold">{usersData?.total || 0}</p>
             </div>
           </div>
         </div>
         <div className="card">
           <div className="flex items-center">
-            <Shield className="w-8 h-8 text-purple-500" />
+            <Shield className="w-8 h-8 text-purple-500 dark:text-purple-400" />
             <div className="ml-4">
-              <p className="text-sm text-gray-500">{t('users.availableRoles')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{t('users.availableRoles')}</p>
               <p className="text-2xl font-bold">{rolesData?.total || 0}</p>
             </div>
           </div>
         </div>
         <div className="card">
           <div className="flex items-center">
-            <UserCheck className="w-8 h-8 text-green-500" />
+            <UserCheck className="w-8 h-8 text-green-500 dark:text-green-400" />
             <div className="ml-4">
-              <p className="text-sm text-gray-500">{t('users.activeUsers')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{t('users.activeUsers')}</p>
               <p className="text-2xl font-bold">
                 {users.filter(u => u.administrativeStatus === 'enabled').length}
               </p>
@@ -354,9 +354,9 @@ export default function MidpointUsers() {
         </div>
         <div className="card">
           <div className="flex items-center">
-            <UserX className="w-8 h-8 text-red-500" />
+            <UserX className="w-8 h-8 text-red-500 dark:text-red-400" />
             <div className="ml-4">
-              <p className="text-sm text-gray-500">{t('users.disabledUsers')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{t('users.disabledUsers')}</p>
               <p className="text-2xl font-bold">
                 {users.filter(u => u.administrativeStatus === 'disabled').length}
               </p>
@@ -371,45 +371,45 @@ export default function MidpointUsers() {
         {usersLoading ? (
           <div className="text-center py-8">
             <RefreshCw className="w-8 h-8 animate-spin mx-auto text-gray-400" />
-            <p className="text-gray-500 mt-2">{t('common.loading')}</p>
+            <p className="text-gray-500 dark:text-gray-400 mt-2">{t('common.loading')}</p>
           </div>
         ) : users.length === 0 ? (
           <div className="text-center py-8">
             <Users className="w-12 h-12 mx-auto text-gray-400" />
-            <p className="text-gray-500 mt-2">{t('users.noUsersFound')}</p>
+            <p className="text-gray-500 dark:text-gray-400 mt-2">{t('users.noUsersFound')}</p>
             <p className="text-sm text-gray-400">
               {t('users.createUserToStart')}
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+              <thead className="bg-gray-50 dark:bg-gray-800">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     {t('users.username')}
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     {t('users.fullName')}
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     {t('common.email')}
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     {t('common.status')}
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     {t('common.actions')}
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
                 {users.map((user) => (
                   <>
                     <tr
                       key={user.oid}
-                      className={`hover:bg-gray-50 cursor-pointer ${
-                        expandedUser === user.oid ? 'bg-blue-50' : ''
+                      className={`hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer ${
+                        expandedUser === user.oid ? 'bg-blue-50 dark:bg-blue-900/40' : ''
                       }`}
                       onClick={() =>
                         setExpandedUser(expandedUser === user.oid ? null : user.oid)
@@ -422,15 +422,15 @@ export default function MidpointUsers() {
                           ) : (
                             <ChevronDown className="w-4 h-4 mr-2 text-gray-400" />
                           )}
-                          <span className="font-medium text-gray-900">
+                          <span className="font-medium text-gray-900 dark:text-gray-100">
                             {user.name}
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-500 dark:text-gray-400">
                         {user.fullName || '-'}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-500 dark:text-gray-400">
                         {user.email || '-'}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
@@ -450,7 +450,7 @@ export default function MidpointUsers() {
                                 e.stopPropagation()
                                 disableUserMutation.mutate(user.oid)
                               }}
-                              className="text-yellow-600 hover:text-yellow-800"
+                              className="text-yellow-600 dark:text-yellow-400 hover:text-yellow-800 dark:hover:text-yellow-200"
                               title={t('users.disable')}
                             >
                               <UserX className="w-4 h-4" />
@@ -461,7 +461,7 @@ export default function MidpointUsers() {
                                 e.stopPropagation()
                                 enableUserMutation.mutate(user.oid)
                               }}
-                              className="text-green-600 hover:text-green-800"
+                              className="text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-200"
                               title={t('users.enable')}
                             >
                               <UserCheck className="w-4 h-4" />
@@ -473,7 +473,7 @@ export default function MidpointUsers() {
                               setExpandedUser(user.oid)
                               setShowRoleModal(true)
                             }}
-                            className="text-purple-600 hover:text-purple-800"
+                            className="text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-200"
                             title={t('roles.title')}
                           >
                             <Shield className="w-4 h-4" />
@@ -487,7 +487,7 @@ export default function MidpointUsers() {
                                 deleteUserMutation.mutate(user.oid)
                               }
                             }}
-                            className="text-red-600 hover:text-red-800"
+                            className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200"
                             title={t('common.delete')}
                           >
                             <Trash2 className="w-4 h-4" />
@@ -498,35 +498,35 @@ export default function MidpointUsers() {
                     {/* Expanded row with user details */}
                     {expandedUser === user.oid && userDetails && (
                       <tr>
-                        <td colSpan={5} className="px-6 py-4 bg-gray-50">
+                        <td colSpan={5} className="px-6 py-4 bg-gray-50 dark:bg-gray-800">
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <h4 className="font-medium text-gray-900 mb-2">
+                              <h4 className="font-medium text-gray-900 dark:text-gray-100 mb-2">
                                 {t('pages.midpointUsers.details')}
                               </h4>
                               <dl className="space-y-1 text-sm">
                                 <div className="flex">
-                                  <dt className="w-32 text-gray-500">{t('pages.midpointUsers.oid')}</dt>
-                                  <dd className="text-gray-900 font-mono text-xs">
+                                  <dt className="w-32 text-gray-500 dark:text-gray-400">{t('pages.midpointUsers.oid')}</dt>
+                                  <dd className="text-gray-900 dark:text-gray-100 font-mono text-xs">
                                     {userDetails.oid}
                                   </dd>
                                 </div>
                                 <div className="flex">
-                                  <dt className="w-32 text-gray-500">{t('pages.midpointUsers.givenName')}</dt>
-                                  <dd className="text-gray-900">
+                                  <dt className="w-32 text-gray-500 dark:text-gray-400">{t('pages.midpointUsers.givenName')}</dt>
+                                  <dd className="text-gray-900 dark:text-gray-100">
                                     {userDetails.givenName || '-'}
                                   </dd>
                                 </div>
                                 <div className="flex">
-                                  <dt className="w-32 text-gray-500">{t('pages.midpointUsers.familyName')}</dt>
-                                  <dd className="text-gray-900">
+                                  <dt className="w-32 text-gray-500 dark:text-gray-400">{t('pages.midpointUsers.familyName')}</dt>
+                                  <dd className="text-gray-900 dark:text-gray-100">
                                     {userDetails.familyName || '-'}
                                   </dd>
                                 </div>
                               </dl>
                             </div>
                             <div>
-                              <h4 className="font-medium text-gray-900 mb-2">
+                              <h4 className="font-medium text-gray-900 dark:text-gray-100 mb-2">
                                 {t('pages.midpointUsers.assignedRoles')}
                               </h4>
                               {userRoles?.roles?.length > 0 ? (
@@ -534,7 +534,7 @@ export default function MidpointUsers() {
                                   {userRoles.roles.map((role: any) => (
                                     <span
                                       key={role.oid}
-                                      className="inline-flex items-center px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded"
+                                      className="inline-flex items-center px-2 py-1 bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-300 text-xs rounded"
                                     >
                                       {role.name}
                                       <button
@@ -544,7 +544,7 @@ export default function MidpointUsers() {
                                             roleId: role.oid,
                                           })
                                         }
-                                        className="ml-1 text-purple-600 hover:text-purple-800"
+                                        className="ml-1 text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-200"
                                       >
                                         <XCircle className="w-3 h-3" />
                                       </button>
@@ -552,7 +552,7 @@ export default function MidpointUsers() {
                                   ))}
                                 </div>
                               ) : (
-                                <p className="text-sm text-gray-500">
+                                <p className="text-sm text-gray-500 dark:text-gray-400">
                                   {t('roles.noRolesAssigned')}
                                 </p>
                               )}
@@ -572,11 +572,11 @@ export default function MidpointUsers() {
       {/* Create User Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+          <div className="bg-white dark:bg-gray-900 rounded-lg p-6 w-full max-w-md">
             <h3 className="text-lg font-semibold mb-4">{t('users.newUser')}</h3>
             <form onSubmit={handleCreateUser} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   {t('pages.midpointUsers.requiredUsername')}
                 </label>
                 <input
@@ -591,7 +591,7 @@ export default function MidpointUsers() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                     {t('pages.midpointUsers.requiredFirstname')}
                   </label>
                   <input
@@ -605,7 +605,7 @@ export default function MidpointUsers() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                     {t('pages.midpointUsers.requiredLastname')}
                   </label>
                   <input
@@ -620,7 +620,7 @@ export default function MidpointUsers() {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   {t('common.email')}
                 </label>
                 <input
@@ -634,7 +634,7 @@ export default function MidpointUsers() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                     {t('users.department')}
                   </label>
                   <input
@@ -647,7 +647,7 @@ export default function MidpointUsers() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                     {t('users.jobTitle')}
                   </label>
                   <input
@@ -661,7 +661,7 @@ export default function MidpointUsers() {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                   {t('users.password')}
                 </label>
                 <input
@@ -705,32 +705,32 @@ export default function MidpointUsers() {
           onClick={() => setShowRoleModal(false)}
         >
           <div
-            className="bg-white rounded-lg w-full max-w-2xl mx-4 shadow-xl"
+            className="bg-white dark:bg-gray-900 rounded-lg w-full max-w-2xl mx-4 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
             <div className="p-4 border-b">
               <h3 className="text-lg font-semibold flex items-center">
-                <Shield className="w-5 h-5 mr-2 text-purple-600" />
+                <Shield className="w-5 h-5 mr-2 text-purple-600 dark:text-purple-400" />
                 {t('roles.title')}
               </h3>
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                 {t('users.username')}: {users.find(u => u.oid === expandedUser)?.name || expandedUser}
               </p>
             </div>
 
             {/* Error Message */}
             {errorMessage && (
-              <div className="p-4 bg-red-50 border-b border-red-200">
+              <div className="p-4 bg-red-50 dark:bg-red-900/40 border-b border-red-200 dark:border-red-700">
                 <div className="flex items-start">
-                  <XCircle className="w-5 h-5 text-red-500 mr-2 flex-shrink-0 mt-0.5" />
+                  <XCircle className="w-5 h-5 text-red-500 dark:text-red-400 mr-2 flex-shrink-0 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-red-800">{t('common.error')}</p>
-                    <p className="text-sm text-red-700 mt-1">{errorMessage}</p>
+                    <p className="text-sm font-medium text-red-800 dark:text-red-300">{t('common.error')}</p>
+                    <p className="text-sm text-red-700 dark:text-red-300 mt-1">{errorMessage}</p>
                   </div>
                   <button
                     onClick={() => setErrorMessage(null)}
-                    className="text-red-500 hover:text-red-700"
+                    className="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-200"
                   >
                     <XCircle className="w-4 h-4" />
                   </button>
@@ -739,8 +739,8 @@ export default function MidpointUsers() {
             )}
 
             {/* Current Roles Section */}
-            <div className="p-4 border-b bg-gray-50">
-              <h4 className="text-sm font-medium text-gray-700 mb-2">{t('roles.currentRoles')}</h4>
+            <div className="p-4 border-b bg-gray-50 dark:bg-gray-800">
+              <h4 className="text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">{t('roles.currentRoles')}</h4>
               {userRoles?.roles?.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
                   {userRoles.roles.map((role: Role) => (
@@ -759,7 +759,7 @@ export default function MidpointUsers() {
                           }
                         }}
                         disabled={removeRoleMutation.isPending}
-                        className="ml-2 hover:text-red-600 transition-colors"
+                        className="ml-2 hover:text-red-600 dark:hover:text-red-200 transition-colors"
                         title={t('roles.removeRole')}
                       >
                         <XCircle className="w-4 h-4" />
@@ -768,7 +768,7 @@ export default function MidpointUsers() {
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-gray-500 italic">{t('roles.noRolesAssigned')}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 italic">{t('roles.noRolesAssigned')}</p>
               )}
             </div>
 
@@ -785,7 +785,7 @@ export default function MidpointUsers() {
                       className={`flex items-center px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                         isActive
                           ? `bg-${cat.color}-100 text-${cat.color}-800 ring-2 ring-${cat.color}-500`
-                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                          : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
                       }`}
                       style={isActive ? {
                         backgroundColor: cat.color === 'gray' ? '#f3f4f6' :
@@ -800,7 +800,7 @@ export default function MidpointUsers() {
                     >
                       <Icon className="w-4 h-4 mr-1.5" />
                       {t(cat.i18nKey)}
-                      <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-xs bg-white bg-opacity-50">
+                      <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-xs bg-white dark:bg-gray-900 bg-opacity-50">
                         {roleCounts[cat.key]}
                       </span>
                     </button>
@@ -813,7 +813,7 @@ export default function MidpointUsers() {
             <div className="p-4 overflow-y-auto" style={{ maxHeight: '300px' }}>
               <div className="space-y-2">
                 {filteredRoles.length === 0 ? (
-                  <p className="text-center text-gray-500 py-4">
+                  <p className="text-center text-gray-500 dark:text-gray-400 py-4">
                     {t('roles.noRolesInCategory')}
                   </p>
                 ) : (
@@ -824,8 +824,8 @@ export default function MidpointUsers() {
                         key={role.oid}
                         className={`p-3 border rounded-lg transition-colors ${
                           isAssigned
-                            ? 'bg-green-50 border-green-200'
-                            : 'hover:bg-gray-50 border-gray-200'
+                            ? 'bg-green-50 dark:bg-green-900/40 border-green-200 dark:border-green-700'
+                            : 'hover:bg-gray-50 dark:hover:bg-gray-700 border-gray-200 dark:border-gray-700'
                         }`}
                       >
                         <div className="flex items-center justify-between">
@@ -836,13 +836,13 @@ export default function MidpointUsers() {
                                 {getCategoryLabel(role)}
                               </span>
                               {isAssigned && (
-                                <span className="text-xs px-2 py-0.5 rounded bg-green-100 text-green-800">
+                                <span className="text-xs px-2 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300">
                                   {t('roles.assigned')}
                                 </span>
                               )}
                             </div>
                             {role.description && (
-                              <p className="text-sm text-gray-500 mt-1">{role.description}</p>
+                              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{role.description}</p>
                             )}
                           </div>
                           <div className="ml-4">
@@ -857,7 +857,7 @@ export default function MidpointUsers() {
                                   }
                                 }}
                                 disabled={removeRoleMutation.isPending}
-                                className="px-3 py-1.5 text-sm bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors"
+                                className="px-3 py-1.5 text-sm bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 rounded-lg hover:bg-red-200 dark:hover:bg-red-800/50 transition-colors"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -870,7 +870,7 @@ export default function MidpointUsers() {
                                   })
                                 }
                                 disabled={assignRoleMutation.isPending}
-                                className="px-3 py-1.5 text-sm bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
+                                className="px-3 py-1.5 text-sm bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-800/50 transition-colors"
                               >
                                 <Plus className="w-4 h-4" />
                               </button>
@@ -885,7 +885,7 @@ export default function MidpointUsers() {
             </div>
 
             {/* Footer */}
-            <div className="p-4 border-t bg-gray-50">
+            <div className="p-4 border-t bg-gray-50 dark:bg-gray-800">
               <button
                 onClick={() => {
                   setShowRoleModal(false)

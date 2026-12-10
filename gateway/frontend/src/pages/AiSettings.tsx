@@ -77,16 +77,16 @@ export default function AiSettings() {
   const test = useMutation({ mutationFn: testLlmProvider, onSuccess: refresh })
   const reindex = useMutation({ mutationFn: reindexVectors, onSuccess: refresh })
 
-  if (isLoading || !data) return <div className="text-gray-500">{t('pages.aiSettings.loading')}</div>
+  if (isLoading || !data) return <div className="text-gray-500 dark:text-gray-400">{t('pages.aiSettings.loading')}</div>
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
           <Bot className="w-8 h-8 text-gray-400" />
           {t('nav.aiSettings')}
         </h1>
-        <p className="text-gray-500 mt-1">
+        <p className="text-gray-500 dark:text-gray-400 mt-1">
           {t('pages.aiSettings.description')}
         </p>
       </div>
@@ -107,45 +107,45 @@ export default function AiSettings() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
           <div>
-            <p className="text-gray-500">{t('common.name')}</p>
+            <p className="text-gray-500 dark:text-gray-400">{t('common.name')}</p>
             <p className="font-medium">
               {data.active.name === 'env' ? t('pages.aiSettings.environment') : data.active.name}
               {data.active.local && (
-                <span className="ml-2 text-xs px-1.5 py-0.5 rounded bg-blue-50 text-blue-700">{t('pages.aiSettings.local')}</span>
+                <span className="ml-2 text-xs px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">{t('pages.aiSettings.local')}</span>
               )}
             </p>
           </div>
           <div>
-            <p className="text-gray-500">{t('pages.aiSettings.model')}</p>
+            <p className="text-gray-500 dark:text-gray-400">{t('pages.aiSettings.model')}</p>
             <p className="font-mono text-xs">{data.active.model}</p>
           </div>
           <div>
-            <p className="text-gray-500">URL</p>
+            <p className="text-gray-500 dark:text-gray-400">URL</p>
             <p className="font-mono text-xs break-all">{data.active.base_url}</p>
           </div>
           <div>
-            <p className="text-gray-500">{t('pages.aiSettings.apiKey')}</p>
-            <p className={data.active.has_key ? 'text-green-600' : 'text-orange-600'}>
+            <p className="text-gray-500 dark:text-gray-400">{t('pages.aiSettings.apiKey')}</p>
+            <p className={data.active.has_key ? 'text-green-600 dark:text-green-400' : 'text-orange-600'}>
               {data.active.has_key ? t('pages.aiSettings.stored') : t('pages.aiSettings.missing')}
             </p>
           </div>
         </div>
         {test.isPending && data.active.local && (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             {t('pages.aiSettings.loadingLocal')}
           </p>
         )}
-        {test.isError && <p className="text-sm text-red-600">{errorMessage(test.error)}</p>}
+        {test.isError && <p className="text-sm text-red-600 dark:text-red-400">{errorMessage(test.error)}</p>}
         {test.data && (
           <div className="text-sm space-y-1">
-            <p className={`flex items-center gap-2 ${test.data.ok ? 'text-green-700' : 'text-red-600'}`}>
+            <p className={`flex items-center gap-2 ${test.data.ok ? 'text-green-700 dark:text-green-300' : 'text-red-600 dark:text-red-400'}`}>
               {test.data.ok ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
               {test.data.ok
                 ? t('pages.aiSettings.jsonOutput', { message: test.data.message, model: test.data.model, latency: test.data.latency_ms })
                 : test.data.error}
             </p>
             {test.data.ok && (
-              <p className={`flex items-center gap-2 ${test.data.tools_ok ? 'text-green-700' : 'text-orange-600'}`}>
+              <p className={`flex items-center gap-2 ${test.data.tools_ok ? 'text-green-700 dark:text-green-300' : 'text-orange-600'}`}>
                 {test.data.tools_ok ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
                 {test.data.tools_ok
                   ? t('pages.aiSettings.toolsOk', { latency: test.data.tools_latency_ms })
@@ -162,7 +162,7 @@ export default function AiSettings() {
           {data.usage.applied ? t('pages.aiSettings.usageLimited') : t('pages.aiSettings.usageLocal')}
         </h2>
         {!data.usage.applied && (
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
             {t('pages.aiSettings.localQuota')}
           </p>
         )}
@@ -172,11 +172,11 @@ export default function AiSettings() {
             const pct = Math.min(100, Math.round((used / limit) * 100))
             return (
               <div key={key}>
-                <p className="text-sm text-gray-500">{LIMIT_LABELS[key] ?? key}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{LIMIT_LABELS[key] ?? key}</p>
                 <p className="font-semibold">
                   {formatLocalNumber(used)} / {formatLocalNumber(limit)}
                 </p>
-                <div className="h-2 bg-gray-100 rounded mt-1">
+                <div className="h-2 bg-gray-100 dark:bg-gray-800 rounded mt-1">
                   <div
                     className={`h-2 rounded ${pct >= 90 ? 'bg-red-500' : pct >= 70 ? 'bg-orange-400' : 'bg-green-500'}`}
                     style={{ width: `${pct}%` }}
@@ -186,7 +186,7 @@ export default function AiSettings() {
             )
           })}
         </div>
-        <p className="text-xs text-gray-500 mt-3">
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
           {t('pages.aiSettings.usageToday', { successful: data.usage.ok_today, failed: data.usage.failed_today })}
           {data.usage.applied &&
             data.usage.exhausted.length > 0 &&
@@ -200,7 +200,7 @@ export default function AiSettings() {
         <h2 className="font-semibold mb-3">{t('pages.aiSettings.providers')}</h2>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-gray-500 border-b">
+            <tr className="text-left text-gray-500 dark:text-gray-400 border-b">
               <th className="py-2">{t('common.name')}</th>
               <th className="py-2">{t('pages.aiSettings.model')}</th>
               <th className="py-2">{t('pages.aiSettings.output')}</th>
@@ -209,14 +209,14 @@ export default function AiSettings() {
             </tr>
           </thead>
           <tbody>
-            <tr className="border-b border-gray-100">
+            <tr className="border-b border-gray-100 dark:border-gray-700">
               <td className="py-2">{t('pages.aiSettings.defaultEnvironment')}</td>
               <td className="py-2 font-mono text-xs">{data.env_default.model}</td>
               <td className="py-2">{data.env_default.structured_output}</td>
               <td className="py-2">{data.env_default.has_key ? t('common.yes') : t('common.no')}</td>
               <td className="py-2 text-right">
                 {data.active.name === 'env' ? (
-                  <span className="text-green-600 text-xs">{t('pages.aiSettings.active')}</span>
+                  <span className="text-green-600 dark:text-green-400 text-xs">{t('pages.aiSettings.active')}</span>
                 ) : (
                   canWrite && (
                     <button onClick={() => activate.mutate('env')} className="text-primary-600 text-xs hover:underline">
@@ -227,14 +227,14 @@ export default function AiSettings() {
               </td>
             </tr>
             {data.providers.map((p) => (
-              <tr key={p.name} className="border-b border-gray-100">
+              <tr key={p.name} className="border-b border-gray-100 dark:border-gray-700">
                 <td className="py-2">{p.name}</td>
                 <td className="py-2 font-mono text-xs">{p.model}</td>
                 <td className="py-2">{p.structured_output}</td>
                 <td className="py-2">{p.has_key ? t('common.yes') : t('common.no')}</td>
                 <td className="py-2 text-right space-x-3">
                   {p.is_active ? (
-                    <span className="text-green-600 text-xs">{t('pages.aiSettings.active')}</span>
+                    <span className="text-green-600 dark:text-green-400 text-xs">{t('pages.aiSettings.active')}</span>
                   ) : (
                     canWrite && (
                       <button onClick={() => activate.mutate(p.name)} className="text-primary-600 text-xs hover:underline">
@@ -245,13 +245,13 @@ export default function AiSettings() {
                   {canWrite && (
                     <button
                       onClick={() => setForm({ name: p.name, base_url: p.base_url, model: p.model, structured_output: p.structured_output, api_key: '' })}
-                      className="text-gray-600 text-xs hover:underline"
+                      className="text-gray-600 dark:text-gray-300 text-xs hover:underline"
                     >
                       {t('common.edit')}
                     </button>
                   )}
                   {canWrite && !p.is_active && (
-                    <button onClick={() => remove.mutate(p.name)} className="text-red-600 text-xs" title={t('common.delete')}>
+                    <button onClick={() => remove.mutate(p.name)} className="text-red-600 dark:text-red-400 text-xs" title={t('common.delete')}>
                       <Trash2 className="w-4 h-4 inline" />
                     </button>
                   )}
@@ -261,7 +261,7 @@ export default function AiSettings() {
           </tbody>
         </table>
         {(activate.isError || remove.isError) && (
-          <p className="text-sm text-red-600 mt-2">{errorMessage(activate.error ?? remove.error)}</p>
+          <p className="text-sm text-red-600 dark:text-red-400 mt-2">{errorMessage(activate.error ?? remove.error)}</p>
         )}
       </div>
 
@@ -316,7 +316,7 @@ export default function AiSettings() {
                 <option value="json_schema">{t('pages.aiSettings.strictSchema')}</option>
                 <option value="json_object">{t('pages.aiSettings.jsonObject')}</option>
               </select>
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-gray-500 dark:text-gray-400">
                 {t('pages.aiSettings.ollamaSchema')}
               </span>
             </label>
@@ -325,8 +325,8 @@ export default function AiSettings() {
             <button onClick={() => save.mutate()} disabled={save.isPending} className="btn-primary">
               {t('common.save')}
             </button>
-            {save.isSuccess && <span className="text-sm text-green-600">{t('pages.aiSettings.saved')}</span>}
-            {save.isError && <span className="text-sm text-red-600">{errorMessage(save.error)}</span>}
+            {save.isSuccess && <span className="text-sm text-green-600 dark:text-green-400">{t('pages.aiSettings.saved')}</span>}
+            {save.isError && <span className="text-sm text-red-600 dark:text-red-400">{errorMessage(save.error)}</span>}
           </div>
         </div>
       )}
@@ -359,11 +359,11 @@ export default function AiSettings() {
               .join(', ')}`}
         </p>
         {reindex.data && (
-          <p className="text-sm text-green-700">
+          <p className="text-sm text-green-700 dark:text-green-300">
             {t('pages.aiSettings.reindexed')}{' '}{Object.entries(reindex.data.indexed).map(([k, v]) => `${k} ${v}`).join(', ')}
           </p>
         )}
-        {reindex.isError && <p className="text-sm text-red-600">{errorMessage(reindex.error)}</p>}
+        {reindex.isError && <p className="text-sm text-red-600 dark:text-red-400">{errorMessage(reindex.error)}</p>}
       </div>
     </div>
   )
