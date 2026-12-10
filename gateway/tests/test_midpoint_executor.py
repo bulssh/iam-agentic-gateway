@@ -140,6 +140,41 @@ def test_echec_d_une_cible_defait_midpoint():
     assert "elodie.durand" not in mp.users and "odoo : acces refuse" in str(err.value)
 
 
+def test_annulation_partielle_distingue_refus_exceptions_et_succes():
+    from app.services.request_service import ExecutionRolledBack
+    from app.services.target_propagation import TargetError
+
+    async def remove_role(account, role):
+        return False
+
+    async def undo_odoo():
+        return None
+
+    async def undo_keycloak():
+        raise TimeoutError("Keycloak injoignable")
+
+    async def propagate_then_fail(request_type, account, person, granted, revoked=(), undo=None):
+        undo.extend([("odoo : suppression du compte", undo_odoo),
+                     ("keycloak : suppression du compte", undo_keycloak)])
+        raise TargetError("intranet", "création refusée")
+
+    mp = FakeMidPoint()
+    mp.remove_role = remove_role
+    with pytest.raises(ExecutionRolledBack) as err:
+        asyncio.run(midpoint_executor(
+            {"request_type": "joiner", "account_id": "lea.fontaine", "input_attributes": {"roles": ["employe"]}},
+            service=mp, role_details=details, propagate=propagate_then_fail,
+        ))
+
+    assert err.value.undone == ["odoo : suppression du compte", "MidPoint : suppression de l’utilisateur"]
+    assert err.value.not_undone == ["keycloak : suppression du compte", "MidPoint : retrait du rôle employe"]
+    assert str(err.value) == (
+        "Échec du provisionnement : intranet : création refusée. "
+        "Annulations réussies : odoo : suppression du compte / MidPoint : suppression de l’utilisateur. "
+        "Annulations échouées : keycloak : suppression du compte / MidPoint : retrait du rôle employe."
+    )
+
+
 def test_midpoint_injoignable_rien_n_est_tente():
     from app.services.request_service import MidPointUnavailable
 

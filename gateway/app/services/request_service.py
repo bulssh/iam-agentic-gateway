@@ -128,13 +128,14 @@ class MidPointUnavailable(RuntimeError):
 
 
 class ExecutionRolledBack(RuntimeError):
-    """Une etape a echoue : les etapes deja faites ont ete defaites (PRV-05)."""
+    """Une étape a échoué et les annulations ont été tentées (PRV-05)."""
 
     def __init__(self, error: str, undone: List[str], not_undone: List[str]):
-        message = f"Echec : {error}. Etapes annulees : {', '.join(undone) or 'aucune'}"
-        if not_undone:
-            message += f". A verifier, annulation impossible : {', '.join(not_undone)}"
-        super().__init__(message)
+        super().__init__(
+            f"Échec du provisionnement : {error}. "
+            f"Annulations réussies : {' / '.join(undone) or 'aucune'}. "
+            f"Annulations échouées : {' / '.join(not_undone) or 'aucune'}."
+        )
         self.undone, self.not_undone = undone, not_undone
 
 
@@ -142,7 +143,8 @@ async def _rollback(undo: List[tuple]) -> tuple:
     undone, not_undone = [], []
     for label, action in reversed(undo):
         try:
-            await action()
+            if await action() is False:
+                raise RuntimeError("La cible a refusé l'annulation")
             undone.append(label)
         except Exception as exc:  # on continue : chaque etape est tentee
             logger.error("Annulation impossible", step=label, error=str(exc))
@@ -161,8 +163,8 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
     Odoo, Keycloak et l'intranet sont ensuite alimentes par la gateway (target_propagation).
 
     MidPoint injoignable avant toute ecriture : MidPointUnavailable (execution reportee, PRV-06).
-    Echec d'une etape : les etapes deja faites sont defaites dans l'ordre inverse, puis
-    ExecutionRolledBack (PRV-05) ; la demande peut etre relancee.
+    En cas d'échec, les annulations sont tentées dans l'ordre inverse.
+    ExecutionRolledBack (PRV-05) détaille les résultats. La demande peut être relancée.
     """
     from app.models.provision import OperationType, ProvisioningRequest
     from app.services import target_propagation
@@ -228,7 +230,7 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
             await service.ensure_role(role, info.get("description") or f"Role metier {role}",
                                       ldap_groups=ldap_groups)
             if await service.assign_role(account_id, role):
-                undo.append((f"midpoint : role {role} retire", lambda r=role: service.remove_role(account_id, r)))
+                undo.append((f"MidPoint : retrait du rôle {role}", lambda r=role: service.remove_role(account_id, r)))
                 done.append(role)
         return done
 
@@ -240,7 +242,7 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
                 result = {"success": True, "account_id": account_id, "message": "Deja present dans MidPoint"}
             else:
                 result = await mp(OperationType.CREATE, attributes)
-                undo.append(("midpoint : utilisateur supprime (et son compte LDAP)",
+                undo.append(("MidPoint : suppression de l’utilisateur",
                              lambda: mp(OperationType.DELETE)))
             output = {"midpoint": result, "assigned_roles": await assign(requested)}
             output["targets"] = await propagate("joiner", account_id, person, _entitlements(details, requested),
@@ -256,7 +258,7 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
                     "email": identity.get("email"), "department": identity.get("department"),
                     "title": identity.get("job_title"), "employee_id": identity.get("employee_id"),
                 }.items() if v})
-            undo.append(("midpoint : utilisateur supprime", lambda: mp(OperationType.DELETE)))
+            undo.append(("MidPoint : suppression de l’utilisateur", lambda: mp(OperationType.DELETE)))
             kept = [r for r in held if r not in removed_roles]
             await assign(kept)
             if request_type != RequestType.LEAVER:
@@ -270,14 +272,14 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
 
         if request_type == RequestType.LEAVER:
             result = await mp(OperationType.DISABLE, attributes)
-            undo.append(("midpoint : utilisateur reactive", lambda: mp(OperationType.ENABLE)))
+            undo.append(("MidPoint : réactivation de l’utilisateur", lambda: mp(OperationType.ENABLE)))
             return {"midpoint": result, "targets": await propagate("leaver", account_id, person, [], undo=undo)}
 
         result = await mp(OperationType.UPDATE, attributes)
         await assign(requested)
         for role in removed_roles:
             await service.remove_role(account_id, role)
-            undo.append((f"midpoint : role {role} rendu", lambda r=role: service.assign_role(account_id, r)))
+            undo.append((f"MidPoint : réattribution du rôle {role}", lambda r=role: service.assign_role(account_id, r)))
         remaining = [r for r in held if r not in removed_roles] + requested
         still = set(_entitlements(details, remaining))
         revoked = [e for e in _entitlements(details, removed_roles) if e not in still]
@@ -519,7 +521,8 @@ class RequestService:
         except Exception as exc:  # refus d'une cible... (etapes deja faites defaites : PRV-05)
             rolled_back = isinstance(exc, ExecutionRolledBack)
             logger.error("Execution en echec", operation_id=operation_id, error=str(exc))
-            await self._set_status(operation_id, "ROLLED_BACK" if rolled_back else "FAILED", error=str(exc)[:1000])
+            error = str(exc) if rolled_back else str(exc)[:1000]
+            await self._set_status(operation_id, "ROLLED_BACK" if rolled_back else "FAILED", error=error)
             await self.session.commit()
             await AuditService(self.session).record(
                 Category.PROVISION,
