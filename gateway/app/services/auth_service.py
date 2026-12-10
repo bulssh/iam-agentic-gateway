@@ -23,11 +23,13 @@ class LoginError(Exception):
 
 
 async def authenticate(session: AsyncSession, username: str, password: str) -> dict:
+    # Sérialise le compteur d’échecs avec les connexions concurrentes au même compte.
     row = (await session.execute(
         text("""
             SELECT username, password_hash, roles, is_active, must_change_password,
                    failed_login_count, locked_until
             FROM gateway_users WHERE username = :username
+            FOR UPDATE
         """),
         {"username": username},
     )).first()

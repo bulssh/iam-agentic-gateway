@@ -239,7 +239,7 @@ export default function MidpointUsers() {
   }
 
   const users: User[] = usersData?.users || []
-  const roles: Role[] = rolesData?.roles || []
+  const roles = useMemo<Role[]>(() => rolesData?.roles ?? [], [rolesData?.roles])
 
   // Filtrer les rôles par catégorie
   const filteredRoles = useMemo(() => {

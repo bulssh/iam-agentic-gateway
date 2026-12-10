@@ -2,7 +2,7 @@
  * api.ts - Client HTTP centralise pour toute l'application frontend.
  *
  * Utilise Axios avec :
- *   - Base URL configurable via VITE_API_URL (defaut: localhost:8000/api/v1)
+ *   - Base URL configurable via VITE_API_URL (défaut : /api/v1 sur la même origine)
  *   - Intercepteur request : ajoute automatiquement le JWT Bearer token
  *   - Intercepteur response : redirige vers /login sur 401 (token expire)
  *
@@ -25,7 +25,7 @@ import axios from 'axios'
 import { useAuthStore } from '../store/auth'
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1',
+  baseURL: import.meta.env.VITE_API_URL || '/api/v1',
   headers: {
     'Content-Type': 'application/json',
   },

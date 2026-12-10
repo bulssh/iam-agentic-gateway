@@ -7,7 +7,7 @@ revoked_tokens, ce qui invalide la session immediatement.
 from typing import Dict, List, Optional
 
 import structlog
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel
 
@@ -26,6 +26,7 @@ from app.core.security import (
 from app.models.audit import AuditSearchRequest
 from app.services.audit_service import AuditService, Category
 from app.services.auth_service import LoginError, authenticate
+from app.services.login_rate_limit import consume_login_attempt
 from app.services.user_service import UserService
 
 router = APIRouter()
@@ -59,12 +60,32 @@ class SystemStatusResponse(BaseModel):
     last_reconciliation: Optional[str]
 
 
-@router.post("/token", response_model=Token)
+async def check_login_rate(request: Request, session=Depends(get_session)) -> None:
+    retry_after = await consume_login_attempt(session, request.client.host if request.client else "unknown")
+    if retry_after is not None:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Trop de tentatives de connexion. Réessayez plus tard.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
+@router.post(
+    "/token",
+    response_model=Token,
+    dependencies=[Depends(check_login_rate)],
+    responses={
+        429: {
+            "description": "Quota de connexion dépassé pour cette adresse",
+            "headers": {"Retry-After": {"schema": {"type": "integer", "minimum": 1}}},
+        },
+    },
+)
 async def login_for_access_token(
     form_data: OAuth2PasswordRequestForm = Depends(),
     session=Depends(get_session),
 ):
-    """Connexion a la console : renvoie un JWT de courte duree."""
+    """Connexion à la console. Renvoie un JWT de courte durée."""
     try:
         user = await authenticate(session, form_data.username, form_data.password)
     except LoginError:
