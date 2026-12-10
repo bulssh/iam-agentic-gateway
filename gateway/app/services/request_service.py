@@ -210,8 +210,15 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
     details = await role_details(sorted(set(requested) | set(removed_roles) | set(held)))
 
     async def mp(op_type, attrs=None) -> Dict[str, Any]:
-        return await service.execute(ProvisioningRequest(
+        result = await service.execute(ProvisioningRequest(
             operation=op_type, target_systems=[], account_id=account_id, attributes=attrs or {}))
+        # Un refus de MidPoint (compte LDAP introuvable, objet supprime...) arrive en success = False,
+        # sans exception : sans ce controle, un depart serait marque reussi alors que l'annuaire
+        # n'a pas ete desactive.
+        if isinstance(result, dict) and result.get("success") is False:
+            raise RuntimeError(f"MidPoint a refuse l'operation {op_type.value} sur {account_id}"
+                               + (f" : {result['error']}" if result.get("error") else ""))
+        return result
 
     async def assign(roles: List[str]) -> List[str]:
         done = []
