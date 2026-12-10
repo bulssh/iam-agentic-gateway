@@ -73,6 +73,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Verification des types
         run: npx tsc --noEmit -p .
+      - name: Tests de la console
+        run: npm test
       - name: Audit des dependances (SEC-10, bloquant au niveau eleve)
         run: npm audit --omit=dev --audit-level=high
 
