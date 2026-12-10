@@ -145,8 +145,8 @@ def build():
     y = low + 22
     d.text(14, y, "Flèche : clé étrangère vers la table référencée ; « FK → table » : référence vers une autre colonne. "
                   "JSONB : données semi-structurées.", 11, "start", color="#4B5563", italic=True)
-    d.text(14, y + 16, "Non représentées : connector_configurations, target_account_states, rollback_actions, "
-                       "vector_log_entries (tables techniques).", 11, "start", color="#4B5563", italic=True)
+    d.text(14, y + 16, "Non représentée : connector_configurations (table technique des connecteurs saisis "
+                       "dans la console).", 11, "start", color="#4B5563", italic=True)
     d.text(14, y + 32, "audit_logs est en ajout seul : triggers qui refusent UPDATE, DELETE et TRUNCATE ; "
                        "chaque entrée est chaînée par SHA-256 (prev_hash, entry_hash).", 11, "start",
            color="#4B5563", italic=True)
