@@ -51,9 +51,9 @@ describe('Demandes et approbations', () => {
     vi.mocked(createAccessRequest).mockResolvedValue(demande)
     const { utilisateur } = renderPage(<Workflows />, { permissions: ['workflow:open'] })
     await utilisateur.click(screen.getByRole('button', { name: 'Nouvelle demande' }))
-    await utilisateur.click(screen.getByRole('button', { name: "Demande d'acces" }))
+    await utilisateur.click(screen.getByRole('button', { name: /^Demande d.accès$/ }))
     await utilisateur.type(screen.getByPlaceholderText(/Identifiant du compte/), 'alice')
-    await utilisateur.type(screen.getByPlaceholderText(/Roles demandes/), 'fin,  lecture')
+    await utilisateur.type(screen.getByPlaceholderText(/R.les demand.s/), 'fin,  lecture')
     await utilisateur.type(screen.getByPlaceholderText(/Justification/), 'Remplacement')
     await utilisateur.click(screen.getByRole('button', { name: 'Envoyer la demande' }))
 
@@ -69,7 +69,7 @@ describe('Demandes et approbations', () => {
     const { utilisateur } = renderPage(<Workflows />, {
       username: 'manager-test', roles: ['manager'], permissions: ['workflow:approve'],
     })
-    await utilisateur.click(await screen.findByRole('button', { name: /Demande d'acces : alice/ }))
+    await utilisateur.click(await screen.findByRole('button', { name: /Demande d.accès : alice/ }))
     await utilisateur.type(await screen.findByPlaceholderText(/Commentaire/), 'Accord')
     await utilisateur.click(screen.getByRole('button', { name: 'Approuver' }))
 

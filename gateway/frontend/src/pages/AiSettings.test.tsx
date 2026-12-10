@@ -55,7 +55,7 @@ describe('Réglages IA', () => {
     const { utilisateur } = renderPage(<AiSettings />, { permissions: ['config:write'] })
     await utilisateur.click(await screen.findByRole('button', { name: 'Tester la connexion' }))
     expect(await screen.findByText(/Sortie JSON : Connexion établie/)).toBeVisible()
-    expect(screen.getByText(/Appel d'outils : Outil absent/)).toBeVisible()
+    expect(screen.getByText(/Appel d.outils : Outil absent/)).toBeVisible()
   })
 
   it('affiche les réglages sans commandes de modification en lecture seule', async () => {
