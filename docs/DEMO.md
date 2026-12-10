@@ -180,6 +180,31 @@ Les scènes s'enchaînent sans pause : l'analyse de risque, la surveillance et l
 
 Un départ désactive les comptes : `employeeType: disabled` dans LDAP, utilisateur archivé dans Odoo, `enabled: false` dans Keycloak, `is_active = false` dans l'intranet.
 
+## Remettre la démo à zéro
+
+Après des répétitions, pour retrouver l'état de départ avant de présenter :
+
+```bash
+./scripts/demo_reset.sh
+```
+
+Le script affiche d'abord ce qu'il va supprimer, puis demande confirmation :
+
+1. les demandes créées pendant les essais (tout ce qui ne vient pas du jeu synthétique), avec leurs circuits d'approbation et leurs analyses de risque ;
+2. les comptes que ces demandes ont créés ou modifiés dans les systèmes cibles : MidPoint (ce qui retire aussi le compte OpenLDAP), Odoo, Keycloak et l'intranet. Une cible arrêtée est signalée puis ignorée ;
+3. leurs vecteurs dans Qdrant (demandes similaires).
+
+Il recharge ensuite le jeu synthétique, puis refait la réconciliation et la surveillance de démonstration, comme `demo_setup.sh`. Les mêmes scènes (par exemple l'arrivée d'Élodie Durand) peuvent alors être rejouées.
+
+Ce qui est gardé : les comptes de la console et leurs mots de passe, les réglages (fournisseur IA, circuits, connecteurs) et le journal d'audit, qui n'est jamais modifié. La remise à zéro y est tracée (action `demo_reset`).
+
+| Option | Effet |
+|---|---|
+| `--oui` | Pas de question de confirmation |
+| `--sans-cibles` | Ne touche pas aux systèmes cibles : seules les données de la gateway sont remises à zéro |
+
+Pour repartir de zéro complètement, y compris le journal d'audit et les comptes de la console : `docker compose --profile full down -v`, puis `./start.sh` et l'étape 5.
+
 ## 5. Pannes probables et solutions
 
 Pour voir ce qui se passe dans un service : `docker compose logs gateway` (ou `midpoint`, `gateway-frontend`). Ajouter `-f` pour suivre en direct. Ces commandes prennent le nom du **service** (`midpoint`), pas celui du conteneur affiché par `docker compose ps` (`midpoint-core`).
@@ -196,6 +221,7 @@ Pour voir ce qui se passe dans un service : `docker compose logs gateway` (ou `m
 | Compte verrouillé | Trop d'essais de mot de passe ratés | Le verrou dure 15 minutes : attendre, ou utiliser un autre compte de démo en attendant. |
 | L'analyse affiche « mode dégradé », ou le copilote dit qu'il est indisponible | Clé Groq absente ou fausse, ou quota par minute atteint (8 000 jetons par modèle sur le plan gratuit) | **Réglages IA**, **Tester la connexion**. Si la clé est bonne, attendre une minute et relancer. |
 | **Identités** est vide | Données de démonstration pas chargées | `./scripts/demo_setup.sh` |
+| Une scène rejouée échoue parce que le compte existe déjà (« already exists ») | La demande a été exécutée lors d'une répétition | `./scripts/demo_reset.sh` (voir « Remettre la démo à zéro ») |
 | `demo_setup.sh` dit que la gateway ne tourne pas | Plateforme arrêtée ou encore en démarrage | `./start.sh`, attendre les lignes `OK`, puis relancer le script. |
 | « Raccordement des systèmes cibles » affiche `KO` | Service encore en démarrage (Keycloak et Odoo sont lents la première fois) | Attendre une minute puis `./scripts/init_targets.sh`. Une demande exécutée avant se rejoue en `admin` avec **Relancer l'exécution** si elle a échoué ; sinon, la section « Comptes dans les systèmes cibles » indique « non appliqué » pour le système concerné. |
 | Une demande approuvée reste en « Échec exécution » | MidPoint pas encore prêt juste après le démarrage | Attendre que MidPoint réponde sur http://localhost:8080/midpoint, puis, en `admin`, bouton **Relancer l'exécution** sur la demande. La relance ne recrée pas un compte déjà créé. |
