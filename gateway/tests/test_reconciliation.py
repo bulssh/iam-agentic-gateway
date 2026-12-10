@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+from unittest.mock import AsyncMock
 
 import pytest
 from fastapi.testclient import TestClient
@@ -68,6 +69,71 @@ def test_comparaison_types_d_ecarts():
 def test_compte_desactive_cote_cible_n_est_pas_un_ecart():
     expected = [ExpectedAccount("3", "parti", "parti", "deleted", None, {"ldap:a"})]
     assert compare("ldap", expected, [ActualAccount("parti", False)], {}) == []
+
+
+def test_recreation_ldap_reprend_les_groupes_apres_un_echec(monkeypatch):
+    from ldap3 import Connection, MOCK_SYNC, Server
+    from app.connectors.connector_factory import ConnectorFactory
+    from app.connectors.ldap_connector import LDAPConnector
+    from app.services.reconciliation_service import connector_resolver
+
+    connector = LDAPConnector()
+    conn = Connection(Server("ldap.test"), client_strategy=MOCK_SYNC)
+    conn.bind()
+    monkeypatch.setattr(conn, "unbind", lambda: None)
+    monkeypatch.setattr(connector, "_get_connection", lambda: conn)
+    monkeypatch.setitem(ConnectorFactory._connectors, "LDAP", connector)
+
+    def add_group(name):
+        conn.strategy.add_entry(f"cn={name},{connector.groups_ou}", {
+            "objectClass": "groupOfNames", "cn": name, "member": f"cn=admin,{connector.base_dn}",
+        })
+
+    add_group("grp-employes")
+    account = ExpectedAccount(
+        "4", "lea.fontaine", "lea.fontaine", "active", "lea@example.fr",
+        {"grp-employes", "ldap:grp-employes", "ldap:grp-finance", "odoo:comptable"},
+    )
+    discrepancy, = compare("ldap", [account], [], {})
+
+    with pytest.raises(Exception, match="Failed to add to group"):
+        asyncio.run(connector_resolver("create", discrepancy))
+    assert asyncio.run(connector.get_groups(account.account_name)) == ["grp-employes"]
+
+    add_group("grp-finance")
+    result = asyncio.run(connector_resolver("create", discrepancy))
+    assert result["groups"] == ["grp-employes", "grp-finance"]
+    assert set(asyncio.run(connector.get_groups(account.account_name))) == set(result["groups"])
+    assert asyncio.run(connector.get_account(account.account_name))["mail"] == account.email
+
+
+@pytest.mark.parametrize("status", ["active", "disabled"])
+def test_resolution_ldap_utilise_la_reference_actuelle(monkeypatch, status):
+    from app.services import reconciliation_service as reconciliation
+    from app.services.workflow_engine import WorkflowError
+
+    service = reconciliation.ReconciliationService(AsyncMock())
+    account = ExpectedAccount("4", "lea", "lea", status, "lea@example.fr", {"grp-employes"})
+    discrepancy, = compare("ldap", [
+        ExpectedAccount("4", "lea", "lea", "active", None, {"grp-finance"}),
+    ], [], {})
+    discrepancy.update(status="open", allowed_actions=["create"])
+    service.get_discrepancy = AsyncMock(return_value=discrepancy)
+    service._reference = AsyncMock(return_value=([account], {}))
+    monkeypatch.setattr(reconciliation.AuditService, "get_system_state", AsyncMock(return_value="true"))
+    monkeypatch.setattr(reconciliation.AuditService, "record", AsyncMock())
+    resolver = AsyncMock()
+    monkeypatch.setattr(reconciliation, "resolver", resolver)
+
+    if status == "disabled":
+        with pytest.raises(WorkflowError, match="plus attendu"):
+            asyncio.run(service.resolve("1", "create", "admin"))
+        resolver.assert_not_awaited()
+    else:
+        asyncio.run(service.resolve("1", "create", "admin"))
+        assert resolver.await_args.args[1]["expected"] == {
+            "email": "lea@example.fr", "entitlements": ["grp-employes"],
+        }
 
 
 # --- De bout en bout sur PostgreSQL ------------------------------------------

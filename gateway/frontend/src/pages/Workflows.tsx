@@ -44,7 +44,7 @@ const STATUS_LABELS: Record<string, { label: string; className: string }> = {
   IN_PROGRESS: { label: 'En cours', className: 'badge-info' },
   SUCCESS: { label: 'Executee', className: 'badge-success' },
   FAILED: { label: 'Echec execution', className: 'badge-danger' },
-  ROLLED_BACK: { label: 'Echec, etapes annulees', className: 'badge-danger' },
+  ROLLED_BACK: { label: 'Échec du provisionnement', className: 'badge-danger' },
   REJECTED: { label: 'Refusee / close', className: 'badge-danger' },
 }
 
