@@ -22,6 +22,7 @@ import structlog
 from app.api import agent, ai, monitoring, identities, provision, requests, rules, workflow, reconcile, admin, connectors, webhooks, midpoint, scheduler, users
 from app.core.config import settings, validate_secrets
 from app.core.request_context import RequestIdMiddleware
+from app.core.security_headers import SecurityHeadersMiddleware, register_documentation, server_error
 from app.core.database import async_session, init_db
 from app.core.logging import setup_logging
 from app.core.redis_client import redis_client
@@ -84,7 +85,11 @@ app = FastAPI(
     """,
     version="1.0.0",
     lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
 )
+register_documentation(app)
+app.add_exception_handler(Exception, server_error)
 
 # Configuration CORS (Cross-Origin Resource Sharing)
 # Necessaire pour que le frontend React (port 3000/80) communique avec le backend (port 8000)
@@ -94,10 +99,11 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["X-Request-ID"],
+    expose_headers=["X-Request-ID", "Retry-After"],
 )
 # Identifiant de requete propage dans les logs et l'audit (X-Request-ID)
 app.add_middleware(RequestIdMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
 
 # =============================================================================
 # ENREGISTREMENT DES ROUTEURS (ENDPOINTS API)
