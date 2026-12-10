@@ -151,3 +151,23 @@ def test_midpoint_injoignable_rien_n_est_tente():
     with pytest.raises(MidPointUnavailable):
         run({"request_type": "joiner", "account_id": "elodie.durand", "input_attributes": {"roles": ["employe"]}}, mp)
     assert mp.calls == [] and PROPAGATED == []
+
+
+def test_depart_refuse_par_midpoint_n_est_pas_un_succes():
+    """Recette du 10/12 : MidPoint renvoie success = False (compte LDAP recree hors MidPoint) ;
+    le depart ne doit pas etre marque reussi ni propage aux applications."""
+    from app.services.request_service import ExecutionRolledBack
+
+    mp = FakeMidPoint(users={"ines.garnier"})
+    original = mp.execute
+
+    async def refusing(request):
+        if request.operation.value == "disable":
+            mp.calls.append(("disable", request.account_id))
+            return {"success": False, "account_id": request.account_id}
+        return await original(request)
+    mp.execute = refusing
+    with pytest.raises(ExecutionRolledBack) as err:
+        run({"request_type": "leaver", "account_id": "ines.garnier", "input_attributes": {}}, mp,
+            {"username": "ines.garnier", "roles": ["employe"]})
+    assert "disable" in str(err.value) and PROPAGATED == []
