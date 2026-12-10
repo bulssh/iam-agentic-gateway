@@ -32,9 +32,9 @@ import { RunView } from './Copilot'
 
 const SEVERITY: Record<Severity, { label: string; className: string }> = {
   critical: { get label() { return i18n.t('pages.monitoring.critical') }, className: 'bg-red-600 text-white' },
-  high: { get label() { return i18n.t('pages.monitoring.high') }, className: 'bg-orange-100 text-orange-800' },
-  medium: { get label() { return i18n.t('pages.monitoring.medium') }, className: 'bg-yellow-100 text-yellow-800' },
-  low: { get label() { return i18n.t('pages.monitoring.low') }, className: 'bg-gray-100 text-gray-700' },
+  high: { get label() { return i18n.t('pages.monitoring.high') }, className: 'bg-orange-100 dark:bg-orange-900/40 text-orange-800 dark:text-orange-300' },
+  medium: { get label() { return i18n.t('pages.monitoring.medium') }, className: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-300' },
+  low: { get label() { return i18n.t('pages.monitoring.low') }, className: 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200' },
 }
 
 const STATUS_LABELS: Record<FindingStatus | 'all', string> = {
@@ -78,32 +78,32 @@ function FindingRow({ finding, canAct }: { finding: Finding; canAct: boolean }) 
   return (
     <div className="p-4 space-y-2">
       <button className="w-full text-left flex items-start gap-3" onClick={() => setOpen(!open)}>
-        <span className="w-10 text-right font-mono text-sm text-gray-500 pt-0.5">{finding.priority}</span>
+        <span className="w-10 text-right font-mono text-sm text-gray-500 dark:text-gray-400 pt-0.5">{finding.priority}</span>
         <span className={`px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${sev.className}`}>{sev.label}</span>
         <div className="flex-1">
-          <div className="text-xs text-gray-500">{finding.kind_label}</div>
+          <div className="text-xs text-gray-500 dark:text-gray-400">{finding.kind_label}</div>
           <div className="font-medium">{finding.summary}</div>
         </div>
-        {finding.status !== 'open' && <span className="text-xs text-gray-500">{STATUS_LABELS[finding.status]}</span>}
+        {finding.status !== 'open' && <span className="text-xs text-gray-500 dark:text-gray-400">{STATUS_LABELS[finding.status]}</span>}
       </button>
       {open && (
         <div className="ml-14 space-y-3 text-sm">
-          {finding.explanation && <p className="text-gray-700 flex gap-2"><Bot className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />{finding.explanation}</p>}
+          {finding.explanation && <p className="text-gray-700 dark:text-gray-200 flex gap-2"><Bot className="w-4 h-4 text-blue-500 dark:text-blue-400 shrink-0 mt-0.5" />{finding.explanation}</p>}
           <p className="text-xs text-gray-400">
             {t('pages.monitoring.priorityDetails', {
               priority: finding.priority, rulePriority: finding.rule_priority,
               date: formatLocalDate(finding.detected_at), lastSeen: formatLocalDate(finding.last_seen_at),
             })}
           </p>
-          {finding.status === 'dismissed' && <p className="text-gray-600">{t('pages.monitoring.dismissedBy')}{' '}{finding.decided_by} : {finding.comment}</p>}
+          {finding.status === 'dismissed' && <p className="text-gray-600 dark:text-gray-300">{t('pages.monitoring.dismissedBy')}{' '}{finding.decided_by} : {finding.comment}</p>}
           {finding.operation_id && (
-            <p>{t('pages.monitoring.openedBy')}{' '}{finding.decided_by} : <Link className="text-blue-600 hover:underline" to="/dashboard/workflows">{t('pages.monitoring.viewRequests')}</Link></p>
+            <p>{t('pages.monitoring.openedBy')}{' '}{finding.decided_by} : <Link className="text-blue-600 dark:text-blue-400 hover:underline" to="/dashboard/workflows">{t('pages.monitoring.viewRequests')}</Link></p>
           )}
           {investigation && <RunView run={investigation} />}
-          {created && <p className="text-green-700">{t('pages.monitoring.created')}</p>}
-          {error && <div className="bg-red-50 text-red-700 p-2 rounded">{error}</div>}
+          {created && <p className="text-green-700 dark:text-green-300">{t('pages.monitoring.created')}</p>}
+          {error && <div className="bg-red-50 dark:bg-red-900/40 text-red-700 dark:text-red-300 p-2 rounded">{error}</div>}
           {finding.status === 'open' && action && (
-            <div className="border rounded p-3 space-y-2 bg-gray-50">
+            <div className="border rounded p-3 space-y-2 bg-gray-50 dark:bg-gray-800">
               <div className="font-medium">{t('pages.monitoring.proposal')}{' '}{action.label}</div>
               {action.type === 'open_request' && canAct && (
                 <div className="flex flex-wrap items-center gap-2">
@@ -115,11 +115,11 @@ function FindingRow({ finding, canAct }: { finding: Finding; canAct: boolean }) 
                   <button className="btn-primary text-sm" disabled={launch.isPending} onClick={() => launch.mutate()}>
                     {t('pages.monitoring.openRequest')}
                   </button>
-                  <span className="text-xs text-gray-500">{t('pages.monitoring.approvalHint')}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">{t('pages.monitoring.approvalHint')}</span>
                 </div>
               )}
               {action.type === 'reconcile' && (
-                <Link className="text-blue-600 hover:underline" to="/dashboard/reconciliation">{t('pages.monitoring.goToReconciliation')}</Link>
+                <Link className="text-blue-600 dark:text-blue-400 hover:underline" to="/dashboard/reconciliation">{t('pages.monitoring.goToReconciliation')}</Link>
               )}
               {canAct && !investigation && (
                 <button className="btn-secondary text-sm flex items-center gap-1" disabled={investigate.isPending}
@@ -167,10 +167,10 @@ export default function Monitoring() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <ShieldAlert className="w-7 h-7 text-blue-500" />{' '}{t('nav.monitoring')}
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+            <ShieldAlert className="w-7 h-7 text-blue-500 dark:text-blue-400" />{' '}{t('nav.monitoring')}
           </h1>
-          <p className="text-gray-500 mt-1">{t('pages.monitoring.description')}</p>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">{t('pages.monitoring.description')}</p>
         </div>
         <div className="flex gap-2">
           <button className="btn-secondary flex items-center gap-2" onClick={() => queryClient.invalidateQueries()}>
@@ -184,18 +184,18 @@ export default function Monitoring() {
         </div>
       </div>
 
-      {error && <div className="bg-red-50 text-red-700 p-3 rounded text-sm">{error}</div>}
+      {error && <div className="bg-red-50 dark:bg-red-900/40 text-red-700 dark:text-red-300 p-3 rounded text-sm">{error}</div>}
 
       {last ? (
         <div className="card space-y-3">
-          <div className="flex flex-wrap justify-between gap-2 text-sm text-gray-500">
+          <div className="flex flex-wrap justify-between gap-2 text-sm text-gray-500 dark:text-gray-400">
             <span>{t('pages.monitoring.latestReport')}{' '}{formatLocalDate(last.finished_at || last.started_at)} ({last.triggered_by === 'scheduler' ? t('pages.monitoring.scheduled') : t('pages.monitoring.triggeredBy', { user: last.triggered_by })})</span>
             <span>
               {last.conclusion.degraded ? t('pages.monitoring.fallback') : t('pages.monitoring.model', { model: last.conclusion.model || '-' })}
               {last.conclusion.new !== undefined && t('pages.monitoring.changes', { newCount: last.conclusion.new, resolved: last.conclusion.auto_resolved ?? 0 })}
             </span>
           </div>
-          {last.conclusion.summary && <p className="flex gap-2"><Bot className="w-5 h-5 text-blue-500 shrink-0" />{last.conclusion.summary}</p>}
+          {last.conclusion.summary && <p className="flex gap-2"><Bot className="w-5 h-5 text-blue-500 dark:text-blue-400 shrink-0" />{last.conclusion.summary}</p>}
           {last.conclusion.by_severity && (
             <div className="flex flex-wrap gap-2">
               {(Object.keys(SEVERITY) as Severity[]).map((s) => (
@@ -205,23 +205,23 @@ export default function Monitoring() {
               ))}
             </div>
           )}
-          {last.status === 'failed' && <p className="text-red-600 text-sm">{t('pages.monitoring.failed')}{' '}{last.conclusion.error}</p>}
+          {last.status === 'failed' && <p className="text-red-600 dark:text-red-400 text-sm">{t('pages.monitoring.failed')}{' '}{last.conclusion.error}</p>}
         </div>
       ) : (
-        <div className="card text-gray-500 text-sm flex items-center gap-2"><Eye className="w-4 h-4" />{' '}{t('pages.monitoring.emptyReport')}</div>
+        <div className="card text-gray-500 dark:text-gray-400 text-sm flex items-center gap-2"><Eye className="w-4 h-4" />{' '}{t('pages.monitoring.emptyReport')}</div>
       )}
 
       <div className="flex gap-2 border-b">
         {(Object.keys(STATUS_LABELS) as (FindingStatus | 'all')[]).map((s) => (
           <button key={s} onClick={() => setStatus(s)}
-            className={`px-4 py-2 -mb-px border-b-2 text-sm ${status === s ? 'border-blue-600 text-blue-700 font-medium' : 'border-transparent text-gray-500'}`}>
+            className={`px-4 py-2 -mb-px border-b-2 text-sm ${status === s ? 'border-blue-600 text-blue-700 dark:text-blue-300 font-medium' : 'border-transparent text-gray-500 dark:text-gray-400'}`}>
             {STATUS_LABELS[s]}
           </button>
         ))}
       </div>
 
       <div className="card p-0 divide-y">
-        {(findings.data || []).length === 0 && <p className="p-6 text-gray-500 text-sm">{t('pages.monitoring.empty')}</p>}
+        {(findings.data || []).length === 0 && <p className="p-6 text-gray-500 dark:text-gray-400 text-sm">{t('pages.monitoring.empty')}</p>}
         {(findings.data || []).map((f) => <FindingRow key={f.id} finding={f} canAct={canAct} />)}
       </div>
     </div>

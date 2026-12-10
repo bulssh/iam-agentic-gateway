@@ -61,16 +61,16 @@ function RuleRow({ rule, canEdit }: { rule: AttributeRule; canEdit: boolean }) {
       <td className="px-4 py-2 font-mono text-sm align-top">{rule.target_attribute}</td>
       <td className="px-4 py-2 align-top space-y-1">
         <input className="input font-mono text-sm" value={expression} disabled={!canEdit} onChange={(e) => setExpression(e.target.value)} />
-        {rule.description && <div className="text-xs text-gray-500">{rule.description}</div>}
-        {message && <div className={`text-xs ${message.startsWith(t('pages.rules.result')) ? 'text-green-700' : 'text-red-700'}`}>{message}</div>}
+        {rule.description && <div className="text-xs text-gray-500 dark:text-gray-400">{rule.description}</div>}
+        {message && <div className={`text-xs ${message.startsWith(t('pages.rules.result')) ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>{message}</div>}
         {showHistory && (
-          <ul className="text-xs text-gray-600 space-y-1 border-t pt-1">
+          <ul className="text-xs text-gray-600 dark:text-gray-300 space-y-1 border-t pt-1">
             {(versions.data || []).map((v) => (
               <li key={v.version} className="flex gap-2 items-center">
                 <span>v{v.version}, {v.changed_by}, {formatLocalDate(v.changed_at)} :</span>
                 <code>{v.expression}</code>
                 {canEdit && v.version !== rule.version && (
-                  <button className="text-blue-600 hover:underline" onClick={() => restore.mutate(v.version)}>{t('pages.rules.restore')}</button>
+                  <button className="text-blue-600 dark:text-blue-400 hover:underline" onClick={() => restore.mutate(v.version)}>{t('pages.rules.restore')}</button>
                 )}
               </li>
             ))}
@@ -80,15 +80,15 @@ function RuleRow({ rule, canEdit }: { rule: AttributeRule; canEdit: boolean }) {
       <td className="px-4 py-2 align-top w-20">
         <input type="number" className="input text-sm" value={priority} disabled={!canEdit} onChange={(e) => setPriority(Number(e.target.value))} />
       </td>
-      <td className="px-4 py-2 align-top text-xs text-gray-500 whitespace-nowrap">v{rule.version}<br />{rule.updated_by}</td>
+      <td className="px-4 py-2 align-top text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">v{rule.version}<br />{rule.updated_by}</td>
       <td className="px-4 py-2 align-top whitespace-nowrap space-x-2">
-        <button title={t('pages.rules.try')} className="text-gray-600" onClick={() => tryIt.mutate()}><Play className="w-4 h-4 inline" /></button>
-        <button title={t('pages.rules.history')} className="text-gray-600" onClick={() => setShowHistory(!showHistory)}><History className="w-4 h-4 inline" /></button>
+        <button title={t('pages.rules.try')} className="text-gray-600 dark:text-gray-300" onClick={() => tryIt.mutate()}><Play className="w-4 h-4 inline" /></button>
+        <button title={t('pages.rules.history')} className="text-gray-600 dark:text-gray-300" onClick={() => setShowHistory(!showHistory)}><History className="w-4 h-4 inline" /></button>
         {canEdit && dirty && (
-          <button title={t('pages.rules.saveVersion')} className="text-blue-600" onClick={() => save.mutate({ expression, priority })}><Save className="w-4 h-4 inline" /></button>
+          <button title={t('pages.rules.saveVersion')} className="text-blue-600 dark:text-blue-400" onClick={() => save.mutate({ expression, priority })}><Save className="w-4 h-4 inline" /></button>
         )}
         {canEdit && (
-          <button className="text-xs text-gray-600 hover:underline" onClick={() => save.mutate({ is_active: !rule.is_active })}>
+          <button className="text-xs text-gray-600 dark:text-gray-300 hover:underline" onClick={() => save.mutate({ is_active: !rule.is_active })}>
             {rule.is_active ? t('users.disable') : t('users.enable')}
           </button>
         )}
@@ -116,8 +116,8 @@ export default function Rules() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><FileCode2 className="w-7 h-7 text-blue-500" />{' '}{t('pages.rules.title')}</h1>
-        <p className="text-gray-500 mt-1">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2"><FileCode2 className="w-7 h-7 text-blue-500 dark:text-blue-400" />{' '}{t('pages.rules.title')}</h1>
+        <p className="text-gray-500 dark:text-gray-400 mt-1">
           {t('pages.rules.description')}{' '}<code>{'{{ first_name | normalize_name }}.{{ last_name | normalize_name }}'}</code>{t('pages.rules.newVersion')}
         </p>
       </div>
@@ -129,7 +129,7 @@ export default function Rules() {
           <div key={target.id} className="card p-0 overflow-x-auto">
             <h2 className="px-4 pt-3 font-semibold">{target.label}</h2>
             <table className="w-full text-sm">
-              <thead className="text-left text-gray-500"><tr>
+              <thead className="text-left text-gray-500 dark:text-gray-400"><tr>
                 <th className="px-4 py-2">{t('pages.rules.attribute')}</th><th className="px-4 py-2">{t('pages.rules.expression')}</th><th className="px-4 py-2">{t('pages.rules.priority')}</th><th className="px-4 py-2">{t('pages.rules.version')}</th><th />
               </tr></thead>
               <tbody className="divide-y">{list.map((r) => <RuleRow key={`${r.id}-${r.version}`} rule={r} canEdit={canEdit} />)}</tbody>
@@ -148,7 +148,7 @@ export default function Rules() {
             <input className="input" placeholder={t('pages.rules.attributePlaceholder')} value={draft.target_attribute} onChange={(e) => setDraft({ ...draft, target_attribute: e.target.value })} />
             <input className="input font-mono md:col-span-2" placeholder="{{ job_title }}" value={draft.expression} onChange={(e) => setDraft({ ...draft, expression: e.target.value })} />
           </div>
-          {error && <div className="bg-red-50 text-red-700 p-2 rounded text-sm">{error}</div>}
+          {error && <div className="bg-red-50 dark:bg-red-900/40 text-red-700 dark:text-red-300 p-2 rounded text-sm">{error}</div>}
           <div className="flex justify-end"><button className="btn-primary" disabled={!draft.target_attribute || !draft.expression} onClick={() => create.mutate()}>{t('common.add')}</button></div>
         </div>
       )}
@@ -166,10 +166,10 @@ export default function Rules() {
             {Object.entries(preview.data.attributes).map(([target, attrs]) => (
               <div key={target} className="border rounded p-2">
                 <div className="font-medium mb-1">{TARGETS.find((t) => t.id === target)?.label || target}</div>
-                {Object.entries(attrs).map(([k, v]) => <div key={k}><span className="font-mono text-gray-500">{k}</span> = {v}</div>)}
+                {Object.entries(attrs).map(([k, v]) => <div key={k}><span className="font-mono text-gray-500 dark:text-gray-400">{k}</span> = {v}</div>)}
               </div>
             ))}
-            {preview.data.errors.map((e, i) => <div key={i} className="text-red-700">{e.target_system}.{e.attribute} : {e.error}</div>)}
+            {preview.data.errors.map((e, i) => <div key={i} className="text-red-700 dark:text-red-300">{e.target_system}.{e.attribute} : {e.error}</div>)}
           </div>
         )}
       </div>

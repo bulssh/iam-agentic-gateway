@@ -18,6 +18,7 @@
  */
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuthStore } from './store/auth'
+import { useTheme } from './lib/theme'
 import Layout from './components/Layout'
 import Login from './pages/Login'
 import ChangePassword from './pages/ChangePassword'
@@ -54,6 +55,8 @@ function RequirePermission({ permission, children }: { permission: string; child
 }
 
 function App() {
+  const { isDark, toggleTheme } = useTheme()
+
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/login" replace />} />
@@ -63,7 +66,7 @@ function App() {
         path="/dashboard/*"
         element={
           <PrivateRoute>
-            <Layout>
+            <Layout isDark={isDark} onToggleTheme={toggleTheme}>
               <Routes>
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/operations" element={<Navigate to="/dashboard/workflows" replace />} />

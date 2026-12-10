@@ -30,8 +30,8 @@ const TYPE_LABELS: Record<string, string> = {
   get joiner() { return i18n.t('pages.copilot.joiner') }, get mover() { return i18n.t('pages.copilot.mover') }, get leaver() { return i18n.t('pages.copilot.leaver') }, get access() { return i18n.t('pages.copilot.access') },
 }
 const RISK: Record<RiskLevel, string> = {
-  low: 'bg-green-100 text-green-800', medium: 'bg-yellow-100 text-yellow-800',
-  high: 'bg-orange-100 text-orange-800', critical: 'bg-red-100 text-red-800',
+  low: 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300', medium: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-300',
+  high: 'bg-orange-100 dark:bg-orange-900/40 text-orange-800 dark:text-orange-300', critical: 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300',
 }
 const RECO: Record<string, string> = {
   get approve() { return i18n.t('pages.copilot.approve') }, get review() { return i18n.t('pages.copilot.review') }, get reject() { return i18n.t('pages.copilot.reject') }, get none() { return i18n.t('pages.copilot.none') },
@@ -71,18 +71,18 @@ export function RunView({ run }: { run: AgentRunResult }) {
 
   return (
     <div className="card space-y-3">
-      <div className="text-sm text-gray-500">{current.kind === 'investigation' ? t('pages.copilot.investigation') : t('pages.copilot.request')}{' '}{t('pages.copilot.by')}{' '}{current.user} : « {current.goal} »</div>
+      <div className="text-sm text-gray-500 dark:text-gray-400">{current.kind === 'investigation' ? t('pages.copilot.investigation') : t('pages.copilot.request')}{' '}{t('pages.copilot.by')}{' '}{current.user} : « {current.goal} »</div>
       <div className="flex gap-2">
-        <Bot className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
+        <Bot className="w-5 h-5 text-blue-500 dark:text-blue-400 shrink-0 mt-0.5" />
         <div className="space-y-2">
           <p className="whitespace-pre-line">{c.summary}</p>
           <div className="flex flex-wrap gap-2 text-xs">
-            {c.risk_score !== null && c.risk_score !== undefined && <span className="px-2 py-0.5 rounded bg-gray-100">{t('pages.copilot.risk')}{' '}{c.risk_score}</span>}
-            {c.recommendation && <span className="px-2 py-0.5 rounded bg-gray-100">{RECO[c.recommendation]}</span>}
+            {c.risk_score !== null && c.risk_score !== undefined && <span className="px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800">{t('pages.copilot.risk')}{' '}{c.risk_score}</span>}
+            {c.recommendation && <span className="px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800">{RECO[c.recommendation]}</span>}
             {current.status === 'degraded' && <span className="badge-warning">{t('pages.copilot.degraded')}</span>}
           </div>
           {!!c.attention_points?.length && (
-            <ul className="text-sm text-orange-800 space-y-1">
+            <ul className="text-sm text-orange-800 dark:text-orange-300 space-y-1">
               {c.attention_points.map((a, i) => <li key={i} className="flex gap-1"><AlertTriangle className="w-4 h-4 shrink-0" />{a}</li>)}
             </ul>
           )}
@@ -91,14 +91,14 @@ export function RunView({ run }: { run: AgentRunResult }) {
 
       {current.steps.length > 0 && (
         <details className="text-sm">
-          <summary className="cursor-pointer text-gray-600 flex items-center gap-1"><Wrench className="w-4 h-4" /> {t('pages.copilot.steps', { count: current.steps.length })}</summary>
+          <summary className="cursor-pointer text-gray-600 dark:text-gray-300 flex items-center gap-1"><Wrench className="w-4 h-4" /> {t('pages.copilot.steps', { count: current.steps.length })}</summary>
           <ol className="mt-2 space-y-1">
             {current.steps.map((s) => (
-              <li key={s.id} className={s.status === 'ok' ? '' : 'text-red-700'}>
+              <li key={s.id} className={s.status === 'ok' ? '' : 'text-red-700 dark:text-red-300'}>
                 <span className="font-mono">{s.id}</span> {s.tool}({Object.values(s.arguments || {}).filter(Boolean).join(', ')})
                 {s.status !== 'ok' && ` : ${typeof s.result === 'string' ? s.result : s.status}`}
                 {s.suspicious && t('pages.copilot.suspicious')}
-                {c.facts_cited?.includes(s.id) && <span className="text-blue-600">{' '}{t('pages.copilot.cited')}</span>}
+                {c.facts_cited?.includes(s.id) && <span className="text-blue-600 dark:text-blue-400">{' '}{t('pages.copilot.cited')}</span>}
               </li>
             ))}
           </ol>
@@ -109,7 +109,7 @@ export function RunView({ run }: { run: AgentRunResult }) {
         <div className="border rounded p-3 space-y-2">
           <div className="flex justify-between items-center">
             <h3 className="font-semibold">{t('pages.copilot.plan')}</h3>
-            <span className="text-xs text-gray-500">{PLAN_STATUS[plan.status]}{plan.decided_by && ' ' + t('pages.copilot.decidedBy', { user: plan.decided_by })}</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">{PLAN_STATUS[plan.status]}{plan.decided_by && ' ' + t('pages.copilot.decidedBy', { user: plan.decided_by })}</span>
           </div>
           <ul className="space-y-2">
             {plan.actions.map((a, i) => (
@@ -120,21 +120,21 @@ export function RunView({ run }: { run: AgentRunResult }) {
                 )}
                 <div className="flex-1">
                   <div className="font-medium">{describe(a)}</div>
-                  <div className="text-gray-500">{a.reason}</div>
+                  <div className="text-gray-500 dark:text-gray-400">{a.reason}</div>
                   {a.risk?.level && (
                     <span className={`inline-block mt-1 px-2 py-0.5 rounded text-xs ${RISK[a.risk.level]}`}>
                       {t('pages.copilot.risk')}{' '}{a.risk.score}{a.risk.sod_conflicts?.length ? ' ' + t('pages.copilot.sod', { conflicts: a.risk.sod_conflicts.join(', ') }) : ''}
                     </span>
                   )}
-                  {a.operation_id && <div><Link className="text-blue-600 hover:underline text-xs" to="/dashboard/workflows">{t('pages.copilot.requestOpened')}</Link></div>}
+                  {a.operation_id && <div><Link className="text-blue-600 dark:text-blue-400 hover:underline text-xs" to="/dashboard/workflows">{t('pages.copilot.requestOpened')}</Link></div>}
                 </div>
               </li>
             ))}
           </ul>
-          {error && <div className="bg-red-50 text-red-700 p-2 rounded text-sm">{error}</div>}
+          {error && <div className="bg-red-50 dark:bg-red-900/40 text-red-700 dark:text-red-300 p-2 rounded text-sm">{error}</div>}
           {plan.status === 'proposed' && mine && (
             <div className="flex gap-2 justify-end items-center">
-              <span className="text-xs text-gray-500 mr-auto">{t('pages.copilot.approvalHint')}</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400 mr-auto">{t('pages.copilot.approvalHint')}</span>
               <button className="btn-secondary flex items-center gap-1" disabled={reject.isPending} onClick={() => reject.mutate()}>
                 <XCircle className="w-4 h-4" />{' '}{t('pages.copilot.rejectPlan')}
               </button>
@@ -174,13 +174,13 @@ export default function Copilot() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Bot className="w-7 h-7 text-blue-500" />{' '}{t('nav.copilot')}</h1>
-        <p className="text-gray-500 mt-1">{t('pages.copilot.description')}</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2"><Bot className="w-7 h-7 text-blue-500 dark:text-blue-400" />{' '}{t('nav.copilot')}</h1>
+        <p className="text-gray-500 dark:text-gray-400 mt-1">{t('pages.copilot.description')}</p>
       </div>
 
       {can('reconcile:run') && (suggestions.data || []).length > 0 && (
         <div className="card space-y-2">
-          <h2 className="font-semibold flex items-center gap-2"><Lightbulb className="w-4 h-4 text-yellow-500" />{' '}{t('pages.copilot.nightlySuggestions')}</h2>
+          <h2 className="font-semibold flex items-center gap-2"><Lightbulb className="w-4 h-4 text-yellow-500 dark:text-yellow-400" />{' '}{t('pages.copilot.nightlySuggestions')}</h2>
           {(suggestions.data || []).slice(0, 5).map((s) => (
             <div key={s.key} className="flex items-center justify-between gap-3 text-sm">
               <span>{s.message}</span>
@@ -194,7 +194,7 @@ export default function Copilot() {
       <div className="card space-y-2">
         <textarea className="input" rows={3} value={message} onChange={(e) => setMessage(e.target.value)}
           placeholder={t('pages.copilot.example')} />
-        {error && <div className="bg-red-50 text-red-700 p-2 rounded text-sm">{error}</div>}
+        {error && <div className="bg-red-50 dark:bg-red-900/40 text-red-700 dark:text-red-300 p-2 rounded text-sm">{error}</div>}
         <div className="flex justify-end">
           <button className="btn-primary flex items-center gap-2" disabled={message.trim().length < 3 || ask.isPending} onClick={() => ask.mutate()}>
             <Send className="w-4 h-4" /> {ask.isPending ? t('pages.copilot.investigating') : t('pages.copilot.send')}
@@ -203,7 +203,7 @@ export default function Copilot() {
       </div>
 
       {latest && <RunView key={latest.id} run={latest} />}
-      {history.length > 0 && <h2 className="font-semibold text-gray-700">{t('pages.copilot.history')}</h2>}
+      {history.length > 0 && <h2 className="font-semibold text-gray-700 dark:text-gray-200">{t('pages.copilot.history')}</h2>}
       {history.map((r) => <RunView key={r.id} run={r} />)}
     </div>
   )
