@@ -14,7 +14,7 @@ Guide pas à pas pour faire tourner la plateforme sur un poste Windows (Git Bash
 
 Le premier démarrage télécharge plusieurs Go d'images Docker (MidPoint est la plus lourde). Compter 15 à 30 minutes avec une bonne connexion. Les démarrages suivants prennent 2 à 3 minutes.
 
-**Quel profil choisir ?** Le profil léger (`./start.sh`) suffit pour toute la démo du copilote : console, gateway, MidPoint, OpenLDAP, intranet, Redis et Qdrant. Le profil complet (`./start.sh --full`) ajoute Odoo, Keycloak et phpLDAPadmin. Il sert pour montrer les comptes réellement créés dans ces systèmes, mais demande plus de mémoire. Pour une première fois, commencer par le léger.
+**Quel profil choisir ?** Le profil léger (`./start.sh`) suffit pour toute la démo du copilote : console, gateway, MidPoint, OpenLDAP, intranet, Redis et Qdrant. Le profil complet (`./start.sh --full`) ajoute Odoo, Keycloak et phpLDAPadmin. Il sert pour montrer les comptes réellement créés dans ces systèmes, mais demande plus de mémoire. Pour une première fois, commencer par le léger. Ordres de grandeur relevés en recette : 3,2 Go de mémoire pour le profil léger, 4,1 Go pour le complet au repos ; un démarrage à froid prend environ 2 min 40 en léger, 2 minutes de plus en complet.
 
 ## 2. Installation pas à pas
 

@@ -12,14 +12,16 @@
 <rect x="14" y="622" width="932" height="140" rx="8" fill="#F8FAFC" stroke="#A8B3C2" stroke-width="1.2"/>
 <text x="26.0" y="641.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#374151" text-anchor="start">DONNÉES</text>
 <rect x="14" y="784" width="932" height="212" rx="8" fill="#F8FAFC" stroke="#A8B3C2" stroke-width="1.2"/>
-<text x="26.0" y="803.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#374151" text-anchor="start">GOUVERNANCE ET SYSTÈMES CIBLES</text>
-<path d="M50.0,466.0 L21.0,466.0 L21.0,944.0 L60.0,944.0" fill="none" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
-<path d="M480.0,872.0 L480.0,894.0 L807.0,894.0 L807.0,916.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M480.0,872.0 L480.0,894.0 L589.0,894.0 L589.0,916.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M480.0,872.0 L480.0,894.0 L371.0,894.0 L371.0,916.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M480.0,872.0 L480.0,894.0 L153.0,894.0 L153.0,916.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M580.0,843.0 L620.0,843.0" fill="none" stroke="#4B5563" stroke-width="1.4"/>
-<path d="M275.0,584.0 L275.0,800.0 L430.0,800.0 L430.0,814.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="934.0" y="803.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#374151" text-anchor="end">GOUVERNANCE ET SYSTÈMES CIBLES</text>
+<path d="M50.0,466.0 L21.0,466.0 L21.0,952.0 L40.0,952.0" fill="none" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<path d="M860.0,902.0 L860.0,924.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M680.0,902.0 L680.0,924.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M500.0,902.0 L500.0,924.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M500.0,902.0 L860.0,902.0" fill="none" stroke="#4B5563" stroke-width="1.4"/>
+<path d="M275.0,806.0 L680.0,806.0 L680.0,902.0" fill="none" stroke="#4B5563" stroke-width="1.4"/>
+<path d="M140.0,884.0 L140.0,924.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M240.0,855.0 L262.0,855.0" fill="none" stroke="#4B5563" stroke-width="1.4"/>
+<path d="M275.0,584.0 L275.0,806.0 L140.0,806.0 L140.0,826.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
 <path d="M140.0,584.0 L140.0,652.0" fill="none" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
 <path d="M852.0,584.0 L852.0,660.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
 <path d="M670.0,584.0 L670.0,652.0" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
@@ -47,13 +49,13 @@
 <path d="M590,661 A80.0,9 0 0 1 750,661 L750,733 A80.0,9 0 0 1 590,733 Z" fill="#FBF3E4" stroke="#A87A22" stroke-width="1.4"/>
 <path d="M590,661 A80.0,9 0 0 0 750,661" fill="none" stroke="#A87A22" stroke-width="1.4"/>
 <rect x="772" y="660" width="160" height="76" rx="38.0" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.4" stroke-dasharray="5 4"/>
-<rect x="380" y="814" width="200" height="58" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
-<path d="M620,819 A75.0,9 0 0 1 770,819 L770,867 A75.0,9 0 0 1 620,867 Z" fill="#FBF3E4" stroke="#A87A22" stroke-width="1.4"/>
-<path d="M620,819 A75.0,9 0 0 0 770,819" fill="none" stroke="#A87A22" stroke-width="1.4"/>
-<rect x="60" y="916" width="186" height="56" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
-<rect x="278" y="916" width="186" height="56" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
-<rect x="496" y="916" width="186" height="56" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
-<rect x="714" y="916" width="186" height="56" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<rect x="40" y="826" width="200" height="58" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<path d="M262,831 A60.0,9 0 0 1 382,831 L382,879 A60.0,9 0 0 1 262,879 Z" fill="#FBF3E4" stroke="#A87A22" stroke-width="1.4"/>
+<path d="M262,831 A60.0,9 0 0 0 382,831" fill="none" stroke="#A87A22" stroke-width="1.4"/>
+<rect x="40" y="924" width="200" height="56" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<rect x="420" y="924" width="160" height="56" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<rect x="600" y="924" width="160" height="56" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<rect x="780" y="924" width="160" height="56" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
 <text x="480.0" y="37.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Utilisateurs de la console</text>
 <text x="480.0" y="54.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">admin · ingénieur IAM · manager · RH · auditeur</text>
 <text x="480.0" y="131.8" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Console web React + Vite (nginx, port 3000)</text>
@@ -96,18 +98,18 @@
 <text x="852.0" y="686.5" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Fournisseur LLM</text>
 <text x="852.0" y="704.3" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="middle">Groq 120b + 20b (fond)</text>
 <text x="852.0" y="720.1" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="middle">ou Ollama local</text>
-<text x="480.0" y="839.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">MidPoint 4.4</text>
-<text x="480.0" y="856.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">hub IGA</text>
-<text x="695.0" y="843.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="middle">PostgreSQL</text>
-<text x="695.0" y="860.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">MidPoint</text>
-<text x="153.0" y="940.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">OpenLDAP</text>
-<text x="153.0" y="957.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">annuaire</text>
-<text x="371.0" y="940.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Odoo 17</text>
-<text x="371.0" y="957.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">ERP</text>
-<text x="589.0" y="940.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Intranet</text>
-<text x="589.0" y="957.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">PostgreSQL</text>
-<text x="807.0" y="940.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Keycloak 23</text>
-<text x="807.0" y="957.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="normal" fill="#1F2937" text-anchor="middle">SSO</text>
+<text x="140.0" y="851.7" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">MidPoint 4.4</text>
+<text x="140.0" y="869.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">hub IGA, rôles avec inducement</text>
+<text x="322.0" y="855.9" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="bold" fill="#1F2937" text-anchor="middle">PostgreSQL</text>
+<text x="322.0" y="872.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">MidPoint</text>
+<text x="140.0" y="948.7" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">OpenLDAP</text>
+<text x="140.0" y="966.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">annuaire, groupes grp-*</text>
+<text x="500.0" y="948.7" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Odoo 17</text>
+<text x="500.0" y="966.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">ERP (XML-RPC)</text>
+<text x="680.0" y="948.7" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Intranet</text>
+<text x="680.0" y="966.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">PostgreSQL (SQL)</text>
+<text x="860.0" y="948.7" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#1F2937" text-anchor="middle">Keycloak 23</text>
+<text x="860.0" y="966.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">SSO (API d&#x27;admin)</text>
 <rect x="456.7" y="78.8" width="46.5" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
 <text x="480.0" y="92.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">HTTPS</text>
 <rect x="403.4" y="204.8" width="153.2" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
@@ -117,9 +119,13 @@
 <rect x="228.2" y="695.6" width="93.7" height="32.8" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
 <text x="275.0" y="709.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">exécution après</text>
 <text x="275.0" y="723.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">approbation</text>
-<rect x="442.5" y="884.8" width="75.0" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
-<text x="480.0" y="898.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">connecteurs</text>
-<rect x="36.0" y="835.6" width="159.0" height="32.8" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
-<text x="40.0" y="849.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="start" font-style="italic">réconciliation : lecture des</text>
-<text x="40.0" y="863.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="start" font-style="italic">comptes, résolution d&#x27;écart</text>
+<rect x="146.0" y="894.8" width="103.0" height="18.4" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="150.0" y="908.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="start" font-style="italic">connecteur LDAP</text>
+<rect x="575.8" y="835.6" width="208.3" height="32.8" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="680.0" y="849.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">propagation par la gateway</text>
+<text x="680.0" y="863.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="middle" font-style="italic">(droits odoo:*, intranet:*, keycloak:*)</text>
+<rect x="250.0" y="926.4" width="137.5" height="47.1" fill="#FFFFFF" fill-opacity="0.95" rx="3"/>
+<text x="254.0" y="940.2" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="start" font-style="italic">réconciliation :</text>
+<text x="254.0" y="954.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="start" font-style="italic">lecture directe des</text>
+<text x="254.0" y="968.9" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="start" font-style="italic">comptes de chaque cible</text>
 </svg>

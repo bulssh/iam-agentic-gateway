@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="829" viewBox="0 0 960 829">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/></marker><marker id="ahs" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<line x1="895" y1="64" x2="895" y2="823" stroke="#9AA3AF" stroke-width="1.1" stroke-dasharray="4 4"/>
+<line x1="760" y1="64" x2="760" y2="823" stroke="#9AA3AF" stroke-width="1.1" stroke-dasharray="4 4"/>
+<line x1="615" y1="64" x2="615" y2="823" stroke="#9AA3AF" stroke-width="1.1" stroke-dasharray="4 4"/>
+<line x1="480" y1="64" x2="480" y2="823" stroke="#9AA3AF" stroke-width="1.1" stroke-dasharray="4 4"/>
+<line x1="340" y1="64" x2="340" y2="823" stroke="#9AA3AF" stroke-width="1.1" stroke-dasharray="4 4"/>
+<line x1="205" y1="64" x2="205" y2="823" stroke="#9AA3AF" stroke-width="1.1" stroke-dasharray="4 4"/>
+<line x1="65" y1="64" x2="65" y2="823" stroke="#9AA3AF" stroke-width="1.1" stroke-dasharray="4 4"/>
+<rect x="130" y="215.875" width="825" height="509.125" fill="none" stroke="#6B7280" stroke-width="1.2"/>
+<path d="M130,215.875 h33.41 v14 l-8,8 H130 Z" fill="#EEF1F5" stroke="#6B7280" stroke-width="1.2"/>
+<text x="136.0" y="230.9" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" fill="#1F2937" text-anchor="start">alt</text>
+<text x="171.4" y="230.9" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="start" font-style="italic">[MidPoint répond et toutes les étapes passent]</text>
+<line x1="130" y1="463.625" x2="955" y2="463.625" stroke="#6B7280" stroke-width="1.1" stroke-dasharray="6 4"/>
+<text x="138.0" y="478.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="start" font-style="italic">[une cible refuse une étape]</text>
+<line x1="130" y1="623.875" x2="955" y2="623.875" stroke="#6B7280" stroke-width="1.1" stroke-dasharray="6 4"/>
+<text x="138.0" y="638.9" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="start" font-style="italic">[MidPoint injoignable : rien n&#x27;est écrit]</text>
+<path d="M895.0,711.0 L206.0,711.0" fill="none" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<path d="M205.0,680.6 L339.0,680.6" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M205.0,609.9 L339.0,609.9" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M205.0,565.1 L479.0,565.1" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M205.0,506.0 L759.0,506.0" fill="none" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<path d="M205.0,449.6 L339.0,449.6" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M205.0,382.5 L239.0,382.5 L239.0,398.5 L207.0,398.5" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M205.0,364.1 L759.0,364.1" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M480.0,319.4 L614.0,319.4" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M205.0,274.6 L479.0,274.6" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M205.0,197.9 L479.0,197.9" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M205.0,167.5 L339.0,167.5" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M205.0,114.8 L239.0,114.8 L239.0,130.8 L207.0,130.8" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M65.0,96.4 L204.0,96.4" fill="none" stroke="#4B5563" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="4.0" y="14" width="122" height="50" rx="6" fill="#E6EEF8" stroke="#3B6EA8" stroke-width="1.4"/>
+<rect x="144.0" y="14" width="122" height="50" rx="6" fill="#E6EEF8" stroke="#3B6EA8" stroke-width="1.4"/>
+<rect x="279.0" y="14" width="122" height="50" rx="6" fill="#FBF3E4" stroke="#A87A22" stroke-width="1.4"/>
+<rect x="419.0" y="14" width="122" height="50" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<rect x="554.0" y="14" width="122" height="50" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<rect x="699.0" y="14" width="122" height="50" rx="6" fill="#E6F3EB" stroke="#2F7D4F" stroke-width="1.4"/>
+<rect x="834.0" y="14" width="122" height="50" rx="6" fill="#EEF1F5" stroke="#5B6B82" stroke-width="1.4"/>
+<rect x="20" y="737.0" width="540" height="76.0" rx="6" fill="#FFFBEA" stroke="#C9A227" stroke-width="1.4"/>
+<text x="65.0" y="35.6" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#1F2937" text-anchor="middle">Approbateur</text>
+<text x="65.0" y="51.4" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#1F2937" text-anchor="middle">dernier niveau</text>
+<text x="205.0" y="35.6" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#1F2937" text-anchor="middle">Gateway</text>
+<text x="205.0" y="51.4" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#1F2937" text-anchor="middle">exécution</text>
+<text x="340.0" y="35.6" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#1F2937" text-anchor="middle">PostgreSQL</text>
+<text x="340.0" y="51.4" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#1F2937" text-anchor="middle">demandes, audit</text>
+<text x="480.0" y="35.6" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#1F2937" text-anchor="middle">MidPoint 4.4</text>
+<text x="480.0" y="51.4" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#1F2937" text-anchor="middle">hub IGA</text>
+<text x="615.0" y="35.6" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#1F2937" text-anchor="middle">OpenLDAP</text>
+<text x="615.0" y="51.4" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#1F2937" text-anchor="middle">ou=users, grp-*</text>
+<text x="760.0" y="35.6" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#1F2937" text-anchor="middle">Odoo, Keycloak</text>
+<text x="760.0" y="51.4" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#1F2937" text-anchor="middle">et intranet</text>
+<text x="895.0" y="35.6" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#1F2937" text-anchor="middle">Planificateur</text>
+<text x="895.0" y="51.4" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#1F2937" text-anchor="middle">toutes les 5 min</text>
+<rect x="57.2" y="76.0" width="155.7" height="16.4" fill="#FFFFFF" fill-opacity="0.92" rx="2"/>
+<text x="135.0" y="87.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">1. approuve (dernier niveau)</text>
+<text x="247.0" y="119.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="start">2. arrêt d&#x27;urgence actif ?</text>
+<text x="247.0" y="134.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="start">si oui : reste APPROVED</text>
+<rect x="200.8" y="147.1" width="143.5" height="16.4" fill="#FFFFFF" fill-opacity="0.92" rx="2"/>
+<text x="272.5" y="158.9" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">3. statut IN_PROGRESS</text>
+<rect x="283.5" y="177.5" width="117.9" height="16.4" fill="#FFFFFF" fill-opacity="0.92" rx="2"/>
+<text x="342.5" y="189.2" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">4. MidPoint répond ?</text>
+<rect x="249.0" y="239.9" width="186.9" height="30.8" fill="#FFFFFF" fill-opacity="0.92" rx="2"/>
+<text x="342.5" y="251.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">5. utilisateur créé si absent,</text>
+<text x="342.5" y="266.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">rôle écrit avec inducement LDAP</text>
+<rect x="475.7" y="284.6" width="143.6" height="30.8" fill="#FFFFFF" fill-opacity="0.92" rx="2"/>
+<text x="547.5" y="296.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">6. compte uid=…,ou=users</text>
+<text x="547.5" y="310.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">+ groupes grp-* du rôle</text>
+<rect x="360.0" y="329.4" width="244.9" height="30.8" fill="#FFFFFF" fill-opacity="0.92" rx="2"/>
+<text x="482.5" y="341.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">7. propagation des droits odoo:*, keycloak:*,</text>
+<text x="482.5" y="355.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">intranet:* : compte, droits, désactivation</text>
+<text x="247.0" y="387.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="start">8. chaque étape réussie</text>
+<text x="247.0" y="401.8" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="start">empile son annulation</text>
+<rect x="172.0" y="414.9" width="201.1" height="30.8" fill="#FFFFFF" fill-opacity="0.92" rx="2"/>
+<text x="272.5" y="426.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">9. SUCCESS, résultat par système,</text>
+<text x="272.5" y="441.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">audit (acteur system)</text>
+<rect x="369.4" y="485.6" width="226.3" height="16.4" fill="#FFFFFF" fill-opacity="0.92" rx="2"/>
+<text x="482.5" y="497.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">10. étape refusée par une cible joignable</text>
+<rect x="242.7" y="516.0" width="199.6" height="45.1" fill="#FFFFFF" fill-opacity="0.92" rx="2"/>
+<text x="342.5" y="527.7" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">11. annulation dans l&#x27;ordre inverse :</text>
+<text x="342.5" y="542.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">droits retirés, comptes supprimés,</text>
+<text x="342.5" y="556.5" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">rôles retirés, compte réactivé</text>
+<rect x="169.9" y="575.1" width="205.1" height="30.8" fill="#FFFFFF" fill-opacity="0.92" rx="2"/>
+<text x="272.5" y="586.9" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">12. ROLLED_BACK : étapes défaites</text>
+<text x="272.5" y="601.2" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">et étapes non défaites listées</text>
+<rect x="177.8" y="645.9" width="189.4" height="30.8" fill="#FFFFFF" fill-opacity="0.92" rx="2"/>
+<text x="272.5" y="657.6" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">13. reste APPROVED : « MidPoint</text>
+<text x="272.5" y="672.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">injoignable : exécution reportée »</text>
+<rect x="450.6" y="690.6" width="198.8" height="16.4" fill="#FFFFFF" fill-opacity="0.92" rx="2"/>
+<text x="550.0" y="702.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">14. relance les demandes reportées</text>
+<text x="290.0" y="755.9" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">Une cible arrêtée (profil léger) est signalée « non raccordée » sans</text>
+<text x="290.0" y="771.1" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">faire échouer la demande. Au démarrage, init_targets.sh prépare les</text>
+<text x="290.0" y="786.3" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">cibles : branches et groupes LDAP, ressource MidPoint, base Odoo,</text>
+<text x="290.0" y="801.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#1F2937" text-anchor="middle">realm Keycloak.</text>
+</svg>
