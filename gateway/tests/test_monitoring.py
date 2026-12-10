@@ -211,11 +211,16 @@ def test_lancer_la_proposition_ouvre_une_demande_a_approuver(env):
     bad = client.post(f"/api/v1/monitoring/findings/{sod['id']}/open-request", headers=h["ing"],
                       json={"roles_to_remove": ["direction"]})
     assert bad.status_code == 422
-    # Un depart encore actif se traite par la reconciliation, pas par une demande.
     leaver = next(f for f in found if f["kind"] == "leaver_with_access")
-    assert leaver["proposed_action"]["type"] == "reconcile"
-    assert client.post(f"/api/v1/monitoring/findings/{leaver['id']}/open-request", headers=h["ing"],
-                       json={}).status_code == 422
+    assert leaver["proposed_action"] == {
+        "type": "open_request",
+        "label": "Reprendre le départ et retirer les droits",
+        "request": {"request_type": "leaver", "account_id": leaver["details"]["username"]},
+    }
+    resumed = client.post(f"/api/v1/monitoring/findings/{leaver['id']}/open-request", headers=h["ing"], json={})
+    assert resumed.status_code == 201, resumed.text
+    assert resumed.json()["request"]["status"] == "AWAITING_APPROVAL"
+    assert resumed.json()["finding"]["status"] == "action_opened"
 
 
 def test_anomalies_du_journal_et_ecarts_de_reconciliation(env):

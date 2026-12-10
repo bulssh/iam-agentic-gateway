@@ -310,6 +310,57 @@ def test_depart_desactive_puis_supprime_apres_conservation(env):
     assert ident["status"] == "deleted" and ident["entitlements"] == []
 
 
+@pytest.mark.parametrize("status", ["left", "disabled"])
+def test_depart_repris_retire_tous_les_droits(env, status):
+    from datetime import datetime, timezone
+
+    from app.ai.monitoring import detect_leavers
+
+    client, t = env
+    account = f"depart.{status}"
+
+    async def find_departure(seed=False):
+        engine = create_async_engine(DB_URL, poolclass=NullPool)
+        try:
+            async with AsyncSession(engine) as session:
+                if seed:
+                    await session.execute(text("""
+                        INSERT INTO identities (username, employee_id, department, status, manager_id)
+                        VALUES (:u, :u, 'Finance', :status, (SELECT id FROM identities WHERE username = 'mgr'))
+                    """), {"u": account, "status": status})
+                    await session.execute(text("""
+                        INSERT INTO identity_entitlements
+                            (identity_id, target_system, account_name, entitlement, source, business_role_id)
+                        SELECT i.id, 'odoo', i.username, 'account.move.write', 'role', b.id
+                        FROM identities i CROSS JOIN business_roles b WHERE i.username = :u AND b.name = 'comptable'
+                        UNION ALL
+                        SELECT id, 'ldap', username, 'grp-compta', 'request', NULL FROM identities WHERE username = :u
+                    """), {"u": account})
+                    await session.commit()
+                findings = await detect_leavers(session, datetime.now(timezone.utc))
+                return [f for f in findings if f["details"]["username"] == account]
+        finally:
+            await engine.dispose()
+
+    before, = asyncio.run(find_departure(seed=True))
+    assert before["details"]["entitlements"] == 2
+
+    for attributes in ({"request_type": "mover", "department": "Ventes"},
+                       {"request_type": "access", "roles": ["tresorier"], "justification": "Test"}):
+        refused = client.post("/api/v1/requests/", headers=auth(t["ing"]), json={"account_id": account, **attributes})
+        assert refused.status_code == 409, refused.text
+
+    opened = client.post("/api/v1/requests/", headers=auth(t["ing"]), json=before["proposed_action"]["request"])
+    assert opened.status_code == 201, opened.text
+    workflow = opened.json()["workflow"]["id"]
+    approved = client.post(f"/api/v1/workflow/instances/{workflow}/approve", headers=auth(t["rh"]), json={})
+    assert approved.status_code == 200, approved.text
+    assert approved.json()["status"] == "SUCCESS"
+    identity = client.get(f"/api/v1/identities/{account}", headers=auth(t["audit"])).json()
+    assert identity["status"] == "disabled" and identity["entitlements"] == []
+    assert asyncio.run(find_departure()) == []
+
+
 def test_mutation_decidee_par_le_manager_actuel(env):
     client, t = env
     r = client.post("/api/v1/requests/", headers=auth(t["ing"]), json={

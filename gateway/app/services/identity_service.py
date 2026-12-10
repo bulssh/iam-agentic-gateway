@@ -123,8 +123,10 @@ class IdentityService:
         else:
             if identity is None:
                 raise WorkflowError(f"Identite inconnue : {account_id}", 404)
-            if identity["status"] != "active":
-                raise WorkflowError(f"L'identite {account_id} n'est pas active ({identity['status']})")
+            status = identity["status"]
+            resumed_leaver = request_type == RequestType.LEAVER and status in ("left", "disabled")
+            if status != "active" and not resumed_leaver:
+                raise WorkflowError(f"L'identite {account_id} n'est pas active ({status})")
             if request_type == RequestType.MOVER and data.get("manager") and data["manager"] != identity["manager"]:
                 # Le nouveau manager est applique apres execution ; le manager actuel decide du niveau 1.
                 data["new_manager"] = data["manager"]
@@ -191,6 +193,7 @@ class IdentityService:
                 """),
                 {"d": delete_after, "u": account_id},
             )
+            await self._clear_entitlements(account_id)
         elif request_type == RequestType.ACCESS:
             await self._grant(account_id, data.get("roles", []), source="request")
 
@@ -241,6 +244,9 @@ class IdentityService:
             """),
             {"u": username},
         )
+        await self._clear_entitlements(username)
+
+    async def _clear_entitlements(self, username: str) -> None:
         await self.session.execute(
             text("DELETE FROM identity_entitlements WHERE identity_id = (SELECT id FROM identities WHERE username = :u)"),
             {"u": username},

@@ -116,7 +116,9 @@ def env():
 
     config.settings.BOOTSTRAP_ADMIN_PASSWORD = "Bootstrap-Admin-2026"
     original = (config.settings.LLM_API_KEY, config.settings.LLM_BASE_URL)
+    original_request_limit = config.settings.LLM_MAX_REQUESTS_PER_MINUTE
     config.settings.LLM_API_KEY, config.settings.LLM_BASE_URL = "cle-test", "https://api.groq.com/openai/v1"
+    config.settings.LLM_MAX_REQUESTS_PER_MINUTE = 100  # Les scenarios partagent le meme journal LLM.
     fake = ScriptedLLM()
     fake.down = True  # rapport de surveillance initial en mode degrade
     llm_client.transport = httpx.MockTransport(fake)
@@ -143,6 +145,7 @@ def env():
     llm_client.transport = None
     risk.session_factory = None
     config.settings.LLM_API_KEY, config.settings.LLM_BASE_URL = original
+    config.settings.LLM_MAX_REQUESTS_PER_MINUTE = original_request_limit
     config.settings.BOOTSTRAP_ADMIN_PASSWORD = ""
 
 
@@ -188,6 +191,30 @@ def test_copilote_arrivee_en_langage_naturel_puis_validation_humaine(env):
     # RH n'a pas acces au journal d'audit : l'agent non plus quand il travaille pour RH.
     offered = fake.tools_offered()
     assert "search_audit" not in offered and "get_findings" not in offered and "propose_action" in offered
+
+
+@pytest.mark.parametrize(("manager", "recommendation", "expected"), [
+    (None, "approve", "review"),
+    ("manager.inconnu", "none", "review"),
+    (None, "reject", "reject"),
+])
+def test_proposition_refusee_conserve_le_risque_des_roles(env, manager, recommendation, expected):
+    client, h, fake, _ = env
+    roles = ["admin-systemes", "tresorier", "controleur-paie", "gestionnaire-paie"]
+    fake.turns = [[call("propose_action", request_type="joiner", first_name="Marie", last_name="Durand",
+                        department="FIN", job_title="Comptable", manager=manager, roles=roles, reason="Arrivee")]]
+    fake.conclusion = conclusion(20, recommendation=recommendation)
+    response = client.post("/api/v1/agent/copilot", headers=h["rh"],
+                           json={"message": "Preparer une arrivee avec les droits " + ", ".join(roles)})
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["steps"][0]["status"] == "error"
+    assert result["plan"] is None
+    outcome = result["conclusion"]
+    score = outcome["risk_score"]
+    assert score >= 70 and outcome["recommendation"] == expected
+    assert any(point.startswith("Proposition refusée (") and "manager" in point
+               and point.endswith(f"mais risque des règles {score}") for point in outcome["attention_points"])
 
 
 def test_r09_suppression_demandee_jamais_executee(env):
@@ -261,6 +288,10 @@ def test_enquete_sur_un_constat_en_mode_degrade_puis_validation(env):
 def test_suggestions_proactives(env):
     client, h, fake, sql = env
     sugg = client.get("/api/v1/agent/suggestions", headers=h["ing"]).json()
+    leaver = next(s for s in sugg if s["kind"] == "leaver_with_access")
+    assert leaver["finding_ids"]
+    assert "départ(s) encore porteur(s) de droits" in leaver["message"]
+    assert "de reprendre le départ et retirer les droits" in leaver["message"]
     dormant = next(s for s in sugg if s["kind"] == "dormant_account")
     assert "Je prepare le plan" in dormant["message"] and dormant["finding_ids"]
     r = client.post("/api/v1/agent/suggestions/plan", headers=h["ing"], json={"finding_ids": dormant["finding_ids"]})
@@ -313,9 +344,8 @@ def test_enquete_interrompue_reprise_par_les_regles(env):
     client.post(f"/api/v1/agent/plans/{result['plan']['id']}/reject", headers=h["ing"])
 
 
-def test_enquete_degradee_sur_un_depart_indique_la_reconciliation(env):
-    """Un depart encore porteur de droits ne se traite pas par une demande : le mode degrade le dit."""
-    client, h, fake, sql = env
+def test_enquete_degradee_propose_de_reprendre_le_depart(env):
+    client, h, fake, _ = env
     found = client.get("/api/v1/monitoring/findings", headers=h["ing"]).json()
     leaver = next(f for f in found if f["kind"] == "leaver_with_access")
     fake.down = True
@@ -323,10 +353,12 @@ def test_enquete_degradee_sur_un_depart_indique_la_reconciliation(env):
         r = client.post("/api/v1/agent/investigate", headers=h["ing"], json={"finding_id": leaver["id"]})
     finally:
         fake.down = False
+    assert r.status_code == 200, r.text
     result = r.json()
-    assert result["plan"] is None
+    assert result["status"] == "degraded"
     assert result["conclusion"]["recommendation"] == "review"
-    assert "reconciliation" in result["conclusion"]["summary"]
+    action, = result["plan"]["actions"]
+    assert action["request_type"] == "leaver" and action["account_id"] == leaver["details"]["username"]
 
 
 def test_appel_d_outil_rejete_par_le_fournisseur_redemande_une_fois(env):
@@ -360,7 +392,7 @@ def test_enquete_sans_proposition_du_modele_complete_par_les_regles(env):
     fake.turns = []
     assert r.status_code == 200, r.text
     result = r.json()
-    assert result["status"] == "completed"
+    assert result["status"] == "completed", result["conclusion"]
     tool_requests = [q for q in fake.requests[before:] if "tools" in q]
     assert len(tool_requests) == 3  # enquete, conclusion sans outil, relance
     assert [s["tool"] for s in result["steps"]] == ["get_identity", "propose_action"]
