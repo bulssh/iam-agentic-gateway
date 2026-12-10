@@ -20,8 +20,10 @@ async def consume_login_attempt(session: AsyncSession, client_host: str) -> int 
                             ELSE LEAST(login_rate_limits.attempts + 1, :max_attempts) END,
             expires_at = CASE WHEN login_rate_limits.expires_at <= now() THEN EXCLUDED.expires_at
                               ELSE login_rate_limits.expires_at END
-        RETURNING attempts, GREATEST(1, ceil(EXTRACT(EPOCH FROM (expires_at - now())))::integer) AS retry_after
+        RETURNING attempts, LEAST(CAST(:window AS integer),
+            GREATEST(1, ceil(EXTRACT(EPOCH FROM (expires_at - now())))::integer)) AS retry_after
     """), {"client": client, "window": settings.LOGIN_RATE_WINDOW_SECONDS, "max_attempts": limit + 1})
+    # LEAST : deux transactions concurrentes n'ont pas le même now(), le délai resterait sinon au-delà de la fenêtre.
     row = result.one()
     # La tentative compte même si l'authentification échoue ou si la requête est interrompue.
     await session.commit()
