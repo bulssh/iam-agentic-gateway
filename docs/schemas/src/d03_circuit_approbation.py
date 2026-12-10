@@ -2,7 +2,7 @@ from svgkit import Diagram
 
 
 def build():
-    d = Diagram(960, 700)
+    d = Diagram(960, 725)
     s = [
         ("1. Saisie", ["console, API ou plan", "du copilote validé"], "human"),
         ("2. Attributs calculés", ["règles d'attributs", "(arrivées seulement)"], "svc"),
@@ -48,22 +48,28 @@ def build():
                                                "d'approbation implicite"], kind="ko", size=11.5)
     d.arrow([(700, 390), (rj["x"], 390)], "refuse", at=(718, 376))
 
-    dm = d.diamond(840, 520, 190, 92, ["Arrêt d'urgence", "actif ?"], kind="plain")
+    dm = d.diamond(828, 520, 206, 112, ["Arrêt d'urgence", "ou MidPoint", "injoignable ?"], kind="plain")
     d.arrow([(940, ap.cy), (952, ap.cy), (952, 520), (dm["x"] + dm["w"], 520)])
-    ex = d.box(470, 487, 240, 66, "Exécution via MidPoint", ["identité et rôles créés si absents,", "mise à jour, désactivation, rôles"], kind="hub", size=11.5)
-    d.arrow([(dm["x"], 520), ex.r()], "non", at=(728, 508))
-    wait = d.box(745, 610, 190, 56, "Reste APPROVED", ["exécutée à la reprise"], kind="warn", size=11.5)
-    d.arrow([dm.b(), wait.t()], "oui", at=(840, 588))
-    su = d.box(440, 610, 150, 56, "SUCCESS", ["miroir des identités", "mis à jour"], kind="ok", size=11.5)
-    fa = d.box(605, 610, 120, 56, "FAILED", ["relance possible"], kind="ko", size=11.5)
-    d.arrow([ex.b(-70), (ex.cx - 70, 580), (su.cx, 580), su.t()])
-    d.arrow([ex.b(70), (ex.cx + 70, 580), (fa.cx, 580), fa.t()])
+    ex = d.box(420, 487, 270, 66, "Exécution : MidPoint puis cibles", ["identité et rôles, donc compte LDAP,",
+                                                                     "puis Odoo, Keycloak et intranet"],
+               kind="hub", size=11.5)
+    d.arrow([(dm["x"], 520), ex.r()], "non", at=(708, 508))
+    wait = d.box(790, 610, 150, 62, "Reste APPROVED", ["exécutée à la reprise,", "relance auto 5 min"],
+                 kind="warn", size=11.5)
+    d.arrow([dm.b(), (dm.cx, 590), (wait.cx, 590), wait.t()], "oui", at=(dm.cx + 22, 590))
+    su = d.box(412, 610, 118, 62, "SUCCESS", ["miroir des", "identités à jour"], kind="ok", size=11.5)
+    rb = d.box(540, 610, 130, 62, "ROLLED_BACK", ["étapes annulées,", "relance possible"], kind="ko", size=11.5)
+    fa = d.box(680, 610, 100, 62, "FAILED", ["relance", "possible"], kind="ko", size=11.5)
+    d.arrow([ex.b(-90), (ex.cx - 90, 584), (su.cx, 584), su.t()])
+    d.arrow([ex.b(10), (ex.cx + 10, 584), (rb.cx, 584), rb.t()])
+    d.arrow([ex.b(110), (ex.cx + 110, 584), (fa.cx, 584), fa.t()])
 
-    d.group(20, 460, 420, 226, "Règles du circuit", kind="sub")
+    d.group(20, 460, 380, 250, "Règles du circuit", kind="sub")
     rules = ["Quatre yeux : le demandeur ne valide jamais", "sa propre demande.",
              "Au niveau Manager, seul le manager de la", "personne concernée décide.",
-             "Chaque décision est liée au compte authentifié", "et tracée dans l'audit (refus motivé).",
+             "Chaque décision est liée au compte", "authentifié et tracée dans l'audit.",
              "Aucun email : la file d'attente de chaque", "approbateur est dans la console.",
+             "Étape refusée par une cible : ce qui a été", "fait est défait dans l'ordre inverse.",
              "Départ : comptes désactivés le jour même,", "supprimés après 30 jours."]
     y = 506
     for i, r in enumerate(rules):
