@@ -62,18 +62,6 @@ class AuditLog(SQLModel, table=True):
     created_at: datetime = Field(default_factory=datetime.utcnow, index=True)
 
 
-class VectorLogEntry(SQLModel, table=True):
-    """Entree de log pour recherche vectorielle."""
-    __tablename__ = "vector_log_entries"
-
-    id: Optional[str] = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
-    audit_log_id: str = Field(index=True)
-    summary: str  # Human readable summary
-    vector_id: Optional[str] = None  # ID in vector store
-    embedding_model: str = "all-MiniLM-L6-v2"
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-
-
 class SystemState(SQLModel, table=True):
     """Etat du systeme (bouton rouge, etc.)."""
     __tablename__ = "system_states"

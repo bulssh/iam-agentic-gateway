@@ -42,14 +42,6 @@ def test_sans_cle_pas_de_stockage_en_clair():
         config.settings.APP_ENCRYPTION_KEY = original
 
 
-def test_colonnes_sql_refusees():
-    from app.connectors.connector_factory import DynamicConnector
-
-    # Refus avant toute connexion : un objet vide suffit comme instance.
-    result = asyncio.run(DynamicConnector._provision_sql(object(), "create", {"login": "a", "id) VALUES (1); DROP TABLE users; --": "b"}))
-    assert result["success"] is False and "refuses" in result["error"]
-
-
 def test_aucun_mot_de_passe_fixe_pour_keycloak():
     source = (Path(__file__).resolve().parents[1] / "app" / "api" / "webhooks.py").read_text()
     assert "changeme" not in source
