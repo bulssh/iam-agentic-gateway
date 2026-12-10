@@ -78,19 +78,19 @@ function Levels({ instance, decisions }: { instance: WorkflowInstance; decisions
         return (
           <li key={level.level} className="flex items-start gap-3 text-sm">
             {decision?.decision === 'approved' ? (
-              <CheckCircle className="w-5 h-5 text-green-600 shrink-0" />
+              <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 shrink-0" />
             ) : decision?.decision === 'rejected' ? (
-              <XCircle className="w-5 h-5 text-red-600 shrink-0" />
+              <XCircle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0" />
             ) : (
-              <Clock className={`w-5 h-5 shrink-0 ${current ? 'text-amber-500' : 'text-gray-300'}`} />
+              <Clock className={`w-5 h-5 shrink-0 ${current ? 'text-amber-500 dark:text-amber-400' : 'text-gray-300 dark:text-gray-500'}`} />
             )}
             <div>
               <div className="font-medium">
                 Niveau {level.level} : {level.name}
-                {current && <span className="ml-2 text-amber-600">(en attente)</span>}
+                {current && <span className="ml-2 text-amber-600 dark:text-amber-400">(en attente)</span>}
               </div>
               {decision && (
-                <div className="text-gray-500">
+                <div className="text-gray-500 dark:text-gray-400">
                   {decision.decision === 'approved' ? 'Approuve' : 'Refuse'} par {decision.approver}, {formatDate(decision.decided_at)}
                   {decision.comments && <span className="italic"> : « {decision.comments} »</span>}
                 </div>
@@ -104,10 +104,10 @@ function Levels({ instance, decisions }: { instance: WorkflowInstance; decisions
 }
 
 const RISK_STYLES: Record<RiskLevel, { label: string; className: string }> = {
-  low: { label: 'Faible', className: 'bg-green-100 text-green-800' },
-  medium: { label: 'Moyen', className: 'bg-yellow-100 text-yellow-800' },
-  high: { label: 'Eleve', className: 'bg-orange-100 text-orange-800' },
-  critical: { label: 'Critique', className: 'bg-red-100 text-red-800' },
+  low: { label: 'Faible', className: 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300' },
+  medium: { label: 'Moyen', className: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-300' },
+  high: { label: 'Eleve', className: 'bg-orange-100 dark:bg-orange-900/40 text-orange-800 dark:text-orange-300' },
+  critical: { label: 'Critique', className: 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300' },
 }
 
 const RECOMMENDATIONS: Record<RiskAssessment['recommendation'], string> = {
@@ -141,25 +141,25 @@ function RiskPanel({ operationId, canRerun }: { operationId: string; canRerun: b
   return (
     <div className="border-t pt-4 space-y-3">
       <div className="flex justify-between items-center">
-        <h3 className="font-semibold flex items-center gap-2"><Bot className="w-4 h-4 text-blue-500" /> Analyse du copilote</h3>
+        <h3 className="font-semibold flex items-center gap-2"><Bot className="w-4 h-4 text-blue-500 dark:text-blue-400" /> Analyse du copilote</h3>
         {canRerun && (
-          <button className="text-xs text-blue-600 hover:underline disabled:opacity-50" disabled={rerun.isPending} onClick={() => rerun.mutate()}>
+          <button className="text-xs text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50" disabled={rerun.isPending} onClick={() => rerun.mutate()}>
             {rerun.isPending ? 'Analyse...' : 'Relancer'}
           </button>
         )}
       </div>
-      {isLoading && <p className="text-sm text-gray-500">Chargement...</p>}
-      {isError && <p className="text-sm text-gray-500">Analyse non accessible.</p>}
-      {data === null && <p className="text-sm text-gray-500">Analyse en cours ou pas encore disponible.</p>}
+      {isLoading && <p className="text-sm text-gray-500 dark:text-gray-400">Chargement...</p>}
+      {isError && <p className="text-sm text-gray-500 dark:text-gray-400">Analyse non accessible.</p>}
+      {data === null && <p className="text-sm text-gray-500 dark:text-gray-400">Analyse en cours ou pas encore disponible.</p>}
       {data && (
         <>
           <div className="flex flex-wrap items-center gap-2">
             <RiskBadge score={data.score} level={data.level} />
-            <span className="text-sm text-gray-700">{RECOMMENDATIONS[data.recommendation]}</span>
+            <span className="text-sm text-gray-700 dark:text-gray-200">{RECOMMENDATIONS[data.recommendation]}</span>
             {data.degraded && <span className="badge-warning">Mode degrade (regles seules)</span>}
           </div>
           {data.sod_conflicts.length > 0 && (
-            <div className="bg-red-50 text-red-800 p-3 rounded text-sm space-y-1">
+            <div className="bg-red-50 dark:bg-red-900/40 text-red-800 dark:text-red-300 p-3 rounded text-sm space-y-1">
               {data.sod_conflicts.map((c, i) => (
                 <div key={i} className="flex gap-2"><AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" /> Conflit SoD : {c.rule} ({c.severity})</div>
               ))}
@@ -167,20 +167,20 @@ function RiskPanel({ operationId, canRerun }: { operationId: string; canRerun: b
           )}
           <p className="text-sm whitespace-pre-line">{data.justification}</p>
           {data.attention_points.length > 0 && (
-            <ul className="text-sm list-disc pl-5 text-orange-800">
+            <ul className="text-sm list-disc pl-5 text-orange-800 dark:text-orange-300">
               {data.attention_points.map((a, i) => <li key={i}>{a}</li>)}
             </ul>
           )}
           <details className="text-sm">
-            <summary className="cursor-pointer text-gray-600">Faits et regles ({data.facts.length} faits, score des regles {data.rule_score ?? '-'})</summary>
+            <summary className="cursor-pointer text-gray-600 dark:text-gray-300">Faits et regles ({data.facts.length} faits, score des regles {data.rule_score ?? '-'})</summary>
             <ul className="mt-2 space-y-1">
               {data.facts.map((f) => (
-                <li key={f.id} className={f.cited ? 'font-medium' : 'text-gray-500'}>
+                <li key={f.id} className={f.cited ? 'font-medium' : 'text-gray-500 dark:text-gray-400'}>
                   {f.id} {f.cited && '(cite)'} : {typeof f.text === 'string' ? f.text : JSON.stringify(f.text)}
                 </li>
               ))}
             </ul>
-            <ul className="mt-2 text-gray-600">
+            <ul className="mt-2 text-gray-600 dark:text-gray-300">
               {data.rule_factors.map((r) => <li key={r.code}>+{r.points} {r.label}</li>)}
             </ul>
           </details>
@@ -229,11 +229,11 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={onClose}>
-      <div className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-4" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white dark:bg-gray-900 rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-between items-start">
           <div>
             <h2 className="text-lg font-semibold">{TYPE_LABELS[data.request_type]} : {data.account_id}</h2>
-            <p className="text-sm text-gray-500">Demandee par {data.requested_by}, {formatDate(data.created_at)}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Demandee par {data.requested_by}, {formatDate(data.created_at)}</p>
           </div>
           <StatusBadge status={data.status} />
         </div>
@@ -243,7 +243,7 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
             .filter(([k, v]) => !['request_type', 'account_id', 'target_attributes', 'rule_errors', 'current'].includes(k) && (typeof v !== 'object' || Array.isArray(v)))
             .map(([k, v]) => (
               <div key={k}>
-                <dt className="text-gray-500">{k}</dt>
+                <dt className="text-gray-500 dark:text-gray-400">{k}</dt>
                 <dd className="font-medium break-words">{Array.isArray(v) ? v.join(', ') || '-' : String(v)}</dd>
               </div>
             ))}
@@ -255,8 +255,8 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
             <div className="grid md:grid-cols-2 gap-2 mt-2">
               {Object.entries(attrs.target_attributes as Record<string, Record<string, string>>).map(([target, values]) => (
                 <div key={target} className="border rounded p-2">
-                  <div className="font-medium uppercase text-xs text-gray-500">{target}</div>
-                  {Object.entries(values).map(([k, v]) => <div key={k}><span className="font-mono text-gray-500">{k}</span> = {v}</div>)}
+                  <div className="font-medium uppercase text-xs text-gray-500 dark:text-gray-400">{target}</div>
+                  {Object.entries(values).map(([k, v]) => <div key={k}><span className="font-mono text-gray-500 dark:text-gray-400">{k}</span> = {v}</div>)}
                 </div>
               ))}
             </div>
@@ -267,8 +267,8 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
           <div className="border-t pt-4">
             <h3 className="font-semibold mb-2">Circuit d'approbation</h3>
             <Levels instance={wf} decisions={data.decisions} />
-            {wf.status === 'expired' && <p className="text-sm text-red-600 mt-2">Delai depasse : la demande a expire.</p>}
-            {wf.status === 'cancelled' && <p className="text-sm text-gray-600 mt-2">Annulee par {wf.closed_by}.</p>}
+            {wf.status === 'expired' && <p className="text-sm text-red-600 dark:text-red-400 mt-2">Delai depasse : la demande a expire.</p>}
+            {wf.status === 'cancelled' && <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">Annulee par {wf.closed_by}.</p>}
           </div>
         )}
 
@@ -279,11 +279,11 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
         <TargetsReport result={data.execution_result} />
 
         {data.error_message && (
-          <div className={`${data.status === 'APPROVED' ? 'bg-amber-50 text-amber-800' : 'bg-red-50 text-red-700'} p-3 rounded text-sm`}>
+          <div className={`${data.status === 'APPROVED' ? 'bg-amber-50 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300' : 'bg-red-50 dark:bg-red-900/40 text-red-700 dark:text-red-300'} p-3 rounded text-sm`}>
             {data.error_message}
           </div>
         )}
-        {error && <div className="bg-red-50 text-red-700 p-3 rounded text-sm">{error}</div>}
+        {error && <div className="bg-red-50 dark:bg-red-900/40 text-red-700 dark:text-red-300 p-3 rounded text-sm">{error}</div>}
 
         {canDecide && (
           <div className="border-t pt-4 space-y-2">
@@ -296,7 +296,7 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
           </div>
         )}
         {wf?.status === 'pending' && isRequester && (
-          <p className="text-sm text-gray-500 border-t pt-4">Vous ne pouvez pas valider votre propre demande.</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 border-t pt-4">Vous ne pouvez pas valider votre propre demande.</p>
         )}
 
         <div className="flex justify-end gap-2">
@@ -347,12 +347,12 @@ function NewRequestForm({ onCreated, onClose }: { onCreated: (id: string) => voi
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <form className="bg-white rounded-xl p-6 w-full max-w-lg space-y-3" onSubmit={submit}>
+      <form className="bg-white dark:bg-gray-900 rounded-xl p-6 w-full max-w-lg space-y-3" onSubmit={submit}>
         <h2 className="text-lg font-semibold">Nouvelle demande</h2>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(TYPE_LABELS) as RequestType[]).map((type) => (
             <button type="button" key={type} onClick={() => setForm({ ...form, request_type: type })}
-              className={`px-3 py-1 rounded-lg text-sm ${t === type ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'}`}>
+              className={`px-3 py-1 rounded-lg text-sm ${t === type ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200'}`}>
               {TYPE_LABELS[type]}
             </button>
           ))}
@@ -386,8 +386,8 @@ function NewRequestForm({ onCreated, onClose }: { onCreated: (id: string) => voi
         {t === 'mover' && field('roles_to_remove', "Roles de l'ancien poste a retirer (virgules)")}
         <textarea className="input" rows={2} placeholder={'Justification' + (t === 'access' ? ' *' : '')} required={t === 'access'}
           value={form.justification} onChange={(e) => setForm({ ...form, justification: e.target.value })} />
-        {error && <div className="bg-red-50 text-red-700 p-3 rounded text-sm">{error}</div>}
-        <p className="text-xs text-gray-500">Rien n'est cree dans les systemes cibles avant la derniere approbation.</p>
+        {error && <div className="bg-red-50 dark:bg-red-900/40 text-red-700 dark:text-red-300 p-3 rounded text-sm">{error}</div>}
+        <p className="text-xs text-gray-500 dark:text-gray-400">Rien n'est cree dans les systemes cibles avant la derniere approbation.</p>
         <div className="flex justify-end gap-2">
           <button type="button" className="btn-secondary" onClick={onClose}>Annuler</button>
           <button type="submit" className="btn-primary" disabled={create.isPending}>Envoyer la demande</button>
@@ -419,11 +419,11 @@ export default function Workflows() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <GitPullRequest className="w-7 h-7 text-blue-500" />
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+            <GitPullRequest className="w-7 h-7 text-blue-500 dark:text-blue-400" />
             Demandes et approbations
           </h1>
-          <p className="text-gray-500 mt-1">Arrivees, mutations, departs et droits ponctuels, valides niveau par niveau</p>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">Arrivees, mutations, departs et droits ponctuels, valides niveau par niveau</p>
         </div>
         <div className="flex gap-2">
           <button className="btn-secondary flex items-center gap-2" onClick={() => queryClient.invalidateQueries()}>
@@ -440,7 +440,7 @@ export default function Workflows() {
       <div className="flex gap-2 border-b">
         {tabs.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className={`px-4 py-2 -mb-px border-b-2 text-sm ${tab === t.id ? 'border-blue-600 text-blue-700 font-medium' : 'border-transparent text-gray-500'}`}>
+            className={`px-4 py-2 -mb-px border-b-2 text-sm ${tab === t.id ? 'border-blue-600 text-blue-700 dark:text-blue-300 font-medium' : 'border-transparent text-gray-500 dark:text-gray-400'}`}>
             {t.label}
           </button>
         ))}
@@ -448,15 +448,15 @@ export default function Workflows() {
 
       {tab === 'queue' && (
         <div className="card p-0 divide-y">
-          {(queue.data || []).length === 0 && <p className="p-6 text-gray-500 text-sm">Aucune demande en attente de votre validation.</p>}
+          {(queue.data || []).length === 0 && <p className="p-6 text-gray-500 dark:text-gray-400 text-sm">Aucune demande en attente de votre validation.</p>}
           {(queue.data || []).map((wf) => (
-            <button key={wf.id} className="w-full text-left p-4 hover:bg-gray-50 flex justify-between items-center"
+            <button key={wf.id} className="w-full text-left p-4 hover:bg-gray-50 dark:hover:bg-gray-700 flex justify-between items-center"
               onClick={() => setSelected(wf.operation_id)}>
               <div>
                 <div className="font-medium">
                   {TYPE_LABELS[wf.request_type]} : {wf.request_data.first_name ? `${wf.request_data.first_name} ${wf.request_data.last_name}` : wf.request_data.account_id}
                 </div>
-                <div className="text-sm text-gray-500">
+                <div className="text-sm text-gray-500 dark:text-gray-400">
                   Niveau {wf.current_level}/{wf.total_levels} ({wf.current_level_name}), demandee par {wf.requested_by} le {formatDate(wf.started_at)}
                 </div>
               </div>
@@ -472,7 +472,7 @@ export default function Workflows() {
       {tab === 'requests' && (
         <div className="card overflow-x-auto p-0">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-gray-500">
+            <thead className="bg-gray-50 dark:bg-gray-800 text-left text-gray-500 dark:text-gray-400">
               <tr>
                 <th className="px-4 py-3">Type</th>
                 <th className="px-4 py-3">Personne</th>
@@ -484,23 +484,23 @@ export default function Workflows() {
             </thead>
             <tbody className="divide-y">
               {(requests.data || []).map((r) => (
-                <tr key={r.id} className="hover:bg-gray-50 cursor-pointer" onClick={() => setSelected(r.id)}>
+                <tr key={r.id} className="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer" onClick={() => setSelected(r.id)}>
                   <td className="px-4 py-3">{TYPE_LABELS[r.request_type]}</td>
                   <td className="px-4 py-3">
                     <div className="font-medium">{r.display_name}</div>
-                    <div className="text-xs text-gray-500">{r.account_id}</div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400">{r.account_id}</div>
                   </td>
                   <td className="px-4 py-3">{r.requested_by}</td>
                   <td className="px-4 py-3">
                     {r.workflow_status === 'pending' ? `Niveau ${r.current_level}/${r.total_levels}` : (WORKFLOW_PROGRESS[r.workflow_status] || r.workflow_status || '-')}
                   </td>
                   <td className="px-4 py-3"><StatusBadge status={r.status} /></td>
-                  <td className="px-4 py-3 text-gray-500">{formatDate(r.created_at)}</td>
+                  <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{formatDate(r.created_at)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {(requests.data || []).length === 0 && <p className="p-6 text-gray-500 text-sm">Aucune demande.</p>}
+          {(requests.data || []).length === 0 && <p className="p-6 text-gray-500 dark:text-gray-400 text-sm">Aucune demande.</p>}
         </div>
       )}
 
@@ -509,7 +509,7 @@ export default function Workflows() {
           {(configs.data || []).map((c) => (
             <div key={c.request_type} className="card">
               <h3 className="font-semibold">{TYPE_LABELS[c.request_type]}</h3>
-              <p className="text-sm text-gray-500 mb-3">{c.description}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">{c.description}</p>
               <ol className="text-sm space-y-1">
                 {c.levels.map((l) => (
                   <li key={l.level}>Niveau {l.level} : {l.name} (role {l.role}, delai {l.timeout_hours} h)</li>
@@ -558,8 +558,8 @@ function TargetsReport({ result }: { result: unknown }) {
       <div className="text-sm space-y-1">
         {rows.map(([system, state]) => (
           <div key={system} className="flex gap-2">
-            <span className="font-mono uppercase text-xs text-gray-500 w-32 shrink-0">{system}</span>
-            <span className={state.startsWith('non applique') ? 'text-amber-700' : ''}>{state}</span>
+            <span className="font-mono uppercase text-xs text-gray-500 dark:text-gray-400 w-32 shrink-0">{system}</span>
+            <span className={state.startsWith('non applique') ? 'text-amber-700 dark:text-amber-300' : ''}>{state}</span>
           </div>
         ))}
       </div>

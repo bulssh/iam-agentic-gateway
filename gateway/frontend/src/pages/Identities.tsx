@@ -21,20 +21,20 @@ function IdentityDetail({ username, onClose }: { username: string; onClose: () =
   if (!data) return null
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={onClose}>
-      <div className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-4" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white dark:bg-gray-900 rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-between">
           <div>
             <h2 className="text-lg font-semibold">{data.first_name} {data.last_name}</h2>
-            <p className="text-sm text-gray-500">{data.username} · {data.job_title || '-'} · {data.department || '-'}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{data.username} · {data.job_title || '-'} · {data.department || '-'}</p>
           </div>
           <span className={STATUS[data.status] || 'badge'}>{data.status}</span>
         </div>
         <dl className="grid grid-cols-2 gap-2 text-sm">
-          <div><dt className="text-gray-500">Manager</dt><dd>{data.manager || '-'}</dd></div>
-          <div><dt className="text-gray-500">Email</dt><dd>{data.email || '-'}</dd></div>
-          <div><dt className="text-gray-500">Arrivee</dt><dd>{data.hire_date || '-'}</dd></div>
-          <div><dt className="text-gray-500">Depart</dt><dd>{data.end_date || '-'}{data.delete_after && ` (suppression le ${data.delete_after})`}</dd></div>
-          <div><dt className="text-gray-500">Derniere connexion</dt><dd>{data.last_login_at ? new Date(data.last_login_at).toLocaleDateString('fr-FR') : '-'}</dd></div>
+          <div><dt className="text-gray-500 dark:text-gray-400">Manager</dt><dd>{data.manager || '-'}</dd></div>
+          <div><dt className="text-gray-500 dark:text-gray-400">Email</dt><dd>{data.email || '-'}</dd></div>
+          <div><dt className="text-gray-500 dark:text-gray-400">Arrivee</dt><dd>{data.hire_date || '-'}</dd></div>
+          <div><dt className="text-gray-500 dark:text-gray-400">Depart</dt><dd>{data.end_date || '-'}{data.delete_after && ` (suppression le ${data.delete_after})`}</dd></div>
+          <div><dt className="text-gray-500 dark:text-gray-400">Derniere connexion</dt><dd>{data.last_login_at ? new Date(data.last_login_at).toLocaleDateString('fr-FR') : '-'}</dd></div>
         </dl>
         <div>
           <h3 className="font-semibold mb-2">Droits ({data.entitlements.length})</h3>
@@ -42,9 +42,9 @@ function IdentityDetail({ username, onClose }: { username: string; onClose: () =
             <tbody className="divide-y">
               {data.entitlements.map((e) => (
                 <tr key={`${e.target_system}:${e.entitlement}`}>
-                  <td className="py-1 pr-4 text-gray-500">{e.target_system}</td>
+                  <td className="py-1 pr-4 text-gray-500 dark:text-gray-400">{e.target_system}</td>
                   <td className="py-1 pr-4 font-mono text-xs">{e.entitlement}</td>
-                  <td className="py-1 text-gray-500">{e.role || e.source}</td>
+                  <td className="py-1 text-gray-500 dark:text-gray-400">{e.role || e.source}</td>
                 </tr>
               ))}
             </tbody>
@@ -52,7 +52,7 @@ function IdentityDetail({ username, onClose }: { username: string; onClose: () =
         </div>
         <div>
           <h3 className="font-semibold mb-2">Demandes</h3>
-          {data.requests.length === 0 && <p className="text-sm text-gray-500">Aucune demande.</p>}
+          {data.requests.length === 0 && <p className="text-sm text-gray-500 dark:text-gray-400">Aucune demande.</p>}
           <ul className="text-sm space-y-1">
             {data.requests.map((r) => (
               <li key={r.id}>{r.request_type} · {r.status} · par {r.requested_by} · {r.created_at ? new Date(r.created_at).toLocaleDateString('fr-FR') : ''}</li>
@@ -89,10 +89,10 @@ export default function Identities() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Users className="w-7 h-7 text-blue-500" /> Identites
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+            <Users className="w-7 h-7 text-blue-500 dark:text-blue-400" /> Identites
           </h1>
-          <p className="text-gray-500 mt-1">Reference de la gateway : employes, managers, droits par cible</p>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">Reference de la gateway : employes, managers, droits par cible</p>
         </div>
         {can('reconcile:run') && (
           <button className="btn-secondary flex items-center gap-2" onClick={() => sync.mutate()} disabled={sync.isPending}>
@@ -100,7 +100,7 @@ export default function Identities() {
           </button>
         )}
       </div>
-      {notice && <div className="bg-blue-50 text-blue-800 p-3 rounded text-sm">{notice}</div>}
+      {notice && <div className="bg-blue-50 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300 p-3 rounded text-sm">{notice}</div>}
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -115,7 +115,7 @@ export default function Identities() {
       </div>
       <div className="card overflow-x-auto p-0">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-500">
+          <thead className="bg-gray-50 dark:bg-gray-800 text-left text-gray-500 dark:text-gray-400">
             <tr>
               <th className="px-4 py-3">Nom</th>
               <th className="px-4 py-3">Service</th>
@@ -126,10 +126,10 @@ export default function Identities() {
           </thead>
           <tbody className="divide-y">
             {data.map((i: Identity) => (
-              <tr key={i.id} className="hover:bg-gray-50 cursor-pointer" onClick={() => setSelected(i.username)}>
+              <tr key={i.id} className="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer" onClick={() => setSelected(i.username)}>
                 <td className="px-4 py-3">
                   <div className="font-medium">{i.first_name} {i.last_name}</div>
-                  <div className="text-xs text-gray-500">{i.username}</div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400">{i.username}</div>
                 </td>
                 <td className="px-4 py-3">{i.department || '-'}</td>
                 <td className="px-4 py-3">{i.job_title || '-'}</td>
@@ -139,7 +139,7 @@ export default function Identities() {
             ))}
           </tbody>
         </table>
-        {!isFetching && data.length === 0 && <p className="p-6 text-sm text-gray-500">Aucune identite.</p>}
+        {!isFetching && data.length === 0 && <p className="p-6 text-sm text-gray-500 dark:text-gray-400">Aucune identite.</p>}
       </div>
       {selected && <IdentityDetail username={selected} onClose={() => setSelected(null)} />}
     </div>

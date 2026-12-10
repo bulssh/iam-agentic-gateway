@@ -25,6 +25,10 @@
     "logout": "Déconnexion",
     "language": "Langue"
   },
+  "theme": {
+    "switchToLight": "Passer au thème clair",
+    "switchToDark": "Passer au thème sombre"
+  },
   "nav": {
     "dashboard": "Tableau de bord",
     "users": "Utilisateurs",

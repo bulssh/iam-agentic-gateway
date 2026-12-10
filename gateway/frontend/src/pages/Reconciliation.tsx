@@ -28,9 +28,9 @@ const SYSTEMS = ['ldap', 'odoo', 'intranet', 'keycloak', 'midpoint']
 
 const SEVERITY: Record<Severity, { label: string; className: string }> = {
   critical: { label: 'Critique', className: 'bg-red-600 text-white' },
-  high: { label: 'Élevée', className: 'bg-orange-100 text-orange-800' },
-  medium: { label: 'Moyenne', className: 'bg-yellow-100 text-yellow-800' },
-  low: { label: 'Faible', className: 'bg-gray-100 text-gray-700' },
+  high: { label: 'Élevée', className: 'bg-orange-100 dark:bg-orange-900/40 text-orange-800 dark:text-orange-300' },
+  medium: { label: 'Moyenne', className: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-300' },
+  low: { label: 'Faible', className: 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200' },
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -164,11 +164,11 @@ export default function Reconciliation() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
             <Scale className="w-8 h-8 text-gray-400" />
             Réconciliation
           </h1>
-          <p className="text-gray-500 mt-1">La référence des identités comparée aux comptes réels des systèmes.</p>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">La référence des identités comparée aux comptes réels des systèmes.</p>
         </div>
         <button onClick={refresh} className="btn-secondary flex items-center gap-2">
           <RefreshCw className="w-4 h-4" /> Rafraîchir
@@ -178,7 +178,7 @@ export default function Reconciliation() {
       {/* Ecarts ouverts par gravite */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <div className="card">
-          <p className="text-sm text-gray-500">Écarts ouverts</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Écarts ouverts</p>
           <p className="text-2xl font-bold">{summary.data?.open_total ?? '-'}</p>
         </div>
         {(Object.keys(SEVERITY) as Severity[]).map((s) => (
@@ -187,7 +187,7 @@ export default function Reconciliation() {
             onClick={() => setSeverity(severity === s ? '' : s)}
             className={`card text-left ${severity === s ? 'ring-2 ring-primary-500' : ''}`}
           >
-            <p className="text-sm text-gray-500">{SEVERITY[s].label}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{SEVERITY[s].label}</p>
             <p className="text-2xl font-bold">{openBySeverity[s] ?? 0}</p>
           </button>
         ))}
@@ -221,7 +221,7 @@ export default function Reconciliation() {
               {snapshot ? `Instantané : ${snapshot.name}` : 'Importer un instantané (optionnel)'}
             </button>
             {snapshot && (
-              <button onClick={() => setSnapshot(null)} className="text-sm text-gray-500 hover:underline">
+              <button onClick={() => setSnapshot(null)} className="text-sm text-gray-500 dark:text-gray-400 hover:underline">
                 Revenir aux connecteurs
               </button>
             )}
@@ -234,13 +234,13 @@ export default function Reconciliation() {
               {start.isPending ? 'Comparaison…' : 'Lancer'}
             </button>
           </div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
             Sans instantané, les connecteurs des systèmes sont interrogés en direct.
           </p>
-          {snapshotError && <p className="text-sm text-red-600">{snapshotError}</p>}
-          {start.isError && <p className="text-sm text-red-600">{errorMessage(start.error)}</p>}
+          {snapshotError && <p className="text-sm text-red-600 dark:text-red-400">{snapshotError}</p>}
+          {start.isError && <p className="text-sm text-red-600 dark:text-red-400">{errorMessage(start.error)}</p>}
           {start.data?.errors?.length ? (
-            <div className="text-sm text-red-600 space-y-1">
+            <div className="text-sm text-red-600 dark:text-red-400 space-y-1">
               {start.data.errors.map((e) => (
                 <p key={e.system}>
                   {e.system.toUpperCase()} : {e.error}
@@ -256,29 +256,29 @@ export default function Reconciliation() {
         <div className="card lg:col-span-1">
           <h2 className="font-semibold mb-3">Exécutions</h2>
           <div className="space-y-2 max-h-[520px] overflow-y-auto">
-            {jobs.data?.length === 0 && <p className="text-sm text-gray-500">Aucune exécution</p>}
+            {jobs.data?.length === 0 && <p className="text-sm text-gray-500 dark:text-gray-400">Aucune exécution</p>}
             {jobs.data?.map((job) => (
               <button
                 key={job.id}
                 onClick={() => setJobId(job.id)}
                 className={`w-full text-left p-3 rounded-lg border text-sm ${
-                  job.id === currentJob ? 'border-primary-500 bg-primary-50' : 'border-gray-200 hover:bg-gray-50'
+                  job.id === currentJob ? 'border-primary-500 bg-primary-50' : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span>{format(new Date(job.started_at), 'dd/MM HH:mm')}</span>
                   {job.status === 'completed' ? (
-                    <CheckCircle className="w-4 h-4 text-green-500" />
+                    <CheckCircle className="w-4 h-4 text-green-500 dark:text-green-400" />
                   ) : job.status === 'failed' ? (
-                    <XCircle className="w-4 h-4 text-red-500" />
+                    <XCircle className="w-4 h-4 text-red-500 dark:text-red-400" />
                   ) : (
                     <RefreshCw className="w-4 h-4 animate-spin text-gray-400" />
                   )}
                 </div>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   {job.target_systems.join(', ').toUpperCase()} · {job.source === 'snapshot' ? 'instantané' : 'direct'}
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   {job.stats.total ?? 0} écart(s) · {job.started_by}
                 </p>
               </button>
@@ -311,8 +311,8 @@ export default function Reconciliation() {
           </div>
           <div className="overflow-x-auto max-h-[520px] overflow-y-auto">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 bg-white">
-                <tr className="border-b border-gray-200 text-left text-gray-500">
+              <thead className="sticky top-0 bg-white dark:bg-gray-900">
+                <tr className="border-b border-gray-200 dark:border-gray-700 text-left text-gray-500 dark:text-gray-400">
                   <th className="py-2 px-3 font-medium">Gravité</th>
                   <th className="py-2 px-3 font-medium">Type</th>
                   <th className="py-2 px-3 font-medium">Système</th>
@@ -324,19 +324,19 @@ export default function Reconciliation() {
               <tbody>
                 {!currentJob ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-gray-500">
+                    <td colSpan={6} className="py-8 text-center text-gray-500 dark:text-gray-400">
                       Lancez une première comparaison.
                     </td>
                   </tr>
                 ) : discrepancies.isLoading ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-gray-500">
+                    <td colSpan={6} className="py-8 text-center text-gray-500 dark:text-gray-400">
                       Chargement…
                     </td>
                   </tr>
                 ) : discrepancies.data?.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-gray-500">
+                    <td colSpan={6} className="py-8 text-center text-gray-500 dark:text-gray-400">
                       Aucun écart pour ces filtres.
                     </td>
                   </tr>
@@ -349,7 +349,7 @@ export default function Reconciliation() {
                         setComment('')
                         resolve.reset()
                       }}
-                      className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer"
+                      className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
                     >
                       <td className="py-2 px-3">
                         <span className={`text-xs px-2 py-0.5 rounded-full ${SEVERITY[d.severity].className}`}>
@@ -359,9 +359,9 @@ export default function Reconciliation() {
                       <td className="py-2 px-3">{TYPE_LABELS[d.discrepancy_type] ?? d.discrepancy_type}</td>
                       <td className="py-2 px-3">{d.target_system.toUpperCase()}</td>
                       <td className="py-2 px-3">
-                        <code className="bg-gray-100 px-1.5 py-0.5 rounded text-xs">{d.account_name}</code>
+                        <code className="bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-xs">{d.account_name}</code>
                       </td>
-                      <td className="py-2 px-3 text-gray-500 max-w-xs truncate">{describe(d)}</td>
+                      <td className="py-2 px-3 text-gray-500 dark:text-gray-400 max-w-xs truncate">{describe(d)}</td>
                       <td className="py-2 px-3">{STATUS_LABELS[d.status]}</td>
                     </tr>
                   ))
@@ -374,11 +374,11 @@ export default function Reconciliation() {
 
       {selected && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50" onClick={() => setSelected(null)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-xl w-full m-4 p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white dark:bg-gray-900 rounded-xl shadow-xl max-w-xl w-full m-4 p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between">
               <div>
                 <h2 className="text-lg font-semibold">{TYPE_LABELS[selected.discrepancy_type]}</h2>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-gray-500 dark:text-gray-400">
                   {selected.target_system.toUpperCase()} · <code>{selected.account_name}</code>
                   {selected.username && selected.username !== selected.account_name && ` · ${selected.username}`}
                 </p>
@@ -390,14 +390,14 @@ export default function Reconciliation() {
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <p className="text-gray-500 mb-1">Référence</p>
-                <pre className="bg-gray-50 rounded p-2 overflow-auto max-h-40">
+                <p className="text-gray-500 dark:text-gray-400 mb-1">Référence</p>
+                <pre className="bg-gray-50 dark:bg-gray-800 rounded p-2 overflow-auto max-h-40">
                   {JSON.stringify(selected.expected, null, 2) ?? '-'}
                 </pre>
               </div>
               <div>
-                <p className="text-gray-500 mb-1">Système</p>
-                <pre className="bg-gray-50 rounded p-2 overflow-auto max-h-40">
+                <p className="text-gray-500 dark:text-gray-400 mb-1">Système</p>
+                <pre className="bg-gray-50 dark:bg-gray-800 rounded p-2 overflow-auto max-h-40">
                   {JSON.stringify(selected.actual, null, 2) ?? '-'}
                 </pre>
               </div>
@@ -428,16 +428,16 @@ export default function Reconciliation() {
                     ))}
                   </div>
                   {resolve.isError && (
-                    <p className="text-sm text-red-600 flex items-center gap-1">
+                    <p className="text-sm text-red-600 dark:text-red-400 flex items-center gap-1">
                       <AlertTriangle className="w-4 h-4" /> {errorMessage(resolve.error)}
                     </p>
                   )}
                 </div>
               ) : (
-                <p className="text-sm text-gray-500">Lecture seule.</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Lecture seule.</p>
               )
             ) : (
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-gray-600 dark:text-gray-300">
                 {STATUS_LABELS[selected.status]} par {selected.resolved_by}
                 {selected.resolved_at && ` le ${format(new Date(selected.resolved_at), 'dd/MM/yyyy HH:mm')}`}
                 {selected.resolution && ` (${ACTION_LABELS[selected.resolution]})`}

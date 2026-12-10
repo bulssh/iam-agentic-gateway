@@ -24,12 +24,12 @@ import { useAuthStore } from '../store/auth'
 import { Edit2, KeyRound, LogOut, RefreshCw, Save, Shield, Trash2, UserPlus, Users, X } from 'lucide-react'
 
 const ROLE_COLORS: Record<string, string> = {
-  admin: 'bg-red-100 text-red-700',
-  iam_engineer: 'bg-yellow-100 text-yellow-800',
-  manager: 'bg-green-100 text-green-700',
-  hr: 'bg-blue-100 text-blue-700',
-  auditor: 'bg-purple-100 text-purple-700',
-  ai_agent: 'bg-gray-200 text-gray-700',
+  admin: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300',
+  iam_engineer: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-300',
+  manager: 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300',
+  hr: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300',
+  auditor: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300',
+  ai_agent: 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200',
 }
 
 const errorMessage = (err: any) => {
@@ -59,8 +59,8 @@ function RolePicker({
             title={role.description}
             className={`px-2 py-1 rounded text-xs transition-colors ${
               selected.includes(role.name)
-                ? ROLE_COLORS[role.name] || 'bg-gray-100 text-gray-700'
-                : 'bg-gray-50 text-gray-400 border border-dashed border-gray-300'
+                ? ROLE_COLORS[role.name] || 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200'
+                : 'bg-gray-50 dark:bg-gray-800 text-gray-400 border border-dashed border-gray-300 dark:border-gray-700'
             }`}
           >
             {role.display_name}
@@ -137,11 +137,11 @@ export default function UsersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Users className="w-7 h-7 text-blue-500" />
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+            <Users className="w-7 h-7 text-blue-500 dark:text-blue-400" />
             Comptes de la console
           </h1>
-          <p className="text-gray-500 mt-1">Qui peut se connecter, avec quels roles</p>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">Qui peut se connecter, avec quels roles</p>
         </div>
         <div className="flex gap-2">
           <button onClick={() => refetch()} className="btn-secondary flex items-center gap-2">
@@ -158,7 +158,7 @@ export default function UsersPage() {
       {notice && (
         <div
           className={`p-4 rounded-lg text-sm flex justify-between items-start gap-4 ${
-            notice.kind === 'ok' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700'
+            notice.kind === 'ok' ? 'bg-green-50 dark:bg-green-900/40 text-green-800 dark:text-green-300' : 'bg-red-50 dark:bg-red-900/40 text-red-700 dark:text-red-300'
           }`}
         >
           <span className="break-all">{notice.text}</span>
@@ -170,7 +170,7 @@ export default function UsersPage() {
 
       <div className="card overflow-x-auto p-0">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-500">
+          <thead className="bg-gray-50 dark:bg-gray-800 text-left text-gray-500 dark:text-gray-400">
             <tr>
               <th className="px-4 py-3">Compte</th>
               <th className="px-4 py-3">Email</th>
@@ -185,7 +185,7 @@ export default function UsersPage() {
               <tr key={u.id} className={u.is_active ? '' : 'opacity-60'}>
                 <td className="px-4 py-3">
                   <div className="font-medium">{u.username}</div>
-                  <div className="text-xs text-gray-500">{u.full_name || '-'}</div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400">{u.full_name || '-'}</div>
                 </td>
                 <td className="px-4 py-3">{u.email}</td>
                 <td className="px-4 py-3">
@@ -194,7 +194,7 @@ export default function UsersPage() {
                   ) : (
                     <div className="flex flex-wrap gap-1">
                       {u.roles.map((r) => (
-                        <span key={r} className={`px-2 py-1 rounded text-xs ${ROLE_COLORS[r] || 'bg-gray-100'}`}>
+                        <span key={r} className={`px-2 py-1 rounded text-xs ${ROLE_COLORS[r] || 'bg-gray-100 dark:bg-gray-800'}`}>
                           {roleName(r)}
                         </span>
                       ))}
@@ -202,7 +202,7 @@ export default function UsersPage() {
                   )}
                 </td>
                 <td className="px-4 py-3">{status(u)}</td>
-                <td className="px-4 py-3 text-gray-500">
+                <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
                   {u.last_login ? new Date(u.last_login).toLocaleString('fr-FR') : 'Jamais'}
                 </td>
                 <td className="px-4 py-3">
@@ -210,13 +210,13 @@ export default function UsersPage() {
                     {editing === u.username ? (
                       <>
                         <button
-                          className="p-2 text-green-600 hover:bg-green-50 rounded"
+                          className="p-2 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-800/50 rounded"
                           title="Enregistrer"
                           onClick={() => rolesMutation.mutate({ username: u.username, roles: editRoles })}
                         >
                           <Save className="w-4 h-4" />
                         </button>
-                        <button className="p-2 text-gray-500 hover:bg-gray-100 rounded" title="Annuler" onClick={() => setEditing(null)}>
+                        <button className="p-2 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded" title="Annuler" onClick={() => setEditing(null)}>
                           <X className="w-4 h-4" />
                         </button>
                       </>
@@ -224,7 +224,7 @@ export default function UsersPage() {
                       u.is_active && (
                         <>
                           <button
-                            className="p-2 text-blue-600 hover:bg-blue-50 rounded"
+                            className="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-800/50 rounded"
                             title="Modifier les roles"
                             onClick={() => {
                               setEditing(u.username)
@@ -234,14 +234,14 @@ export default function UsersPage() {
                             <Edit2 className="w-4 h-4" />
                           </button>
                           <button
-                            className="p-2 text-amber-600 hover:bg-amber-50 rounded"
+                            className="p-2 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-800/50 rounded"
                             title="Reinitialiser le mot de passe"
                             onClick={() => confirm(`Reinitialiser le mot de passe de ${u.username} ?`) && resetMutation.mutate(u.username)}
                           >
                             <KeyRound className="w-4 h-4" />
                           </button>
                           <button
-                            className="p-2 text-gray-600 hover:bg-gray-100 rounded"
+                            className="p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
                             title="Fermer toutes ses sessions"
                             onClick={() => revokeMutation.mutate(u.username)}
                           >
@@ -249,7 +249,7 @@ export default function UsersPage() {
                           </button>
                           {u.username !== me?.username && (
                             <button
-                              className="p-2 text-red-600 hover:bg-red-50 rounded"
+                              className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-800/50 rounded"
                               title="Desactiver"
                               onClick={() => confirm(`Desactiver le compte ${u.username} ?`) && deactivateMutation.mutate(u.username)}
                             >
@@ -269,19 +269,19 @@ export default function UsersPage() {
 
       <div className="card">
         <h3 className="font-semibold mb-4 flex items-center gap-2">
-          <Shield className="w-5 h-5 text-blue-600" />
+          <Shield className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           Matrice des roles
         </h3>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {roles.map((role) => (
             <div key={role.name} className="border rounded-lg p-4">
               <div className="flex items-center justify-between mb-2">
-                <span className={`px-2 py-1 rounded text-xs font-medium ${ROLE_COLORS[role.name] || 'bg-gray-100'}`}>
+                <span className={`px-2 py-1 rounded text-xs font-medium ${ROLE_COLORS[role.name] || 'bg-gray-100 dark:bg-gray-800'}`}>
                   {role.display_name}
                 </span>
-                {role.level > 0 && <span className="text-xs text-gray-500">Approbation niveau {role.level}</span>}
+                {role.level > 0 && <span className="text-xs text-gray-500 dark:text-gray-400">Approbation niveau {role.level}</span>}
               </div>
-              <p className="text-sm text-gray-600 mb-2">{role.description}</p>
+              <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{role.description}</p>
               <p className="text-xs text-gray-400">{role.permissions.join(' · ')}</p>
             </div>
           ))}
@@ -291,7 +291,7 @@ export default function UsersPage() {
       {showCreate && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <form
-            className="bg-white rounded-xl p-6 w-full max-w-md space-y-4"
+            className="bg-white dark:bg-gray-900 rounded-xl p-6 w-full max-w-md space-y-4"
             onSubmit={(e) => {
               e.preventDefault()
               createMutation.mutate(newUser)
@@ -308,7 +308,7 @@ export default function UsersPage() {
               required minLength={12} value={newUser.password}
               onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} />
             <div>
-              <p className="text-sm text-gray-600 mb-2">Roles</p>
+              <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">Roles</p>
               <RolePicker roles={roles} selected={newUser.roles}
                 onToggle={(r) => setNewUser({ ...newUser, roles: toggle(newUser.roles, r) })} />
             </div>

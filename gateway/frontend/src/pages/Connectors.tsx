@@ -92,10 +92,10 @@ const ICON_MAP: Record<string, any> = {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  sql: 'bg-blue-100 text-blue-700 border-blue-300',
-  ldap: 'bg-purple-100 text-purple-700 border-purple-300',
-  rest: 'bg-green-100 text-green-700 border-green-300',
-  erp: 'bg-amber-100 text-amber-700 border-amber-300',
+  sql: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700',
+  ldap: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 border-purple-300 dark:border-purple-700',
+  rest: 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 border-green-300 dark:border-green-700',
+  erp: 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700',
 }
 
 export default function Connectors() {
@@ -274,9 +274,9 @@ export default function Connectors() {
             type="checkbox"
             checked={value || false}
             onChange={(e) => onChange(e.target.checked)}
-            className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            className="w-5 h-5 rounded border-gray-300 dark:border-gray-700 text-blue-600 dark:text-blue-400 focus:ring-blue-500"
           />
-          <span className="text-sm text-gray-700">{schema.title || key}</span>
+          <span className="text-sm text-gray-700 dark:text-gray-200">{schema.title || key}</span>
         </label>
       )
     }
@@ -284,7 +284,7 @@ export default function Connectors() {
     if (isSelect) {
       return (
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
             {schema.title || key}
           </label>
           <select
@@ -306,7 +306,7 @@ export default function Connectors() {
     if (isTextarea) {
       return (
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
             {schema.title || key}
           </label>
           <textarea
@@ -321,7 +321,7 @@ export default function Connectors() {
 
     return (
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
           {schema.title || key}
         </label>
         <div className="relative">
@@ -336,7 +336,7 @@ export default function Connectors() {
             <button
               type="button"
               onClick={() => setShowPasswords((prev) => ({ ...prev, [key]: !prev[key] }))}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
             >
               {showPasswords[key] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -365,8 +365,8 @@ export default function Connectors() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Connecteurs</h1>
-          <p className="text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Connecteurs</h1>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">
             Gerez les connexions aux bases de donnees et systemes externes
           </p>
         </div>
@@ -381,7 +381,7 @@ export default function Connectors() {
       {/* Modal de création */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl mx-4 overflow-hidden max-h-[90vh] overflow-y-auto">
+          <div className="bg-white dark:bg-gray-900 rounded-xl shadow-2xl w-full max-w-3xl mx-4 overflow-hidden max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between px-6 py-4 border-b bg-gradient-to-r from-blue-600 to-blue-700 sticky top-0 z-10">
               <h2 className="text-xl font-semibold text-white flex items-center gap-2">
                 <Database className="w-6 h-6" />
@@ -399,7 +399,7 @@ export default function Connectors() {
                   {groupedTypes &&
                     Object.entries(groupedTypes).map(([category, types]) => (
                       <div key={category}>
-                        <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3 flex items-center gap-2">
+                        <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase mb-3 flex items-center gap-2">
                           <span className={`px-2 py-0.5 rounded ${TYPE_COLORS[category]}`}>
                             {category.toUpperCase()}
                           </span>
@@ -411,17 +411,17 @@ export default function Connectors() {
                               <button
                                 key={type.subtype}
                                 onClick={() => handleSelectType(type)}
-                                className="p-4 border-2 border-gray-200 rounded-xl hover:border-blue-400 hover:bg-blue-50 transition-all text-left group"
+                                className="p-4 border-2 border-gray-200 dark:border-gray-700 rounded-xl hover:border-blue-400 dark:hover:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-800/50 transition-all text-left group"
                               >
                                 <div className="flex items-center gap-3 mb-2">
-                                  <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center group-hover:bg-blue-100">
-                                    <Icon className="w-5 h-5 text-gray-600 group-hover:text-blue-600" />
+                                  <div className="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center group-hover:bg-blue-100 dark:group-hover:bg-blue-800/50">
+                                    <Icon className="w-5 h-5 text-gray-600 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-200" />
                                   </div>
                                   <div>
-                                    <div className="font-semibold text-gray-900">{type.name}</div>
+                                    <div className="font-semibold text-gray-900 dark:text-gray-100">{type.name}</div>
                                   </div>
                                 </div>
-                                <p className="text-sm text-gray-500">{type.description}</p>
+                                <p className="text-sm text-gray-500 dark:text-gray-400">{type.description}</p>
                               </button>
                             )
                           })}
@@ -435,7 +435,7 @@ export default function Connectors() {
                   {/* Basic info */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
                         Nom technique (unique)
                       </label>
                       <input
@@ -447,7 +447,7 @@ export default function Connectors() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
                         Nom d'affichage
                       </label>
                       <input
@@ -461,7 +461,7 @@ export default function Connectors() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
                       Description (optionnel)
                     </label>
                     <input
@@ -475,7 +475,7 @@ export default function Connectors() {
 
                   {/* Configuration fields */}
                   <div className="border-t pt-4">
-                    <h3 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-4 flex items-center gap-2">
                       <Settings className="w-4 h-4" />
                       Configuration {selectedType?.name}
                     </h3>
@@ -495,8 +495,8 @@ export default function Connectors() {
                     <div
                       className={`p-4 rounded-lg border ${
                         testResult.success
-                          ? 'bg-green-50 border-green-200 text-green-700'
-                          : 'bg-red-50 border-red-200 text-red-700'
+                          ? 'bg-green-50 dark:bg-green-900/40 border-green-200 dark:border-green-700 text-green-700 dark:text-green-300'
+                          : 'bg-red-50 dark:bg-red-900/40 border-red-200 dark:border-red-700 text-red-700 dark:text-red-300'
                       }`}
                     >
                       <div className="flex items-center gap-2">
@@ -514,7 +514,7 @@ export default function Connectors() {
                   )}
 
                   {createMutation.isError && (
-                    <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
+                    <div className="p-4 bg-red-50 dark:bg-red-900/40 border border-red-200 dark:border-red-700 rounded-lg text-red-700 dark:text-red-300">
                       Erreur: {(createMutation.error as any)?.response?.data?.detail || 'Echec de la creation'}
                     </div>
                   )}
@@ -522,7 +522,7 @@ export default function Connectors() {
               )}
             </div>
 
-            <div className="flex justify-between gap-3 px-6 py-4 bg-gray-50 border-t sticky bottom-0">
+            <div className="flex justify-between gap-3 px-6 py-4 bg-gray-50 dark:bg-gray-800 border-t sticky bottom-0">
               {createStep === 1 ? (
                 <button onClick={handleCloseCreate} className="btn-secondary">
                   Annuler
@@ -574,7 +574,7 @@ export default function Connectors() {
       {/* Modal d'édition */}
       {showEditModal && selectedConnector && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl mx-4 overflow-hidden max-h-[90vh] overflow-y-auto">
+          <div className="bg-white dark:bg-gray-900 rounded-xl shadow-2xl w-full max-w-2xl mx-4 overflow-hidden max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between px-6 py-4 border-b bg-gradient-to-r from-amber-500 to-amber-600 sticky top-0 z-10">
               <h2 className="text-xl font-semibold text-white flex items-center gap-2">
                 <Edit className="w-6 h-6" />
@@ -593,22 +593,22 @@ export default function Connectors() {
 
             <div className="p-6 space-y-6">
               {/* Info */}
-              <div className="p-3 bg-gray-50 rounded-lg">
-                <div className="flex items-center gap-2 text-sm text-gray-600">
+              <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
                   <span className={`px-2 py-0.5 rounded ${TYPE_COLORS[selectedConnector.connector_type]}`}>
                     {selectedConnector.connector_type.toUpperCase()}
                   </span>
                   <span className="text-gray-400">/</span>
                   <span>{selectedConnector.connector_subtype}</span>
                   <span className="text-gray-400">|</span>
-                  <code className="bg-gray-200 px-1 rounded">{selectedConnector.name}</code>
+                  <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">{selectedConnector.name}</code>
                 </div>
               </div>
 
               {/* Edit fields */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
                     Nom d'affichage
                   </label>
                   <input
@@ -619,7 +619,7 @@ export default function Connectors() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
                     Description
                   </label>
                   <input
@@ -633,14 +633,14 @@ export default function Connectors() {
 
               {/* Configuration */}
               <div className="border-t pt-4">
-                <h3 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-4 flex items-center gap-2">
                   <Settings className="w-4 h-4" />
                   Configuration
                 </h3>
                 <div className="space-y-4">
                   {Object.entries(formData).map(([key, value]) => (
                     <div key={key}>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
                         {key}
                       </label>
                       <div className="relative">
@@ -672,7 +672,7 @@ export default function Connectors() {
                           <button
                             type="button"
                             onClick={() => setShowPasswords((prev) => ({ ...prev, [key]: !prev[key] }))}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
                           >
                             {showPasswords[key] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
@@ -688,8 +688,8 @@ export default function Connectors() {
                 <div
                   className={`p-4 rounded-lg border ${
                     testResult.success
-                      ? 'bg-green-50 border-green-200 text-green-700'
-                      : 'bg-red-50 border-red-200 text-red-700'
+                      ? 'bg-green-50 dark:bg-green-900/40 border-green-200 dark:border-green-700 text-green-700 dark:text-green-300'
+                      : 'bg-red-50 dark:bg-red-900/40 border-red-200 dark:border-red-700 text-red-700 dark:text-red-300'
                   }`}
                 >
                   <div className="flex items-center gap-2">
@@ -703,13 +703,13 @@ export default function Connectors() {
               )}
 
               {updateMutation.isError && (
-                <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
+                <div className="p-4 bg-red-50 dark:bg-red-900/40 border border-red-200 dark:border-red-700 rounded-lg text-red-700 dark:text-red-300">
                   Erreur: {(updateMutation.error as any)?.response?.data?.detail || 'Echec de la modification'}
                 </div>
               )}
             </div>
 
-            <div className="flex justify-between gap-3 px-6 py-4 bg-gray-50 border-t sticky bottom-0">
+            <div className="flex justify-between gap-3 px-6 py-4 bg-gray-50 dark:bg-gray-800 border-t sticky bottom-0">
               <button
                 onClick={() => {
                   if (confirm('Etes-vous sur de vouloir supprimer ce connecteur ?')) {
@@ -782,15 +782,15 @@ export default function Connectors() {
       {/* Connectors grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {isLoading ? (
-          <div className="col-span-full text-center py-12 text-gray-500">Chargement...</div>
+          <div className="col-span-full text-center py-12 text-gray-500 dark:text-gray-400">Chargement...</div>
         ) : filteredConnectors.length === 0 ? (
           <div className="col-span-full text-center py-12">
-            <Database className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500">Aucun connecteur configure</p>
+            <Database className="w-12 h-12 text-gray-300 dark:text-gray-500 mx-auto mb-4" />
+            <p className="text-gray-500 dark:text-gray-400">Aucun connecteur configure</p>
             {canWrite && (
               <button
                 onClick={() => setShowCreateModal(true)}
-                className="mt-4 text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1 mx-auto"
+                className="mt-4 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-200 font-medium flex items-center gap-1 mx-auto"
               >
                 <Plus className="w-4 h-4" />
                 Ajouter votre premier connecteur
@@ -813,18 +813,18 @@ export default function Connectors() {
                   <div className="flex items-center gap-3">
                     <div
                       className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                        connector.is_active ? 'bg-blue-100' : 'bg-gray-100'
+                        connector.is_active ? 'bg-blue-100 dark:bg-blue-900/40' : 'bg-gray-100 dark:bg-gray-800'
                       }`}
                     >
                       <Icon
-                        className={`w-6 h-6 ${connector.is_active ? 'text-blue-600' : 'text-gray-400'}`}
+                        className={`w-6 h-6 ${connector.is_active ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'}`}
                       />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+                      <h3 className="font-semibold text-gray-900 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-200 transition-colors">
                         {connector.display_name}
                       </h3>
-                      <p className="text-sm text-gray-500">{connector.name}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">{connector.name}</p>
                     </div>
                   </div>
                   {getHealthBadge(connector.last_health_status)}
@@ -838,15 +838,15 @@ export default function Connectors() {
                 </div>
 
                 {connector.description && (
-                  <p className="text-sm text-gray-500 mb-3 line-clamp-2">{connector.description}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-3 line-clamp-2">{connector.description}</p>
                 )}
 
                 <div className="flex items-center justify-between text-xs text-gray-400 pt-3 border-t">
                   <div className="flex items-center gap-1">
                     {connector.is_active ? (
                       <>
-                        <Power className="w-3 h-3 text-green-500" />
-                        <span className="text-green-600">Actif</span>
+                        <Power className="w-3 h-3 text-green-500 dark:text-green-400" />
+                        <span className="text-green-600 dark:text-green-400">Actif</span>
                       </>
                     ) : (
                       <>

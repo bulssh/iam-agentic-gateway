@@ -81,11 +81,11 @@ export default function Settings() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
           <SettingsIcon className="w-8 h-8 text-gray-400" />
           Parametres
         </h1>
-        <p className="text-gray-500 mt-1">
+        <p className="text-gray-500 dark:text-gray-400 mt-1">
           Configuration et controle du systeme
         </p>
       </div>
@@ -97,10 +97,10 @@ export default function Settings() {
           Etat du systeme
         </h2>
 
-        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg mb-4">
+        <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg mb-4">
           <div>
             <p className="font-medium">Provisionnement</p>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               {statusLoading || !status
                 ? 'Lecture de l\'etat...'
                 : enabled
@@ -111,7 +111,7 @@ export default function Settings() {
           {status && (
             <div
               className={`px-4 py-2 rounded-lg font-medium ${
-                enabled ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                enabled ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300' : 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300'
               }`}
             >
               {enabled ? 'Actif' : 'Arrete'}
@@ -144,11 +144,11 @@ export default function Settings() {
 
         {/* Emergency stop confirmation */}
         {canControl && confirmStop && (
-          <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
-            <p className="text-red-700 font-medium mb-3">
+          <div className="mt-4 p-4 bg-red-50 dark:bg-red-900/40 border border-red-200 dark:border-red-700 rounded-lg">
+            <p className="text-red-700 dark:text-red-300 font-medium mb-3">
               Etes-vous sur de vouloir arreter le systeme?
             </p>
-            <p className="text-red-600 text-sm mb-4">
+            <p className="text-red-600 dark:text-red-400 text-sm mb-4">
               Toutes les operations en cours seront suspendues. Les nouvelles
               requetes seront rejetees.
             </p>
@@ -197,15 +197,15 @@ export default function Settings() {
               const ok = health === 'healthy'
               const ko = health === 'unhealthy' || health === 'error'
               return (
-                <div key={conn.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                <div key={conn.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
                   <div className="flex items-center gap-3">
                     <Database className="w-5 h-5 text-gray-400" />
                     <div>
                       <p className="font-medium">{conn.display_name}</p>
-                      <p className="text-xs text-gray-500">{conn.connector_subtype?.toUpperCase()}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{conn.connector_subtype?.toUpperCase()}</p>
                     </div>
                   </div>
-                  <div className={`flex items-center gap-2 ${ok ? 'text-green-600' : ko ? 'text-red-600' : 'text-yellow-600'}`}>
+                  <div className={`flex items-center gap-2 ${ok ? 'text-green-600 dark:text-green-400' : ko ? 'text-red-600 dark:text-red-400' : 'text-yellow-600 dark:text-yellow-400'}`}>
                     {ok ? <CheckCircle className="w-5 h-5" /> : ko ? <XCircle className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
                     <span>{healthLabel(health)}</span>
                   </div>
@@ -213,7 +213,7 @@ export default function Settings() {
               )
             })}
             {connectors && connectors.length === 0 && (
-              <p className="text-sm text-gray-500">Aucun connecteur configure.</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Aucun connecteur configure.</p>
             )}
           </div>
         </div>

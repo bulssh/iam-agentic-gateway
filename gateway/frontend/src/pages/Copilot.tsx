@@ -28,8 +28,8 @@ const TYPE_LABELS: Record<string, string> = {
   joiner: 'Arrivée', mover: 'Mutation', leaver: 'Départ', access: "Demande d'accès",
 }
 const RISK: Record<RiskLevel, string> = {
-  low: 'bg-green-100 text-green-800', medium: 'bg-yellow-100 text-yellow-800',
-  high: 'bg-orange-100 text-orange-800', critical: 'bg-red-100 text-red-800',
+  low: 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300', medium: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-300',
+  high: 'bg-orange-100 dark:bg-orange-900/40 text-orange-800 dark:text-orange-300', critical: 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300',
 }
 const RECO: Record<string, string> = {
   approve: 'Rien de bloquant relevé', review: 'Examen attentif conseillé', reject: 'Refus conseillé', none: 'Aucune action nécessaire',
@@ -68,18 +68,18 @@ export function RunView({ run }: { run: AgentRunResult }) {
 
   return (
     <div className="card space-y-3">
-      <div className="text-sm text-gray-500">{current.kind === 'investigation' ? 'Enquête' : 'Demande'} de {current.user} : « {current.goal} »</div>
+      <div className="text-sm text-gray-500 dark:text-gray-400">{current.kind === 'investigation' ? 'Enquête' : 'Demande'} de {current.user} : « {current.goal} »</div>
       <div className="flex gap-2">
-        <Bot className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
+        <Bot className="w-5 h-5 text-blue-500 dark:text-blue-400 shrink-0 mt-0.5" />
         <div className="space-y-2">
           <p className="whitespace-pre-line">{c.summary}</p>
           <div className="flex flex-wrap gap-2 text-xs">
-            {c.risk_score !== null && c.risk_score !== undefined && <span className="px-2 py-0.5 rounded bg-gray-100">Risque {c.risk_score}</span>}
-            {c.recommendation && <span className="px-2 py-0.5 rounded bg-gray-100">{RECO[c.recommendation]}</span>}
+            {c.risk_score !== null && c.risk_score !== undefined && <span className="px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800">Risque {c.risk_score}</span>}
+            {c.recommendation && <span className="px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800">{RECO[c.recommendation]}</span>}
             {current.status === 'degraded' && <span className="badge-warning">Mode dégradé</span>}
           </div>
           {!!c.attention_points?.length && (
-            <ul className="text-sm text-orange-800 space-y-1">
+            <ul className="text-sm text-orange-800 dark:text-orange-300 space-y-1">
               {c.attention_points.map((a, i) => <li key={i} className="flex gap-1"><AlertTriangle className="w-4 h-4 shrink-0" />{a}</li>)}
             </ul>
           )}
@@ -88,14 +88,14 @@ export function RunView({ run }: { run: AgentRunResult }) {
 
       {current.steps.length > 0 && (
         <details className="text-sm">
-          <summary className="cursor-pointer text-gray-600 flex items-center gap-1"><Wrench className="w-4 h-4" /> {current.steps.length} étape(s) d'enquête</summary>
+          <summary className="cursor-pointer text-gray-600 dark:text-gray-300 flex items-center gap-1"><Wrench className="w-4 h-4" /> {current.steps.length} étape(s) d'enquête</summary>
           <ol className="mt-2 space-y-1">
             {current.steps.map((s) => (
-              <li key={s.id} className={s.status === 'ok' ? '' : 'text-red-700'}>
+              <li key={s.id} className={s.status === 'ok' ? '' : 'text-red-700 dark:text-red-300'}>
                 <span className="font-mono">{s.id}</span> {s.tool}({Object.values(s.arguments || {}).filter(Boolean).join(', ')})
                 {s.status !== 'ok' && ` : ${typeof s.result === 'string' ? s.result : s.status}`}
                 {s.suspicious && ' (texte suspect signalé)'}
-                {c.facts_cited?.includes(s.id) && <span className="text-blue-600"> (cité)</span>}
+                {c.facts_cited?.includes(s.id) && <span className="text-blue-600 dark:text-blue-400"> (cité)</span>}
               </li>
             ))}
           </ol>
@@ -106,7 +106,7 @@ export function RunView({ run }: { run: AgentRunResult }) {
         <div className="border rounded p-3 space-y-2">
           <div className="flex justify-between items-center">
             <h3 className="font-semibold">Plan d'action</h3>
-            <span className="text-xs text-gray-500">{PLAN_STATUS[plan.status]}{plan.decided_by && ` par ${plan.decided_by}`}</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">{PLAN_STATUS[plan.status]}{plan.decided_by && ` par ${plan.decided_by}`}</span>
           </div>
           <ul className="space-y-2">
             {plan.actions.map((a, i) => (
@@ -117,21 +117,21 @@ export function RunView({ run }: { run: AgentRunResult }) {
                 )}
                 <div className="flex-1">
                   <div className="font-medium">{describe(a)}</div>
-                  <div className="text-gray-500">{a.reason}</div>
+                  <div className="text-gray-500 dark:text-gray-400">{a.reason}</div>
                   {a.risk?.level && (
                     <span className={`inline-block mt-1 px-2 py-0.5 rounded text-xs ${RISK[a.risk.level]}`}>
                       Risque {a.risk.score}{a.risk.sod_conflicts?.length ? ` · conflit SoD : ${a.risk.sod_conflicts.join(', ')}` : ''}
                     </span>
                   )}
-                  {a.operation_id && <div><Link className="text-blue-600 hover:underline text-xs" to="/dashboard/workflows">Demande ouverte, voir le circuit</Link></div>}
+                  {a.operation_id && <div><Link className="text-blue-600 dark:text-blue-400 hover:underline text-xs" to="/dashboard/workflows">Demande ouverte, voir le circuit</Link></div>}
                 </div>
               </li>
             ))}
           </ul>
-          {error && <div className="bg-red-50 text-red-700 p-2 rounded text-sm">{error}</div>}
+          {error && <div className="bg-red-50 dark:bg-red-900/40 text-red-700 dark:text-red-300 p-2 rounded text-sm">{error}</div>}
           {plan.status === 'proposed' && mine && (
             <div className="flex gap-2 justify-end items-center">
-              <span className="text-xs text-gray-500 mr-auto">Valider ouvre les demandes ; elles passent ensuite par le circuit d'approbation.</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400 mr-auto">Valider ouvre les demandes ; elles passent ensuite par le circuit d'approbation.</span>
               <button className="btn-secondary flex items-center gap-1" disabled={reject.isPending} onClick={() => reject.mutate()}>
                 <XCircle className="w-4 h-4" /> Refuser
               </button>
@@ -170,13 +170,13 @@ export default function Copilot() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Bot className="w-7 h-7 text-blue-500" /> Copilote</h1>
-        <p className="text-gray-500 mt-1">Décrivez ce qu'il faut faire. Le copilote enquête et prépare un plan ; rien ne change sans votre validation.</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2"><Bot className="w-7 h-7 text-blue-500 dark:text-blue-400" /> Copilote</h1>
+        <p className="text-gray-500 dark:text-gray-400 mt-1">Décrivez ce qu'il faut faire. Le copilote enquête et prépare un plan ; rien ne change sans votre validation.</p>
       </div>
 
       {can('reconcile:run') && (suggestions.data || []).length > 0 && (
         <div className="card space-y-2">
-          <h2 className="font-semibold flex items-center gap-2"><Lightbulb className="w-4 h-4 text-yellow-500" /> Propositions après la surveillance de nuit</h2>
+          <h2 className="font-semibold flex items-center gap-2"><Lightbulb className="w-4 h-4 text-yellow-500 dark:text-yellow-400" /> Propositions après la surveillance de nuit</h2>
           {(suggestions.data || []).slice(0, 5).map((s) => (
             <div key={s.key} className="flex items-center justify-between gap-3 text-sm">
               <span>{s.message}</span>
@@ -190,7 +190,7 @@ export default function Copilot() {
       <div className="card space-y-2">
         <textarea className="input" rows={3} value={message} onChange={(e) => setMessage(e.target.value)}
           placeholder="Ex. : Marie Durand arrive lundi en compta, même accès que Laura Petit." />
-        {error && <div className="bg-red-50 text-red-700 p-2 rounded text-sm">{error}</div>}
+        {error && <div className="bg-red-50 dark:bg-red-900/40 text-red-700 dark:text-red-300 p-2 rounded text-sm">{error}</div>}
         <div className="flex justify-end">
           <button className="btn-primary flex items-center gap-2" disabled={message.trim().length < 3 || ask.isPending} onClick={() => ask.mutate()}>
             <Send className="w-4 h-4" /> {ask.isPending ? 'Le copilote enquête...' : 'Envoyer'}
@@ -199,7 +199,7 @@ export default function Copilot() {
       </div>
 
       {latest && <RunView key={latest.id} run={latest} />}
-      {history.length > 0 && <h2 className="font-semibold text-gray-700">Historique</h2>}
+      {history.length > 0 && <h2 className="font-semibold text-gray-700 dark:text-gray-200">Historique</h2>}
       {history.map((r) => <RunView key={r.id} run={r} />)}
     </div>
   )

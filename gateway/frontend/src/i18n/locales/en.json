@@ -25,6 +25,10 @@
     "logout": "Logout",
     "language": "Language"
   },
+  "theme": {
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme"
+  },
   "nav": {
     "dashboard": "Dashboard",
     "users": "Users",
