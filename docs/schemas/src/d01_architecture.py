@@ -51,12 +51,13 @@ def build():
     llm = d.pill(772, 660, 160, 76, "Fournisseur LLM", ["Groq 120b + 20b (fond)", "ou Ollama local"], kind="ext", size=12)
 
     # Bande 5 : gouvernance et cibles
-    d.group(14, 784, W - 28, 212, "GOUVERNANCE ET SYSTÈMES CIBLES")
-    mp = d.box(380, 814, 200, 58, "MidPoint 4.4", ["hub IGA"], kind="hub")
-    mpdb = d.cyl(620, 810, 150, 66, "PostgreSQL", ["MidPoint"], kind="data", size=11.5, tsize=12.5)
-    tx = [60, 278, 496, 714]
-    names = [("OpenLDAP", ["annuaire"]), ("Odoo 17", ["ERP"]), ("Intranet", ["PostgreSQL"]), ("Keycloak 23", ["SSO"])]
-    targets = [d.box(x, 916, 186, 56, n, l, kind="hub") for x, (n, l) in zip(tx, names)]
+    d.group(14, 784, W - 28, 212, "GOUVERNANCE ET SYSTÈMES CIBLES", label_pos="tr")
+    mp = d.box(40, 826, 200, 58, "MidPoint 4.4", ["hub IGA, rôles avec inducement"], kind="hub", size=11.5)
+    mpdb = d.cyl(262, 822, 120, 66, "PostgreSQL", ["MidPoint"], kind="data", size=11.5, tsize=12.5)
+    ldap = d.box(40, 924, 200, 56, "OpenLDAP", ["annuaire, groupes grp-*"], kind="hub", size=11.5)
+    tx = [420, 600, 780]
+    names = [("Odoo 17", ["ERP (XML-RPC)"]), ("Intranet", ["PostgreSQL (SQL)"]), ("Keycloak 23", ["SSO (API d'admin)"])]
+    targets = [d.box(x, 924, 160, 56, n, l, kind="hub", size=11.5) for x, (n, l) in zip(tx, names)]
 
     # Liens
     d.arrow([users.b(), console.t()], "HTTPS")
@@ -66,14 +67,18 @@ def build():
     d.arrow([(670, gi["y"] + gi["h"]), (670, 652)])
     d.arrow([(852, gi["y"] + gi["h"]), (852, 660)], "faits minimisés", at=(852, 612))
     d.arrow([(140, gs["y"] + gs["h"]), (140, 652)], dashed=True)
-    # Demandes -> MidPoint (passe entre Redis et PostgreSQL)
-    d.arrow([(275, gs["y"] + gs["h"]), (275, 800), (430, 800), (430, 814)])
+    # Demandes -> MidPoint puis propagation directe (passe entre Redis et PostgreSQL)
+    d.arrow([(275, gs["y"] + gs["h"]), (275, 806), (140, 806), (140, 826)])
     d.label(275, 712, "exécution après\napprobation")
     d.arrow([mp.r(), (mpdb["x"], mp.cy)], head=False)
+    d.arrow([mp.b(), ldap.t()])
+    d.label(150, 904, "connecteur LDAP", anchor="start")
+    d.arrow([(275, 806), (680, 806), (680, 902)], head=False)
+    d.arrow([(500, 902), (860, 902)], head=False)
     for t in targets:
-        d.arrow([(mp.cx, mp["y"] + mp["h"]), (mp.cx, 894), (t.cx, 894), (t.cx, t["y"])])
-    d.label(mp.cx, 894, "connecteurs")
+        d.arrow([(t.cx, 902), (t.cx, t["y"])])
+    d.label(680, 852, "propagation par la gateway\n(droits odoo:*, intranet:*, keycloak:*)")
     # Réconciliation : lecture directe des comptes
-    d.arrow([(50, 466), (21, 466), (21, 944), (60, 944)], dashed=True)
-    d.label(40, 852, "réconciliation : lecture des\ncomptes, résolution d'écart", anchor="start")
+    d.arrow([(50, 466), (21, 466), (21, 952), (40, 952)], dashed=True)
+    d.label(254, 950, "réconciliation :\nlecture directe des\ncomptes de chaque cible", anchor="start")
     return d
