@@ -132,11 +132,28 @@ Resolver = Callable[[str, Dict[str, Any]], Awaitable[Dict[str, Any]]]
 async def connector_resolver(action: str, discrepancy: Dict[str, Any]) -> Dict[str, Any]:
     """Applique une resolution sur le systeme cible via son connecteur."""
     from app.connectors.connector_factory import ConnectorFactory
-    connector = ConnectorFactory().get_connector(discrepancy["target_system"].upper())
+    system = discrepancy["target_system"]
+    connector = ConnectorFactory().get_connector(system.upper())
     account = discrepancy["account_name"]
     expected = discrepancy.get("expected") or {}
     if action == "create":
-        return {"result": await connector.create_account(account, {"email": expected.get("email")})}
+        attributes = {"email": expected.get("email")}
+        if system != "ldap":
+            return {"result": await connector.create_account(account, attributes)}
+
+        # Le miroir contient des groupes nus et des droits historiques préfixés par « ldap: ».
+        groups = set()
+        for entitlement in expected.get("entitlements") or []:
+            prefix, separator, name = entitlement.partition(":")
+            if (not separator and prefix) or (prefix == "ldap" and name):
+                groups.add(name if separator else prefix)
+
+        result = await connector.create_account(account, attributes, if_absent=True)
+        ordered_groups = sorted(groups)
+        for group in ordered_groups:
+            if not await connector.add_to_group(account, group):
+                raise RuntimeError(f"Ajout de {account} au groupe LDAP {group} refusé")
+        return {"result": result, "groups": ordered_groups}
     if action == "delete":
         return {"result": await connector.delete_account(account)}
     if action == "disable":
@@ -369,6 +386,15 @@ class ReconciliationService:
         if action in SYSTEM_ACTIONS and await AuditService(self.session).get_system_state(
                 "provisioning_enabled", "true") == "false":
             raise WorkflowError("Provisionnement arrete (arret d'urgence)", 503)
+
+        if action == "create" and disc["target_system"] == "ldap":
+            # Les rôles peuvent avoir changé depuis la détection de l'écart.
+            accounts, _ = await self._reference("ldap")
+            current = next((a for a in accounts if a.identity_id == disc["identity_id"]
+                            and a.account_name == disc["account_name"] and a.status == "active"), None)
+            if current is None:
+                raise WorkflowError("Ce compte LDAP n'est plus attendu dans la référence", 409)
+            disc["expected"] = {"email": current.email, "entitlements": sorted(current.entitlements)}
 
         status, result = ("ignored", None) if action == "ignore" else ("resolved", None)
         try:

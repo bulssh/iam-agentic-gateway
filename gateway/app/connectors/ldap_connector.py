@@ -18,6 +18,9 @@ Chaque operation ouvre une connexion LDAP, execute l'action, puis ferme la conne
 """
 from typing import Dict, Any, Optional, List
 from ldap3 import Server, Connection, ALL, SUBTREE, MODIFY_ADD, MODIFY_DELETE, MODIFY_REPLACE
+from ldap3.core.results import RESULT_ATTRIBUTE_OR_VALUE_EXISTS, RESULT_ENTRY_ALREADY_EXISTS
+from ldap3.utils.conv import escape_filter_chars
+from ldap3.utils.dn import escape_rdn
 import structlog
 
 from app.connectors.base import BaseConnector
@@ -73,13 +76,15 @@ class LDAPConnector(BaseConnector):
     async def create_account(
         self,
         account_id: str,
-        attributes: Dict[str, Any]
+        attributes: Dict[str, Any],
+        *,
+        if_absent: bool = False,
     ) -> Dict[str, Any]:
-        """Create LDAP user account."""
+        """Create an LDAP user, optionally accepting an existing entry at the same DN."""
         conn = self._get_connection()
 
         try:
-            dn = f"uid={attributes.get('uid', account_id)},{self.users_ou}"
+            dn = f"uid={escape_rdn(attributes.get('uid', account_id))},{self.users_ou}"
 
             # Build LDAP attributes
             firstname = attributes.get('givenName') or attributes.get('firstname') or ''
@@ -117,8 +122,9 @@ class LDAPConnector(BaseConnector):
                     "uid": ldap_attrs['uid'],
                     "status": "created"
                 }
-            else:
-                raise Exception(f"Failed to create LDAP account: {conn.result}")
+            if if_absent and conn.result.get("result") == RESULT_ENTRY_ALREADY_EXISTS:
+                return {"dn": dn, "uid": ldap_attrs["uid"], "status": "existing"}
+            raise Exception(f"Failed to create LDAP account: {conn.result}")
 
         finally:
             conn.unbind()
@@ -259,7 +265,7 @@ class LDAPConnector(BaseConnector):
             if not user_dn:
                 raise Exception(f"User {account_id} not found")
 
-            group_dn = f"cn={group_id},{self.groups_ou}"
+            group_dn = f"cn={escape_rdn(group_id)},{self.groups_ou}"
 
             result = conn.modify(
                 group_dn,
@@ -269,8 +275,9 @@ class LDAPConnector(BaseConnector):
             if result:
                 logger.info("User added to group", user=account_id, group=group_id)
                 return True
-            else:
-                raise Exception(f"Failed to add to group: {conn.result}")
+            if conn.result.get("result") == RESULT_ATTRIBUTE_OR_VALUE_EXISTS:
+                return True
+            raise Exception(f"Failed to add to group: {conn.result}")
 
         finally:
             conn.unbind()
@@ -325,7 +332,7 @@ class LDAPConnector(BaseConnector):
         """Find user DN by uid."""
         conn.search(
             search_base=self.users_ou,
-            search_filter=f"(uid={account_id})",
+            search_filter=f"(uid={escape_filter_chars(account_id)})",
             search_scope=SUBTREE,
             attributes=['dn']
         )

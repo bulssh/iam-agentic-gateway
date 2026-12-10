@@ -11,7 +11,7 @@ MidPoint, a partir des droits des roles metier (prefixes « odoo: », « keycloa
 
 Un systeme injoignable (profil leger, service arrete) est signale dans le resultat sans faire
 echouer la demande. Un refus d'un systeme joignable fait echouer la demande : les etapes deja
-faites sont alors defaites (PRV-05, voir request_service.midpoint_executor).
+faites font alors l’objet d’une tentative d’annulation (PRV-05, voir request_service.midpoint_executor).
 """
 from __future__ import annotations
 
@@ -320,33 +320,33 @@ async def propagate(request_type: str, account: str, person: Dict[str, Any], gra
             if request_type == "leaver":
                 if account_state and account_state.get("active", True):
                     await target.set_active(account, False)
-                    undo.append((f"{system} : compte reactive", lambda t=target: t.set_active(account, True)))
+                    undo.append((f"{system} : réactivation du compte", lambda t=target: t.set_active(account, True)))
                     report[system] = "compte desactive"
                 continue
             steps = []
             before: Set[str] = set()
             if rights and not account_state:
                 await target.create(account, person)
-                undo.append((f"{system} : compte supprime", lambda t=target: t.delete(account)))
+                undo.append((f"{system} : suppression du compte", lambda t=target: t.delete(account)))
                 steps.append("compte cree")
             else:
                 before = await target.current_rights(account) if account_state else set()
                 if rights and account_state and not account_state.get("active", True):
                     await target.set_active(account, True)
-                    undo.append((f"{system} : compte redesactive", lambda t=target: t.set_active(account, False)))
+                    undo.append((f"{system} : désactivation du compte", lambda t=target: t.set_active(account, False)))
                     steps.append("compte reactive")
             if rights:
                 await target.grant(account, rights)
                 new = rights - before
                 if new and account_state:
-                    undo.append((f"{system} : droits retires ({', '.join(sorted(new))})",
+                    undo.append((f"{system} : retrait des droits ({', '.join(sorted(new))})",
                                  lambda t=target, r=new: t.revoke(account, r)))
                 steps.append("droits : " + ", ".join(sorted(rights)))
             if removed and (account_state or rights):
                 await target.revoke(account, removed)
                 held = removed & before
                 if held:
-                    undo.append((f"{system} : droits rendus ({', '.join(sorted(held))})",
+                    undo.append((f"{system} : rétablissement des droits ({', '.join(sorted(held))})",
                                  lambda t=target, r=held: t.grant(account, r)))
                 steps.append("retires : " + ", ".join(sorted(removed)))
             report[system] = " ; ".join(steps)

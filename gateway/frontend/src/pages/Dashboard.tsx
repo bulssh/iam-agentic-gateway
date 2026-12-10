@@ -45,7 +45,7 @@ import { useState } from 'react'
 const REQUEST_TYPES: Record<string, string> = { joiner: 'Arrivée', mover: 'Mutation', leaver: 'Départ', access: 'Accès' }
 const REQUEST_STATUS: Record<string, string> = {
   AWAITING_APPROVAL: 'En attente', APPROVED: 'Approuvée', IN_PROGRESS: 'En cours', SUCCESS: 'Exécutée',
-  FAILED: 'Échec', ROLLED_BACK: 'Annulée (échec)', REJECTED: 'Refusée',
+  FAILED: 'Échec', ROLLED_BACK: 'Échec du provisionnement', REJECTED: 'Refusée',
 }
 
 /** Activite (UI-01) : ce qui attend une decision, ce qui vient de se passer, ce qui alerte. */

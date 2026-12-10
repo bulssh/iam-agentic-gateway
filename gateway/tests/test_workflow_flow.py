@@ -28,7 +28,8 @@ async def fake_executor(operation):
         if kind == "deferred":
             raise MidPointUnavailable("connexion refusee")
         if kind == "rollback":
-            raise ExecutionRolledBack("odoo : acces refuse", ["odoo : compte supprime", "midpoint : role retire"], [])
+            raise ExecutionRolledBack("intranet : accès refusé", ["odoo : suppression du compte"],
+                                      ["MidPoint : retrait du rôle employe"])
         raise RuntimeError("MidPoint injoignable")
     EXECUTED.append((operation["request_type"], operation["account_id"]))
     return {"fake": True}
@@ -240,7 +241,12 @@ def test_echec_d_une_cible_etapes_annulees(env):
     FAIL_NEXT.append("rollback")
     r = client.post(f"/api/v1/workflow/instances/{req['workflow']['id']}/approve", headers=auth(t["rh"]), json={})
     body = r.json()
-    assert body["status"] == "ROLLED_BACK" and "odoo : compte supprime" in body["error_message"]
+    assert body["status"] == "ROLLED_BACK"
+    assert body["error_message"] == (
+        "Échec du provisionnement : intranet : accès refusé. "
+        "Annulations réussies : odoo : suppression du compte. "
+        "Annulations échouées : MidPoint : retrait du rôle employe."
+    )
     r = client.post(f"/api/v1/requests/{req['id']}/execute", headers=auth(t["ing"]))
     assert r.json()["status"] == "SUCCESS"
 
