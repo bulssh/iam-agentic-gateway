@@ -33,6 +33,7 @@ depuis elle.
 **Guide pas à pas (prérequis Windows, clé Groq, données de démo, déroulé, pannes) : [docs/DEMO.md](docs/DEMO.md).**
 
 Exploitation au quotidien (surveillance, sauvegardes, secrets, mises à jour, incidents) : [docs/EXPLOITATION.md](docs/EXPLOITATION.md). Évaluation de l'IA (garde-fous testés, grille de scénarios) : [docs/EVALUATION_IA.md](docs/EVALUATION_IA.md).
+
 Une fois la plateforme démarrée, `./scripts/demo_setup.sh` charge le jeu synthétique et crée les comptes de démonstration.
 `./scripts/demo_reset.sh` remet ensuite la démo dans son état initial (demandes d'essai et comptes créés dans les cibles supprimés).
 
