@@ -927,7 +927,12 @@ def init_scheduler():
     """Initialize and start the scheduler."""
     from app.services.request_service import expire_overdue_requests, purge_leavers_job, replay_deferred_executions
 
+    from app.services.login_rate_limit import prune_login_rate_limits
+
     sync_scheduler.start()
+    sync_scheduler.scheduler.add_job(
+        prune_login_rate_limits, "interval", minutes=15, id="login-rate-prune", replace_existing=True
+    )
     # Demandes dont le delai d'approbation est depasse : expirees, jamais approuvees d'office.
     sync_scheduler.scheduler.add_job(
         expire_overdue_requests, "interval", minutes=15, id="workflow-expiry", replace_existing=True
