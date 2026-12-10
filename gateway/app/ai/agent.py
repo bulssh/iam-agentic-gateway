@@ -291,7 +291,16 @@ class Toolbox:
             data["account_id"] = request.account_id or suggest_account_id(request.first_name, request.last_name)
             await self.identities.prepare(request.request_type, data)
         except (ValidationError, ValueError, WorkflowError) as exc:
-            raise ToolError(f"Proposition invalide : {_short_error(exc)}")
+            reason = _short_error(exc)
+            # Une proposition incomplete peut tout de meme contenir des roles sensibles.
+            rejected = {key: kwargs[key] for key in ("request_type", "account_id", "department", "job_title")
+                        if isinstance(kwargs.get(key), str)}
+            for key in ("roles", "roles_to_remove"):
+                values = kwargs.get(key)
+                if isinstance(values, list):
+                    rejected[key] = [value for value in values if isinstance(value, str)]
+            self.run.rejected_actions.append((rejected, reason))
+            raise ToolError(f"Proposition invalide : {reason}")
         self.run.actions.append(action.model_dump(exclude_none=True))
         return {"accepted": True, "note": "Proposition ajoutee au plan. Elle sera soumise a un humain ; rien n'est execute."}
 
@@ -336,6 +345,7 @@ class AgentRun:
         self.kind, self.goal, self.user = kind, goal, user
         self.steps: List[Dict[str, Any]] = []
         self.actions: List[Dict[str, Any]] = []
+        self.rejected_actions: List[tuple[Dict[str, Any], str]] = []
         self.warnings: List[str] = []
         self.prompt_tokens = 0
         self.completion_tokens = 0
@@ -469,10 +479,10 @@ def _fallback_conclusion(run: AgentRun, reason: str, next_step: Optional[str] = 
 
 
 async def _plan_risk(session: AsyncSession, actions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Score des regles pour chaque action du plan (memes regles que pour une demande saisie)."""
+    """Score des regles pour chaque proposition (memes regles que pour une demande saisie)."""
     out = []
     for action in actions:
-        operation = {"id": str(uuid.uuid4()), "request_type": action["request_type"],
+        operation = {"id": str(uuid.uuid4()), "request_type": action.get("request_type"),
                      "account_id": action.get("account_id") or "nouvelle.identite", "requested_by": None,
                      "input_attributes": {k: v for k, v in action.items() if k != "reason"}, "status": "PROPOSED"}
         try:
@@ -553,13 +563,21 @@ async def investigate(session: AsyncSession, kind: str, goal: str, user: Dict[st
             degraded = True
             conclusion = _fallback_conclusion(run, str(exc)[:200])
 
-    plan_risk = await _plan_risk(session, run.actions) if run.actions else []
-    floor = max([r["score"] or 0 for r in plan_risk], default=0)
+    plan_risk = await _plan_risk(session, run.actions)
+    rejected_risk = await _plan_risk(session, [action for action, _ in run.rejected_actions])
+    for (_, reason), result in zip(run.rejected_actions, rejected_risk):
+        score = result["score"]
+        note = f"mais risque des règles {score}" if score is not None else "risque des règles indisponible"
+        conclusion["attention_points"].append(f"Proposition refusée ({reason}), {note}")
+    scores = [r["score"] for r in plan_risk + rejected_risk if r["score"] is not None]
+    floor = max(scores, default=0)
     if conclusion.get("risk_score") is not None:
         conclusion["risk_score"] = max(conclusion["risk_score"], floor)
-    elif plan_risk:
+    elif plan_risk or scores:
         conclusion["risk_score"] = floor
-    if any(r.get("sod_conflicts") for r in plan_risk) and conclusion.get("recommendation") == "approve":
+    recommendation = conclusion.get("recommendation")
+    if (floor >= 70 and recommendation in ("approve", "none")
+            or recommendation == "approve" and any(r.get("sod_conflicts") for r in plan_risk)):
         conclusion["recommendation"] = "review"
     conclusion.update(degraded=degraded, model=model, finding_id=finding_id)
 
@@ -694,6 +712,7 @@ async def suggestions(session: AsyncSession) -> List[Dict[str, Any]]:
         key = (f["kind"], f["details"].get("department") or "?")
         groups.setdefault(key, []).append(f)
     verbs = {"dormant_account": ("compte(s) dormant(s)", "de les desactiver"),
+             "leaver_with_access": ("départ(s) encore porteur(s) de droits", "de reprendre le départ et retirer les droits"),
              "privilege_accumulation": ("droit(s) garde(s) d'un ancien poste", "de les retirer"),
              "sod_conflict": ("conflit(s) de separation des taches", "de retirer un des roles en cause")}
     out = []

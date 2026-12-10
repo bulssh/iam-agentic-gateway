@@ -226,7 +226,8 @@ async def detect_leavers(session: AsyncSession, now: datetime) -> List[Dict[str,
         details={"username": r.username, "department": r.department, "status": r.status,
                  "end_date": r.end_date.isoformat() if r.end_date else None, "entitlements": r.entitlements,
                  "systems": sorted(s for s in r.systems if s)},
-        action={"type": "reconcile", "label": "Lancer une reconciliation et retirer les droits"},
+        action={"type": "open_request", "label": "Reprendre le départ et retirer les droits",
+                "request": {"request_type": "leaver", "account_id": r.username}},
     ) for r in rows]
 
 

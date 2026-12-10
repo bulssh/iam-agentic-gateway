@@ -122,6 +122,19 @@ def test_depart_desactive_dans_les_applications():
     assert ("disable", "paul.leroy") in mp.calls and PROPAGATED == [("leaver", "paul.leroy", [], [])]
 
 
+@pytest.mark.parametrize("status", ["left", "disabled"])
+def test_depart_repris_recree_puis_desactive_l_identite_absente(status):
+    mp = FakeMidPoint()
+    account = "paul.leroy"
+    identity = {"username": account, "first_name": "Paul", "last_name": "Leroy",
+                "status": status, "roles": ["employe"]}
+    result = run({"request_type": "leaver", "account_id": account, "input_attributes": {}}, mp, identity)
+    assert mp.calls == [("create", account), ("disable", account)]
+    assert mp.assigned == [(account, "employe")]
+    assert PROPAGATED == [("leaver", account, [], [])]
+    assert result["midpoint"]["success"] is True
+
+
 def test_echec_d_une_cible_defait_midpoint():
     from app.services.request_service import ExecutionRolledBack
 
