@@ -77,7 +77,7 @@ def test_refus_d_une_cible_leve_une_erreur_et_laisse_de_quoi_defaire():
     undo = []
     with pytest.raises(TargetError):
         asyncio.run(propagate("joiner", "elodie.durand", {}, ["odoo:a"], targets={"odoo": odoo}, undo=undo))
-    assert [label for label, _ in undo] == ["odoo : compte supprime"]
+    assert [label for label, _ in undo] == ["odoo : suppression du compte"]
     asyncio.run(undo[0][1]())
     assert odoo.accounts == {}
 
