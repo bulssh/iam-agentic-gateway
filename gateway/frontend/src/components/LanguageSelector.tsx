@@ -1,69 +1,44 @@
-/**
- * LanguageSelector.tsx - Menu deroulant de selection de langue.
- *
- * Affiche un bouton avec le drapeau de la langue courante dans le header.
- * Au clic, ouvre un dropdown avec les langues disponibles (FR, EN, UK).
- * Le choix est sauvegarde dans localStorage via i18next.
- * Se ferme automatiquement au clic exterieur (useRef + clickOutside).
- */
-import { useState, useRef, useEffect } from 'react'
+import * as Menu from '@radix-ui/react-dropdown-menu'
 import { useTranslation } from 'react-i18next'
 import { Globe, ChevronDown } from 'lucide-react'
 import { languages } from '../i18n'
 
 export default function LanguageSelector() {
-  const { i18n } = useTranslation()
-  const [isOpen, setIsOpen] = useState(false)
-  const dropdownRef = useRef<HTMLDivElement>(null)
-
-  const currentLang = languages.find(l => l.code === i18n.language) || languages[0]
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
-
-  const changeLanguage = (code: string) => {
-    i18n.changeLanguage(code)
-    setIsOpen(false)
-  }
+  const { i18n, t } = useTranslation()
+  const currentLang = languages.find((language) => language.code === i18n.resolvedLanguage) || languages[0]
 
   return (
-    <div className="relative" ref={dropdownRef}>
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center px-3 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
-      >
-        <Globe className="w-4 h-4 mr-2" />
-        <span className="mr-1">{currentLang.flag}</span>
-        <span className="hidden sm:inline">{currentLang.code.toUpperCase()}</span>
-        <ChevronDown className={`w-4 h-4 ml-1 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-      </button>
-
-      {isOpen && (
-        <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50">
-          {languages.map((lang) => (
-            <button
-              key={lang.code}
-              onClick={() => changeLanguage(lang.code)}
-              className={`w-full px-4 py-2 text-left flex items-center hover:bg-gray-100 transition-colors ${
-                lang.code === i18n.language ? 'bg-blue-50 text-blue-600' : 'text-gray-700'
-              }`}
-            >
-              <span className="text-xl mr-3">{lang.flag}</span>
-              <span>{lang.name}</span>
-              {lang.code === i18n.language && (
-                <span className="ml-auto text-blue-600">✓</span>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <Menu.Root>
+      <Menu.Trigger asChild>
+        <button
+          type="button"
+          aria-label={t('accessibility.language', { language: currentLang.name })}
+          className="flex items-center px-3 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+        >
+          <Globe aria-hidden="true" className="w-4 h-4 mr-2" />
+          <span aria-hidden="true" className="mr-1">{currentLang.flag}</span>
+          <span className="hidden sm:inline">{currentLang.name}</span>
+          <ChevronDown aria-hidden="true" className="w-4 h-4 ml-1" />
+        </button>
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Content align="end" sideOffset={8} className="w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50">
+          <Menu.RadioGroup value={currentLang.code} onValueChange={(language) => { void i18n.changeLanguage(language) }}>
+            {languages.map((language) => (
+              <Menu.RadioItem
+                key={language.code}
+                value={language.code}
+                lang={language.code}
+                className="w-full px-4 py-2 text-left flex items-center text-gray-800 data-[highlighted]:bg-blue-100"
+              >
+                <span aria-hidden="true" className="text-xl mr-3">{language.flag}</span>
+                {language.name}
+                <Menu.ItemIndicator className="ml-auto text-blue-700" aria-hidden="true">✓</Menu.ItemIndicator>
+              </Menu.RadioItem>
+            ))}
+          </Menu.RadioGroup>
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
   )
 }

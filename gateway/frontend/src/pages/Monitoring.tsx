@@ -8,7 +8,7 @@
  * une action proposee n'est lancee que par un humain, sous forme de demande
  * soumise au circuit d'approbation habituel.
  */
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bot, Eye, Play, RefreshCw, ShieldAlert } from 'lucide-react'
@@ -47,6 +47,7 @@ const formatDate = (value: string | null | undefined) => (value ? new Date(value
 
 function FindingRow({ finding, canAct }: { finding: Finding; canAct: boolean }) {
   const queryClient = useQueryClient()
+  const detailId = useId()
   const [open, setOpen] = useState(false)
   const [comment, setComment] = useState('')
   const [choice, setChoice] = useState<string>(finding.proposed_action?.request?.roles_to_remove?.[0] || '')
@@ -74,19 +75,19 @@ function FindingRow({ finding, canAct }: { finding: Finding; canAct: boolean }) 
 
   return (
     <div className="p-4 space-y-2">
-      <button className="w-full text-left flex items-start gap-3" onClick={() => setOpen(!open)}>
-        <span className="w-10 text-right font-mono text-sm text-gray-500 pt-0.5">{finding.priority}</span>
+      <button type="button" aria-expanded={open} aria-controls={open ? detailId : undefined} className="w-full text-left flex items-start gap-3" onClick={() => setOpen(!open)}>
+        <span className="w-10 text-right font-mono text-sm text-gray-600 pt-0.5">{finding.priority}</span>
         <span className={`px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${sev.className}`}>{sev.label}</span>
         <div className="flex-1">
-          <div className="text-xs text-gray-500">{finding.kind_label}</div>
+          <div className="text-xs text-gray-600">{finding.kind_label}</div>
           <div className="font-medium">{finding.summary}</div>
         </div>
-        {finding.status !== 'open' && <span className="text-xs text-gray-500">{STATUS_LABELS[finding.status]}</span>}
+        {finding.status !== 'open' && <span className="text-xs text-gray-600">{STATUS_LABELS[finding.status]}</span>}
       </button>
       {open && (
-        <div className="ml-14 space-y-3 text-sm">
+        <div id={detailId} className="ml-14 space-y-3 text-sm">
           {finding.explanation && <p className="text-gray-700 flex gap-2"><Bot className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />{finding.explanation}</p>}
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-gray-600">
             Priorité {finding.priority} (règles : {finding.rule_priority}). Détecté le {formatDate(finding.detected_at)},
             vu pour la dernière fois le {formatDate(finding.last_seen_at)}.
           </p>
@@ -95,22 +96,22 @@ function FindingRow({ finding, canAct }: { finding: Finding; canAct: boolean }) 
             <p>Demande ouverte par {finding.decided_by} : <Link className="text-blue-600 hover:underline" to="/dashboard/workflows">voir les demandes</Link></p>
           )}
           {investigation && <RunView run={investigation} />}
-          {created && <p className="text-green-700">Demande créée : elle attend maintenant son circuit d'approbation.</p>}
-          {error && <div className="bg-red-50 text-red-700 p-2 rounded">{error}</div>}
+          {created && <p role="status" className="text-green-700">Demande créée : elle attend maintenant son circuit d'approbation.</p>}
+          {error && <div role="alert" className="bg-red-50 text-red-700 p-2 rounded">{error}</div>}
           {finding.status === 'open' && action && (
             <div className="border rounded p-3 space-y-2 bg-gray-50">
               <div className="font-medium">Proposition : {action.label}</div>
               {action.type === 'open_request' && canAct && (
                 <div className="flex flex-wrap items-center gap-2">
                   {action.choices && action.choices.length > 0 && (
-                    <select className="input w-auto" value={choice} onChange={(e) => setChoice(e.target.value)}>
+                    <select aria-label="Rôle à retirer" className="input w-auto" value={choice} onChange={(e) => setChoice(e.target.value)}>
                       {action.choices.map((c) => <option key={c} value={c}>Retirer {c}</option>)}
                     </select>
                   )}
                   <button className="btn-primary text-sm" disabled={launch.isPending} onClick={() => launch.mutate()}>
                     Ouvrir la demande
                   </button>
-                  <span className="text-xs text-gray-500">Rien n'est modifié avant l'approbation.</span>
+                  <span className="text-xs text-gray-600">Rien n'est modifié avant l'approbation.</span>
                 </div>
               )}
               {action.type === 'reconcile' && (
@@ -124,7 +125,7 @@ function FindingRow({ finding, canAct }: { finding: Finding; canAct: boolean }) 
               )}
               {canAct && (
                 <div className="flex gap-2 pt-1">
-                  <input className="input flex-1" placeholder="Raison pour écarter ce constat" value={comment}
+                  <input className="input flex-1" aria-label="Raison pour écarter ce constat" placeholder="Raison pour écarter ce constat" value={comment}
                     onChange={(e) => setComment(e.target.value)} />
                   <button className="btn-secondary text-sm" disabled={comment.trim().length < 3 || dismiss.isPending}
                     onClick={() => dismiss.mutate()}>Écarter</button>
@@ -164,7 +165,7 @@ export default function Monitoring() {
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
             <ShieldAlert className="w-7 h-7 text-blue-500" /> Surveillance
           </h1>
-          <p className="text-gray-500 mt-1">Rapport de nuit de l'agent IA sur les accès existants. Il propose, un humain décide.</p>
+          <p className="text-gray-600 mt-1">Rapport de nuit de l'agent IA sur les accès existants. Il propose, un humain décide.</p>
         </div>
         <div className="flex gap-2">
           <button className="btn-secondary flex items-center gap-2" onClick={() => queryClient.invalidateQueries()}>
@@ -178,11 +179,11 @@ export default function Monitoring() {
         </div>
       </div>
 
-      {error && <div className="bg-red-50 text-red-700 p-3 rounded text-sm">{error}</div>}
+      {error && <div role="alert" className="bg-red-50 text-red-700 p-3 rounded text-sm">{error}</div>}
 
       {last ? (
         <div className="card space-y-3">
-          <div className="flex flex-wrap justify-between gap-2 text-sm text-gray-500">
+          <div className="flex flex-wrap justify-between gap-2 text-sm text-gray-600">
             <span>Dernier rapport : {formatDate(last.finished_at || last.started_at)} ({last.triggered_by === 'scheduler' ? 'nuit' : `lancé par ${last.triggered_by}`})</span>
             <span>
               {last.conclusion.degraded ? 'Mode dégradé : priorités des règles' : `Modèle ${last.conclusion.model || '-'}`}
@@ -199,23 +200,23 @@ export default function Monitoring() {
               ))}
             </div>
           )}
-          {last.status === 'failed' && <p className="text-red-600 text-sm">Échec : {last.conclusion.error}</p>}
+          {last.status === 'failed' && <p className="text-red-700 text-sm">Échec : {last.conclusion.error}</p>}
         </div>
       ) : (
-        <div className="card text-gray-500 text-sm flex items-center gap-2"><Eye className="w-4 h-4" /> Aucun rapport pour l'instant.</div>
+        <div className="card text-gray-600 text-sm flex items-center gap-2"><Eye className="w-4 h-4" /> Aucun rapport pour l'instant.</div>
       )}
 
       <div className="flex gap-2 border-b">
         {(Object.keys(STATUS_LABELS) as (FindingStatus | 'all')[]).map((s) => (
-          <button key={s} onClick={() => setStatus(s)}
-            className={`px-4 py-2 -mb-px border-b-2 text-sm ${status === s ? 'border-blue-600 text-blue-700 font-medium' : 'border-transparent text-gray-500'}`}>
+          <button type="button" key={s} aria-pressed={status === s} onClick={() => setStatus(s)}
+            className={`px-4 py-2 -mb-px border-b-2 text-sm ${status === s ? 'border-blue-600 text-blue-700 font-medium' : 'border-transparent text-gray-600'}`}>
             {STATUS_LABELS[s]}
           </button>
         ))}
       </div>
 
       <div className="card p-0 divide-y">
-        {(findings.data || []).length === 0 && <p className="p-6 text-gray-500 text-sm">Aucun constat.</p>}
+        {(findings.data || []).length === 0 && <p className="p-6 text-gray-600 text-sm">Aucun constat.</p>}
         {(findings.data || []).map((f) => <FindingRow key={f.id} finding={f} canAct={canAct} />)}
       </div>
     </div>

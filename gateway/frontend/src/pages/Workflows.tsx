@@ -8,6 +8,7 @@
  *   - Circuits  : niveaux d'approbation de chaque type de demande
  * Le detail d'une demande montre ses niveaux, les decisions et le resultat.
  */
+import Modal from '../components/Modal'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -78,19 +79,19 @@ function Levels({ instance, decisions }: { instance: WorkflowInstance; decisions
         return (
           <li key={level.level} className="flex items-start gap-3 text-sm">
             {decision?.decision === 'approved' ? (
-              <CheckCircle className="w-5 h-5 text-green-600 shrink-0" />
+              <CheckCircle className="w-5 h-5 text-green-800 shrink-0" />
             ) : decision?.decision === 'rejected' ? (
-              <XCircle className="w-5 h-5 text-red-600 shrink-0" />
+              <XCircle className="w-5 h-5 text-red-700 shrink-0" />
             ) : (
-              <Clock className={`w-5 h-5 shrink-0 ${current ? 'text-amber-500' : 'text-gray-300'}`} />
+              <Clock className={`w-5 h-5 shrink-0 ${current ? 'text-amber-700' : 'text-gray-300'}`} />
             )}
             <div>
               <div className="font-medium">
                 Niveau {level.level} : {level.name}
-                {current && <span className="ml-2 text-amber-600">(en attente)</span>}
+                {current && <span className="ml-2 text-amber-800">(en attente)</span>}
               </div>
               {decision && (
-                <div className="text-gray-500">
+                <div className="text-gray-600">
                   {decision.decision === 'approved' ? 'Approuve' : 'Refuse'} par {decision.approver}, {formatDate(decision.decided_at)}
                   {decision.comments && <span className="italic"> : « {decision.comments} »</span>}
                 </div>
@@ -148,9 +149,9 @@ function RiskPanel({ operationId, canRerun }: { operationId: string; canRerun: b
           </button>
         )}
       </div>
-      {isLoading && <p className="text-sm text-gray-500">Chargement...</p>}
-      {isError && <p className="text-sm text-gray-500">Analyse non accessible.</p>}
-      {data === null && <p className="text-sm text-gray-500">Analyse en cours ou pas encore disponible.</p>}
+      {isLoading && <p className="text-sm text-gray-600">Chargement...</p>}
+      {isError && <p className="text-sm text-gray-600">Analyse non accessible.</p>}
+      {data === null && <p className="text-sm text-gray-600">Analyse en cours ou pas encore disponible.</p>}
       {data && (
         <>
           <div className="flex flex-wrap items-center gap-2">
@@ -175,7 +176,7 @@ function RiskPanel({ operationId, canRerun }: { operationId: string; canRerun: b
             <summary className="cursor-pointer text-gray-600">Faits et regles ({data.facts.length} faits, score des regles {data.rule_score ?? '-'})</summary>
             <ul className="mt-2 space-y-1">
               {data.facts.map((f) => (
-                <li key={f.id} className={f.cited ? 'font-medium' : 'text-gray-500'}>
+                <li key={f.id} className={f.cited ? 'font-medium' : 'text-gray-600'}>
                   {f.id} {f.cited && '(cite)'} : {typeof f.text === 'string' ? f.text : JSON.stringify(f.text)}
                 </li>
               ))}
@@ -184,7 +185,7 @@ function RiskPanel({ operationId, canRerun }: { operationId: string; canRerun: b
               {data.rule_factors.map((r) => <li key={r.code}>+{r.points} {r.label}</li>)}
             </ul>
           </details>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-gray-600">
             {data.degraded ? 'Score calcule par les regles' : `Modele ${data.llm_model} (${data.llm_provider})`}, {formatDate(data.created_at)}.
             La decision reste humaine.
           </p>
@@ -228,12 +229,13 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
         (wf.current_level_role !== 'manager' || wf.request_data.manager === user?.username)))
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={onClose}>
-      <div className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto space-y-4" onClick={(e) => e.stopPropagation()}>
+    <Modal titleId="request-detail-title" onClose={onClose} closeOnBackdrop
+      className="w-[calc(100%_-_2rem)] max-w-2xl rounded-xl shadow-xl overflow-y-auto">
+      <div className="p-6 space-y-4">
         <div className="flex justify-between items-start">
           <div>
-            <h2 className="text-lg font-semibold">{TYPE_LABELS[data.request_type]} : {data.account_id}</h2>
-            <p className="text-sm text-gray-500">Demandee par {data.requested_by}, {formatDate(data.created_at)}</p>
+            <h2 id="request-detail-title" data-dialog-title tabIndex={-1} className="text-lg font-semibold">{TYPE_LABELS[data.request_type]} : {data.account_id}</h2>
+            <p className="text-sm text-gray-600">Demandee par {data.requested_by}, {formatDate(data.created_at)}</p>
           </div>
           <StatusBadge status={data.status} />
         </div>
@@ -243,7 +245,7 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
             .filter(([k, v]) => !['request_type', 'account_id', 'target_attributes', 'rule_errors', 'current'].includes(k) && (typeof v !== 'object' || Array.isArray(v)))
             .map(([k, v]) => (
               <div key={k}>
-                <dt className="text-gray-500">{k}</dt>
+                <dt className="text-gray-600">{k}</dt>
                 <dd className="font-medium break-words">{Array.isArray(v) ? v.join(', ') || '-' : String(v)}</dd>
               </div>
             ))}
@@ -255,8 +257,8 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
             <div className="grid md:grid-cols-2 gap-2 mt-2">
               {Object.entries(attrs.target_attributes as Record<string, Record<string, string>>).map(([target, values]) => (
                 <div key={target} className="border rounded p-2">
-                  <div className="font-medium uppercase text-xs text-gray-500">{target}</div>
-                  {Object.entries(values).map(([k, v]) => <div key={k}><span className="font-mono text-gray-500">{k}</span> = {v}</div>)}
+                  <div className="font-medium uppercase text-xs text-gray-600">{target}</div>
+                  {Object.entries(values).map(([k, v]) => <div key={k}><span className="font-mono text-gray-600">{k}</span> = {v}</div>)}
                 </div>
               ))}
             </div>
@@ -267,7 +269,7 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
           <div className="border-t pt-4">
             <h3 className="font-semibold mb-2">Circuit d'approbation</h3>
             <Levels instance={wf} decisions={data.decisions} />
-            {wf.status === 'expired' && <p className="text-sm text-red-600 mt-2">Delai depasse : la demande a expire.</p>}
+            {wf.status === 'expired' && <p className="text-sm text-red-700 mt-2">Delai depasse : la demande a expire.</p>}
             {wf.status === 'cancelled' && <p className="text-sm text-gray-600 mt-2">Annulee par {wf.closed_by}.</p>}
           </div>
         )}
@@ -283,11 +285,11 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
             {data.error_message}
           </div>
         )}
-        {error && <div className="bg-red-50 text-red-700 p-3 rounded text-sm">{error}</div>}
+        {error && <div role="alert" className="bg-red-50 text-red-700 p-3 rounded text-sm">{error}</div>}
 
         {canDecide && (
           <div className="border-t pt-4 space-y-2">
-            <textarea className="input" rows={2} placeholder="Commentaire (obligatoire pour un refus)"
+            <textarea aria-label="Commentaire sur la décision" className="input" rows={2} placeholder="Commentaire (obligatoire pour un refus)"
               value={comments} onChange={(e) => setComments(e.target.value)} />
             <div className="flex gap-2 justify-end">
               <button className="btn-danger" disabled={decide.isPending} onClick={() => decide.mutate({ approve: false })}>Refuser</button>
@@ -296,7 +298,7 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
           </div>
         )}
         {wf?.status === 'pending' && isRequester && (
-          <p className="text-sm text-gray-500 border-t pt-4">Vous ne pouvez pas valider votre propre demande.</p>
+          <p className="text-sm text-gray-600 border-t pt-4">Vous ne pouvez pas valider votre propre demande.</p>
         )}
 
         <div className="flex justify-end gap-2">
@@ -311,7 +313,7 @@ function RequestDetail({ operationId, onClose }: { operationId: string; onClose:
           <button className="btn-secondary" onClick={onClose}>Fermer</button>
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }
 
@@ -331,7 +333,7 @@ function NewRequestForm({ onCreated, onClose }: { onCreated: (id: string) => voi
   })
   const t = form.request_type
   const field = (name: keyof typeof EMPTY_FORM, label: string, required = false, type = 'text') => (
-    <input className="input" type={type} placeholder={label + (required ? ' *' : '')} required={required}
+    <input aria-label={label} className="input" type={type} placeholder={label + (required ? ' *' : '')} required={required}
       value={form[name]} onChange={(e) => setForm({ ...form, [name]: e.target.value })} />
   )
   const submit = (e: React.FormEvent) => {
@@ -346,12 +348,13 @@ function NewRequestForm({ onCreated, onClose }: { onCreated: (id: string) => voi
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <form className="bg-white rounded-xl p-6 w-full max-w-lg space-y-3" onSubmit={submit}>
-        <h2 className="text-lg font-semibold">Nouvelle demande</h2>
+    <Modal titleId="new-request-title" onClose={onClose}
+      className="w-[calc(100%_-_2rem)] max-w-lg rounded-xl shadow-xl overflow-y-auto">
+      <form className="p-6 space-y-3" onSubmit={submit}>
+        <h2 id="new-request-title" data-dialog-title tabIndex={-1} className="text-lg font-semibold">Nouvelle demande</h2>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(TYPE_LABELS) as RequestType[]).map((type) => (
-            <button type="button" key={type} onClick={() => setForm({ ...form, request_type: type })}
+            <button type="button" key={type} aria-pressed={t === type} onClick={() => setForm({ ...form, request_type: type })}
               className={`px-3 py-1 rounded-lg text-sm ${t === type ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'}`}>
               {TYPE_LABELS[type]}
             </button>
@@ -384,16 +387,16 @@ function NewRequestForm({ onCreated, onClose }: { onCreated: (id: string) => voi
         {t !== 'leaver' && field('roles', t === 'access' ? 'Roles demandes (separes par des virgules)' : 'Roles a attribuer (virgules)', t === 'access')}
         {t === 'mover' && field('manager', 'Nouveau manager (identifiant, si change)')}
         {t === 'mover' && field('roles_to_remove', "Roles de l'ancien poste a retirer (virgules)")}
-        <textarea className="input" rows={2} placeholder={'Justification' + (t === 'access' ? ' *' : '')} required={t === 'access'}
+        <textarea aria-label="Justification" className="input" rows={2} placeholder={'Justification' + (t === 'access' ? ' *' : '')} required={t === 'access'}
           value={form.justification} onChange={(e) => setForm({ ...form, justification: e.target.value })} />
-        {error && <div className="bg-red-50 text-red-700 p-3 rounded text-sm">{error}</div>}
-        <p className="text-xs text-gray-500">Rien n'est cree dans les systemes cibles avant la derniere approbation.</p>
+        {error && <div role="alert" className="bg-red-50 text-red-700 p-3 rounded text-sm">{error}</div>}
+        <p className="text-xs text-gray-600">Rien n'est cree dans les systemes cibles avant la derniere approbation.</p>
         <div className="flex justify-end gap-2">
           <button type="button" className="btn-secondary" onClick={onClose}>Annuler</button>
           <button type="submit" className="btn-primary" disabled={create.isPending}>Envoyer la demande</button>
         </div>
       </form>
-    </div>
+    </Modal>
   )
 }
 
@@ -423,7 +426,7 @@ export default function Workflows() {
             <GitPullRequest className="w-7 h-7 text-blue-500" />
             Demandes et approbations
           </h1>
-          <p className="text-gray-500 mt-1">Arrivees, mutations, departs et droits ponctuels, valides niveau par niveau</p>
+          <p className="text-gray-600 mt-1">Arrivees, mutations, departs et droits ponctuels, valides niveau par niveau</p>
         </div>
         <div className="flex gap-2">
           <button className="btn-secondary flex items-center gap-2" onClick={() => queryClient.invalidateQueries()}>
@@ -439,8 +442,8 @@ export default function Workflows() {
 
       <div className="flex gap-2 border-b">
         {tabs.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)}
-            className={`px-4 py-2 -mb-px border-b-2 text-sm ${tab === t.id ? 'border-blue-600 text-blue-700 font-medium' : 'border-transparent text-gray-500'}`}>
+          <button type="button" key={t.id} aria-pressed={tab === t.id} onClick={() => setTab(t.id)}
+            className={`px-4 py-2 -mb-px border-b-2 text-sm ${tab === t.id ? 'border-blue-600 text-blue-700 font-medium' : 'border-transparent text-gray-600'}`}>
             {t.label}
           </button>
         ))}
@@ -448,21 +451,21 @@ export default function Workflows() {
 
       {tab === 'queue' && (
         <div className="card p-0 divide-y">
-          {(queue.data || []).length === 0 && <p className="p-6 text-gray-500 text-sm">Aucune demande en attente de votre validation.</p>}
+          {(queue.data || []).length === 0 && <p className="p-6 text-gray-600 text-sm">Aucune demande en attente de votre validation.</p>}
           {(queue.data || []).map((wf) => (
-            <button key={wf.id} className="w-full text-left p-4 hover:bg-gray-50 flex justify-between items-center"
+            <button type="button" key={wf.id} aria-haspopup="dialog" className="w-full text-left p-4 hover:bg-gray-50 flex justify-between items-center"
               onClick={() => setSelected(wf.operation_id)}>
               <div>
                 <div className="font-medium">
                   {TYPE_LABELS[wf.request_type]} : {wf.request_data.first_name ? `${wf.request_data.first_name} ${wf.request_data.last_name}` : wf.request_data.account_id}
                 </div>
-                <div className="text-sm text-gray-500">
+                <div className="text-sm text-gray-600">
                   Niveau {wf.current_level}/{wf.total_levels} ({wf.current_level_name}), demandee par {wf.requested_by} le {formatDate(wf.started_at)}
                 </div>
               </div>
               <div className="flex flex-col items-end gap-1">
                 {wf.risk && <RiskBadge score={wf.risk.score} level={wf.risk.level} />}
-                <span className="text-xs text-gray-400">Echeance {formatDate(wf.expires_at)}</span>
+                <span className="text-xs text-gray-600">Echeance {formatDate(wf.expires_at)}</span>
               </div>
             </button>
           ))}
@@ -472,14 +475,14 @@ export default function Workflows() {
       {tab === 'requests' && (
         <div className="card overflow-x-auto p-0">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-gray-500">
+            <thead className="bg-gray-50 text-left text-gray-600">
               <tr>
-                <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Personne</th>
-                <th className="px-4 py-3">Demandeur</th>
-                <th className="px-4 py-3">Avancement</th>
-                <th className="px-4 py-3">Statut</th>
-                <th className="px-4 py-3">Date</th>
+                <th scope="col" className="px-4 py-3">Type</th>
+                <th scope="col" className="px-4 py-3">Personne</th>
+                <th scope="col" className="px-4 py-3">Demandeur</th>
+                <th scope="col" className="px-4 py-3">Avancement</th>
+                <th scope="col" className="px-4 py-3">Statut</th>
+                <th scope="col" className="px-4 py-3">Date</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -487,20 +490,20 @@ export default function Workflows() {
                 <tr key={r.id} className="hover:bg-gray-50 cursor-pointer" onClick={() => setSelected(r.id)}>
                   <td className="px-4 py-3">{TYPE_LABELS[r.request_type]}</td>
                   <td className="px-4 py-3">
-                    <div className="font-medium">{r.display_name}</div>
-                    <div className="text-xs text-gray-500">{r.account_id}</div>
+                    <button type="button" aria-haspopup="dialog" className="font-medium text-left hover:underline">{r.display_name || r.account_id}</button>
+                    <div className="text-xs text-gray-600">{r.account_id}</div>
                   </td>
                   <td className="px-4 py-3">{r.requested_by}</td>
                   <td className="px-4 py-3">
                     {r.workflow_status === 'pending' ? `Niveau ${r.current_level}/${r.total_levels}` : (WORKFLOW_PROGRESS[r.workflow_status] || r.workflow_status || '-')}
                   </td>
                   <td className="px-4 py-3"><StatusBadge status={r.status} /></td>
-                  <td className="px-4 py-3 text-gray-500">{formatDate(r.created_at)}</td>
+                  <td className="px-4 py-3 text-gray-600">{formatDate(r.created_at)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {(requests.data || []).length === 0 && <p className="p-6 text-gray-500 text-sm">Aucune demande.</p>}
+          {(requests.data || []).length === 0 && <p className="p-6 text-gray-600 text-sm">Aucune demande.</p>}
         </div>
       )}
 
@@ -509,7 +512,7 @@ export default function Workflows() {
           {(configs.data || []).map((c) => (
             <div key={c.request_type} className="card">
               <h3 className="font-semibold">{TYPE_LABELS[c.request_type]}</h3>
-              <p className="text-sm text-gray-500 mb-3">{c.description}</p>
+              <p className="text-sm text-gray-600 mb-3">{c.description}</p>
               <ol className="text-sm space-y-1">
                 {c.levels.map((l) => (
                   <li key={l.level}>Niveau {l.level} : {l.name} (role {l.role}, delai {l.timeout_hours} h)</li>
@@ -558,7 +561,7 @@ function TargetsReport({ result }: { result: unknown }) {
       <div className="text-sm space-y-1">
         {rows.map(([system, state]) => (
           <div key={system} className="flex gap-2">
-            <span className="font-mono uppercase text-xs text-gray-500 w-32 shrink-0">{system}</span>
+            <span className="font-mono uppercase text-xs text-gray-600 w-32 shrink-0">{system}</span>
             <span className={state.startsWith('non applique') ? 'text-amber-700' : ''}>{state}</span>
           </div>
         ))}

@@ -1,4 +1,11 @@
 {
+  "accessibility": {
+    "skip": "Skip to main content",
+    "navigation": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language {{language}}"
+  },
   "common": {
     "loading": "Loading...",
     "error": "Error",

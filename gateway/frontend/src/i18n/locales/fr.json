@@ -1,4 +1,11 @@
 {
+  "accessibility": {
+    "skip": "Aller au contenu principal",
+    "navigation": "Navigation principale",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "language": "Langue {{language}}"
+  },
   "common": {
     "loading": "Chargement...",
     "error": "Erreur",

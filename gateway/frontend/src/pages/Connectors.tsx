@@ -12,6 +12,7 @@
  * Types supportes : LDAP, SQL (PostgreSQL, MySQL, MSSQL, Oracle),
  *   ERP (Odoo), IGA (MidPoint, Keycloak).
  */
+import Modal from '../components/Modal'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -284,10 +285,11 @@ export default function Connectors() {
     if (isSelect) {
       return (
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor={'connector-config-' + key} className="block text-sm font-medium text-gray-700 mb-1">
             {schema.title || key}
           </label>
           <select
+            id={'connector-config-' + key}
             value={value || ''}
             onChange={(e) => onChange(e.target.value)}
             className="input"
@@ -306,10 +308,11 @@ export default function Connectors() {
     if (isTextarea) {
       return (
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor={'connector-config-' + key} className="block text-sm font-medium text-gray-700 mb-1">
             {schema.title || key}
           </label>
           <textarea
+            id={'connector-config-' + key}
             value={value || ''}
             onChange={(e) => onChange(e.target.value)}
             className="input min-h-[100px]"
@@ -321,11 +324,12 @@ export default function Connectors() {
 
     return (
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={'connector-config-' + key} className="block text-sm font-medium text-gray-700 mb-1">
           {schema.title || key}
         </label>
         <div className="relative">
           <input
+            id={'connector-config-' + key}
             type={isPassword && !showPasswords[key] ? 'password' : isNumber ? 'number' : 'text'}
             value={value || ''}
             onChange={(e) => onChange(isNumber ? parseInt(e.target.value) || 0 : e.target.value)}
@@ -335,8 +339,9 @@ export default function Connectors() {
           {isPassword && (
             <button
               type="button"
+              aria-label={(showPasswords[key] ? 'Masquer ' : 'Afficher ') + key}
               onClick={() => setShowPasswords((prev) => ({ ...prev, [key]: !prev[key] }))}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-600"
             >
               {showPasswords[key] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -366,7 +371,7 @@ export default function Connectors() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Connecteurs</h1>
-          <p className="text-gray-500 mt-1">
+          <p className="text-gray-600 mt-1">
             Gerez les connexions aux bases de donnees et systemes externes
           </p>
         </div>
@@ -380,14 +385,15 @@ export default function Connectors() {
 
       {/* Modal de création */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl mx-4 overflow-hidden max-h-[90vh] overflow-y-auto">
+        <Modal titleId="connector-create-title" onClose={handleCloseCreate}
+          className="w-[calc(100%_-_2rem)] max-w-3xl rounded-xl shadow-2xl overflow-y-auto">
+          <div>
             <div className="flex items-center justify-between px-6 py-4 border-b bg-gradient-to-r from-blue-600 to-blue-700 sticky top-0 z-10">
-              <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+              <h2 id="connector-create-title" data-dialog-title tabIndex={-1} className="text-xl font-semibold text-white flex items-center gap-2">
                 <Database className="w-6 h-6" />
                 {createStep === 1 ? 'Choisir un type de connecteur' : `Configurer ${selectedType?.name}`}
               </h2>
-              <button onClick={handleCloseCreate} className="text-white/80 hover:text-white">
+              <button onClick={handleCloseCreate} type="button" aria-label="Fermer" className="text-white hover:bg-black/15 rounded">
                 <X className="w-6 h-6" />
               </button>
             </div>
@@ -399,7 +405,7 @@ export default function Connectors() {
                   {groupedTypes &&
                     Object.entries(groupedTypes).map(([category, types]) => (
                       <div key={category}>
-                        <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3 flex items-center gap-2">
+                        <h3 className="text-sm font-semibold text-gray-600 uppercase mb-3 flex items-center gap-2">
                           <span className={`px-2 py-0.5 rounded ${TYPE_COLORS[category]}`}>
                             {category.toUpperCase()}
                           </span>
@@ -421,7 +427,7 @@ export default function Connectors() {
                                     <div className="font-semibold text-gray-900">{type.name}</div>
                                   </div>
                                 </div>
-                                <p className="text-sm text-gray-500">{type.description}</p>
+                                <p className="text-sm text-gray-600">{type.description}</p>
                               </button>
                             )
                           })}
@@ -435,11 +441,11 @@ export default function Connectors() {
                   {/* Basic info */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                      <label htmlFor="new-connectorname" className="block text-sm font-medium text-gray-700 mb-1">
                         Nom technique (unique)
                       </label>
                       <input
-                        type="text"
+                        id="new-connectorname" type="text"
                         value={connectorName}
                         onChange={(e) => setConnectorName(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_'))}
                         className="input"
@@ -447,11 +453,11 @@ export default function Connectors() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                      <label htmlFor="new-connectordisplayname" className="block text-sm font-medium text-gray-700 mb-1">
                         Nom d'affichage
                       </label>
                       <input
-                        type="text"
+                        id="new-connectordisplayname" type="text"
                         value={connectorDisplayName}
                         onChange={(e) => setConnectorDisplayName(e.target.value)}
                         className="input"
@@ -461,11 +467,11 @@ export default function Connectors() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="new-connectordescription" className="block text-sm font-medium text-gray-700 mb-1">
                       Description (optionnel)
                     </label>
                     <input
-                      type="text"
+                      id="new-connectordescription" type="text"
                       value={connectorDescription}
                       onChange={(e) => setConnectorDescription(e.target.value)}
                       className="input"
@@ -493,6 +499,7 @@ export default function Connectors() {
                   {/* Test result */}
                   {testResult && (
                     <div
+                      role={testResult.success ? "status" : "alert"}
                       className={`p-4 rounded-lg border ${
                         testResult.success
                           ? 'bg-green-50 border-green-200 text-green-700'
@@ -568,15 +575,16 @@ export default function Connectors() {
               )}
             </div>
           </div>
-        </div>
+        </Modal>
       )}
 
       {/* Modal d'édition */}
       {showEditModal && selectedConnector && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl mx-4 overflow-hidden max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-6 py-4 border-b bg-gradient-to-r from-amber-500 to-amber-600 sticky top-0 z-10">
-              <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+        <Modal titleId="connector-edit-title" onClose={() => { setShowEditModal(false); setSelectedConnector(null) }}
+          className="w-[calc(100%_-_2rem)] max-w-2xl rounded-xl shadow-2xl overflow-y-auto">
+          <div>
+            <div className="flex items-center justify-between px-6 py-4 border-b bg-gradient-to-r from-amber-800 to-amber-900 sticky top-0 z-10">
+              <h2 id="connector-edit-title" data-dialog-title tabIndex={-1} className="text-xl font-semibold text-white flex items-center gap-2">
                 <Edit className="w-6 h-6" />
                 Modifier {selectedConnector.display_name}
               </h2>
@@ -585,7 +593,7 @@ export default function Connectors() {
                   setShowEditModal(false)
                   setSelectedConnector(null)
                 }}
-                className="text-white/80 hover:text-white"
+                type="button" aria-label="Fermer" className="text-white hover:bg-black/15 rounded"
               >
                 <X className="w-6 h-6" />
               </button>
@@ -598,9 +606,9 @@ export default function Connectors() {
                   <span className={`px-2 py-0.5 rounded ${TYPE_COLORS[selectedConnector.connector_type]}`}>
                     {selectedConnector.connector_type.toUpperCase()}
                   </span>
-                  <span className="text-gray-400">/</span>
+                  <span className="text-gray-600">/</span>
                   <span>{selectedConnector.connector_subtype}</span>
-                  <span className="text-gray-400">|</span>
+                  <span className="text-gray-600">|</span>
                   <code className="bg-gray-200 px-1 rounded">{selectedConnector.name}</code>
                 </div>
               </div>
@@ -608,22 +616,22 @@ export default function Connectors() {
               {/* Edit fields */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="edit-connectordisplayname" className="block text-sm font-medium text-gray-700 mb-1">
                     Nom d'affichage
                   </label>
                   <input
-                    type="text"
+                    id="edit-connectordisplayname" type="text"
                     value={connectorDisplayName}
                     onChange={(e) => setConnectorDisplayName(e.target.value)}
                     className="input"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="edit-connectordescription" className="block text-sm font-medium text-gray-700 mb-1">
                     Description
                   </label>
                   <input
-                    type="text"
+                    id="edit-connectordescription" type="text"
                     value={connectorDescription}
                     onChange={(e) => setConnectorDescription(e.target.value)}
                     className="input"
@@ -640,11 +648,12 @@ export default function Connectors() {
                 <div className="space-y-4">
                   {Object.entries(formData).map(([key, value]) => (
                     <div key={key}>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                      <label htmlFor={'connector-edit-config-' + key} className="block text-sm font-medium text-gray-700 mb-1">
                         {key}
                       </label>
                       <div className="relative">
                         <input
+                          id={'connector-edit-config-' + key}
                           type={
                             typeof value === 'string' && value.includes('*')
                               ? 'text'
@@ -671,8 +680,9 @@ export default function Connectors() {
                           key.toLowerCase().includes('token')) && (
                           <button
                             type="button"
+                            aria-label={(showPasswords[key] ? 'Masquer ' : 'Afficher ') + key}
                             onClick={() => setShowPasswords((prev) => ({ ...prev, [key]: !prev[key] }))}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-600"
                           >
                             {showPasswords[key] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
@@ -686,6 +696,7 @@ export default function Connectors() {
               {/* Test result */}
               {testResult && (
                 <div
+                  role={testResult.success ? "status" : "alert"}
                   className={`p-4 rounded-lg border ${
                     testResult.success
                       ? 'bg-green-50 border-green-200 text-green-700'
@@ -750,25 +761,25 @@ export default function Connectors() {
               </div>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
 
       {/* Filters */}
       <div className="card">
         <div className="flex flex-col md:flex-row gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600" />
             <input
               type="text"
-              placeholder="Rechercher un connecteur..."
+              aria-label="Rechercher un connecteur" placeholder="Rechercher un connecteur..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="input pl-10"
             />
           </div>
           <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-gray-400" />
-            <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="input w-48">
+            <Filter className="w-5 h-5 text-gray-600" />
+            <select aria-label="Type de connecteur" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="input w-48">
               <option value="">Tous les types</option>
               <option value="sql">SQL</option>
               <option value="ldap">LDAP</option>
@@ -782,11 +793,11 @@ export default function Connectors() {
       {/* Connectors grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {isLoading ? (
-          <div className="col-span-full text-center py-12 text-gray-500">Chargement...</div>
+          <div role="status" className="col-span-full text-center py-12 text-gray-600">Chargement...</div>
         ) : filteredConnectors.length === 0 ? (
           <div className="col-span-full text-center py-12">
             <Database className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500">Aucun connecteur configure</p>
+            <p className="text-gray-600">Aucun connecteur configure</p>
             {canWrite && (
               <button
                 onClick={() => setShowCreateModal(true)}
@@ -817,14 +828,18 @@ export default function Connectors() {
                       }`}
                     >
                       <Icon
-                        className={`w-6 h-6 ${connector.is_active ? 'text-blue-600' : 'text-gray-400'}`}
+                        className={`w-6 h-6 ${connector.is_active ? 'text-blue-600' : 'text-gray-600'}`}
                       />
                     </div>
                     <div>
                       <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
-                        {connector.display_name}
+                        {canWrite ? (
+                          <button type="button" aria-haspopup="dialog" className="text-left hover:underline">
+                            {connector.display_name}
+                          </button>
+                        ) : connector.display_name}
                       </h3>
-                      <p className="text-sm text-gray-500">{connector.name}</p>
+                      <p className="text-sm text-gray-600">{connector.name}</p>
                     </div>
                   </div>
                   {getHealthBadge(connector.last_health_status)}
@@ -834,23 +849,23 @@ export default function Connectors() {
                   <span className={`px-2 py-0.5 text-xs rounded ${TYPE_COLORS[connector.connector_type]}`}>
                     {connector.connector_type.toUpperCase()}
                   </span>
-                  <span className="text-xs text-gray-400">{typeInfo?.name || connector.connector_subtype}</span>
+                  <span className="text-xs text-gray-600">{typeInfo?.name || connector.connector_subtype}</span>
                 </div>
 
                 {connector.description && (
-                  <p className="text-sm text-gray-500 mb-3 line-clamp-2">{connector.description}</p>
+                  <p className="text-sm text-gray-600 mb-3 line-clamp-2">{connector.description}</p>
                 )}
 
-                <div className="flex items-center justify-between text-xs text-gray-400 pt-3 border-t">
+                <div className="flex items-center justify-between text-xs text-gray-600 pt-3 border-t">
                   <div className="flex items-center gap-1">
                     {connector.is_active ? (
                       <>
                         <Power className="w-3 h-3 text-green-500" />
-                        <span className="text-green-600">Actif</span>
+                        <span className="text-green-800">Actif</span>
                       </>
                     ) : (
                       <>
-                        <PowerOff className="w-3 h-3 text-gray-400" />
+                        <PowerOff className="w-3 h-3 text-gray-600" />
                         <span>Inactif</span>
                       </>
                     )}

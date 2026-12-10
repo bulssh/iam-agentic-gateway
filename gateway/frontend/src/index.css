@@ -219,7 +219,7 @@ body {
   }
 
   .input {
-    @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all;
+    @apply w-full px-4 py-2 border border-gray-500 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-700 transition-all;
   }
 
   .badge {
@@ -240,5 +240,24 @@ body {
 
   .badge-info {
     @apply bg-blue-100 text-blue-800;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid #1e3a8a;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]) {
+  scroll-margin-block: 5rem 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -73,16 +73,16 @@ export default function AiSettings() {
   const test = useMutation({ mutationFn: testLlmProvider, onSuccess: refresh })
   const reindex = useMutation({ mutationFn: reindexVectors, onSuccess: refresh })
 
-  if (isLoading || !data) return <div className="text-gray-500">Chargement…</div>
+  if (isLoading || !data) return <div role="status" className="text-gray-600">Chargement…</div>
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Bot className="w-8 h-8 text-gray-400" />
+          <Bot className="w-8 h-8 text-gray-600" />
           Réglages IA
         </h1>
-        <p className="text-gray-500 mt-1">
+        <p className="text-gray-600 mt-1">
           L'agent conseille, il ne décide jamais : sans modèle disponible, les demandes continuent sans analyse IA.
         </p>
       </div>
@@ -103,7 +103,7 @@ export default function AiSettings() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
           <div>
-            <p className="text-gray-500">Nom</p>
+            <p className="text-gray-600">Nom</p>
             <p className="font-medium">
               {data.active.name === 'env' ? 'Variables d’environnement' : data.active.name}
               {data.active.local && (
@@ -112,36 +112,36 @@ export default function AiSettings() {
             </p>
           </div>
           <div>
-            <p className="text-gray-500">Modèle</p>
+            <p className="text-gray-600">Modèle</p>
             <p className="font-mono text-xs">{data.active.model}</p>
           </div>
           <div>
-            <p className="text-gray-500">URL</p>
+            <p className="text-gray-600">URL</p>
             <p className="font-mono text-xs break-all">{data.active.base_url}</p>
           </div>
           <div>
-            <p className="text-gray-500">Clé API</p>
-            <p className={data.active.has_key ? 'text-green-600' : 'text-orange-600'}>
+            <p className="text-gray-600">Clé API</p>
+            <p className={data.active.has_key ? 'text-green-800' : 'text-orange-800'}>
               {data.active.has_key ? 'Enregistrée' : 'Absente'}
             </p>
           </div>
         </div>
         {test.isPending && data.active.local && (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-600">
             Modèle local : le premier appel le charge en mémoire, cela peut prendre une minute.
           </p>
         )}
-        {test.isError && <p className="text-sm text-red-600">{errorMessage(test.error)}</p>}
+        {test.isError && <p role="alert" className="text-sm text-red-700">{errorMessage(test.error)}</p>}
         {test.data && (
-          <div className="text-sm space-y-1">
-            <p className={`flex items-center gap-2 ${test.data.ok ? 'text-green-700' : 'text-red-600'}`}>
+          <div role="status" className="text-sm space-y-1">
+            <p className={`flex items-center gap-2 ${test.data.ok ? 'text-green-700' : 'text-red-700'}`}>
               {test.data.ok ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
               {test.data.ok
                 ? `Sortie JSON : ${test.data.message} (${test.data.model}, ${test.data.latency_ms} ms)`
                 : test.data.error}
             </p>
             {test.data.ok && (
-              <p className={`flex items-center gap-2 ${test.data.tools_ok ? 'text-green-700' : 'text-orange-600'}`}>
+              <p className={`flex items-center gap-2 ${test.data.tools_ok ? 'text-green-700' : 'text-orange-800'}`}>
                 {test.data.tools_ok ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
                 {test.data.tools_ok
                   ? `Appel d'outils : OK (${test.data.tools_latency_ms} ms)`
@@ -169,7 +169,7 @@ export default function AiSettings() {
             const pct = Math.min(100, Math.round((used / limit) * 100))
             return (
               <div key={key}>
-                <p className="text-sm text-gray-500">{LIMIT_LABELS[key] ?? key}</p>
+                <p className="text-sm text-gray-600">{LIMIT_LABELS[key] ?? key}</p>
                 <p className="font-semibold">
                   {used.toLocaleString('fr-FR')} / {limit.toLocaleString('fr-FR')}
                 </p>
@@ -183,7 +183,7 @@ export default function AiSettings() {
             )
           })}
         </div>
-        <p className="text-xs text-gray-500 mt-3">
+        <p className="text-xs text-gray-600 mt-3">
           Aujourd'hui : {data.usage.ok_today} appel(s) réussi(s), {data.usage.failed_today} en échec.
           {data.usage.applied &&
             data.usage.exhausted.length > 0 &&
@@ -194,15 +194,15 @@ export default function AiSettings() {
 
       {/* Fournisseurs enregistres */}
       <div className="card">
-        <h2 className="font-semibold mb-3">Fournisseurs enregistrés</h2>
-        <table className="w-full text-sm">
+        <h2 id="provider-list-title" className="font-semibold mb-3">Fournisseurs enregistrés</h2>
+        <table aria-labelledby="provider-list-title" className="w-full text-sm">
           <thead>
-            <tr className="text-left text-gray-500 border-b">
-              <th className="py-2">Nom</th>
-              <th className="py-2">Modèle</th>
-              <th className="py-2">Sortie</th>
-              <th className="py-2">Clé</th>
-              <th className="py-2" />
+            <tr className="text-left text-gray-600 border-b">
+              <th scope="col" className="py-2">Nom</th>
+              <th scope="col" className="py-2">Modèle</th>
+              <th scope="col" className="py-2">Sortie</th>
+              <th scope="col" className="py-2">Clé</th>
+              <th scope="col" className="py-2"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody>
@@ -213,10 +213,10 @@ export default function AiSettings() {
               <td className="py-2">{data.env_default.has_key ? 'oui' : 'non'}</td>
               <td className="py-2 text-right">
                 {data.active.name === 'env' ? (
-                  <span className="text-green-600 text-xs">Actif</span>
+                  <span className="text-green-800 text-xs">Actif</span>
                 ) : (
                   canWrite && (
-                    <button onClick={() => activate.mutate('env')} className="text-primary-600 text-xs hover:underline">
+                    <button onClick={() => activate.mutate('env')} className="text-blue-700 text-xs hover:underline">
                       Activer
                     </button>
                   )
@@ -231,10 +231,10 @@ export default function AiSettings() {
                 <td className="py-2">{p.has_key ? 'oui' : 'non'}</td>
                 <td className="py-2 text-right space-x-3">
                   {p.is_active ? (
-                    <span className="text-green-600 text-xs">Actif</span>
+                    <span className="text-green-800 text-xs">Actif</span>
                   ) : (
                     canWrite && (
-                      <button onClick={() => activate.mutate(p.name)} className="text-primary-600 text-xs hover:underline">
+                      <button onClick={() => activate.mutate(p.name)} className="text-blue-700 text-xs hover:underline">
                         Activer
                       </button>
                     )
@@ -248,7 +248,7 @@ export default function AiSettings() {
                     </button>
                   )}
                   {canWrite && !p.is_active && (
-                    <button onClick={() => remove.mutate(p.name)} className="text-red-600 text-xs" title="Supprimer">
+                    <button onClick={() => remove.mutate(p.name)} className="text-red-700 text-xs" title="Supprimer" aria-label={'Supprimer le fournisseur ' + p.name}>
                       <Trash2 className="w-4 h-4 inline" />
                     </button>
                   )}
@@ -258,14 +258,14 @@ export default function AiSettings() {
           </tbody>
         </table>
         {(activate.isError || remove.isError) && (
-          <p className="text-sm text-red-600 mt-2">{errorMessage(activate.error ?? remove.error)}</p>
+          <p className="text-sm text-red-700 mt-2">{errorMessage(activate.error ?? remove.error)}</p>
         )}
       </div>
 
       {canWrite && (
         <div className="card space-y-3">
           <h2 className="font-semibold flex items-center gap-2">
-            <KeyRound className="w-5 h-5 text-gray-400" /> Ajouter ou modifier un fournisseur
+            <KeyRound className="w-5 h-5 text-gray-600" /> Ajouter ou modifier un fournisseur
           </h2>
           <div className="flex gap-2 text-sm">
             Modèles :
@@ -273,7 +273,7 @@ export default function AiSettings() {
               <button
                 key={k}
                 onClick={() => setForm({ ...form, name: k, ...PRESETS[k] })}
-                className="text-primary-600 hover:underline"
+                className="text-blue-700 hover:underline"
               >
                 {k}
               </button>
@@ -313,7 +313,7 @@ export default function AiSettings() {
                 <option value="json_schema">Schéma JSON strict (Groq)</option>
                 <option value="json_object">Objet JSON (Ollama)</option>
               </select>
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-gray-600">
                 Avec Ollama, le schéma strict peut aussi fonctionner : à vérifier avec « Tester la connexion ».
               </span>
             </label>
@@ -322,8 +322,8 @@ export default function AiSettings() {
             <button onClick={() => save.mutate()} disabled={save.isPending} className="btn-primary">
               Enregistrer
             </button>
-            {save.isSuccess && <span className="text-sm text-green-600">Enregistré. Activez-le pour l'utiliser.</span>}
-            {save.isError && <span className="text-sm text-red-600">{errorMessage(save.error)}</span>}
+            {save.isSuccess && <span role="status" className="text-sm text-green-800">Enregistré. Activez-le pour l'utiliser.</span>}
+            {save.isError && <span role="alert" className="text-sm text-red-700">{errorMessage(save.error)}</span>}
           </div>
         </div>
       )}
@@ -332,7 +332,7 @@ export default function AiSettings() {
       <div className="card space-y-2">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold flex items-center gap-2">
-            <Database className="w-5 h-5 text-gray-400" /> Embeddings locaux et base vectorielle
+            <Database className="w-5 h-5 text-gray-600" /> Embeddings locaux et base vectorielle
           </h2>
           {canWrite && (
             <button
@@ -360,7 +360,7 @@ export default function AiSettings() {
             Réindexé : {Object.entries(reindex.data.indexed).map(([k, v]) => `${k} ${v}`).join(', ')}
           </p>
         )}
-        {reindex.isError && <p className="text-sm text-red-600">{errorMessage(reindex.error)}</p>}
+        {reindex.isError && <p className="text-sm text-red-700">{errorMessage(reindex.error)}</p>}
       </div>
     </div>
   )

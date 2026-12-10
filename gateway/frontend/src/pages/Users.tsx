@@ -7,6 +7,7 @@
  * - Reinitialisation du mot de passe, fermeture des sessions, desactivation
  * - Rappel de la matrice : roles et permissions
  */
+import Modal from '../components/Modal'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -55,12 +56,13 @@ function RolePicker({
           <button
             type="button"
             key={role.name}
+            aria-pressed={selected.includes(role.name)}
             onClick={() => onToggle(role.name)}
             title={role.description}
             className={`px-2 py-1 rounded text-xs transition-colors ${
               selected.includes(role.name)
                 ? ROLE_COLORS[role.name] || 'bg-gray-100 text-gray-700'
-                : 'bg-gray-50 text-gray-400 border border-dashed border-gray-300'
+                : 'bg-gray-50 text-gray-600 border border-dashed border-gray-300'
             }`}
           >
             {role.display_name}
@@ -141,27 +143,27 @@ export default function UsersPage() {
             <Users className="w-7 h-7 text-blue-500" />
             Comptes de la console
           </h1>
-          <p className="text-gray-500 mt-1">Qui peut se connecter, avec quels roles</p>
+          <p className="text-gray-600 mt-1">Qui peut se connecter, avec quels roles</p>
         </div>
         <div className="flex gap-2">
           <button onClick={() => refetch()} className="btn-secondary flex items-center gap-2">
             <RefreshCw className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} />
             Actualiser
           </button>
-          <button onClick={() => setShowCreate(true)} className="btn-primary flex items-center gap-2">
+          <button type="button" aria-haspopup="dialog" onClick={() => { createMutation.reset(); setShowCreate(true) }} className="btn-primary flex items-center gap-2">
             <UserPlus className="w-4 h-4" />
             Nouveau compte
           </button>
         </div>
       </div>
 
-      {notice && (
+      {notice && !showCreate && (
         <div
           className={`p-4 rounded-lg text-sm flex justify-between items-start gap-4 ${
             notice.kind === 'ok' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700'
           }`}
         >
-          <span className="break-all">{notice.text}</span>
+          <span role={notice.kind === 'error' ? 'alert' : 'status'} className="break-all">{notice.text}</span>
           <button onClick={() => setNotice(null)} aria-label="Fermer">
             <X className="w-4 h-4" />
           </button>
@@ -170,14 +172,14 @@ export default function UsersPage() {
 
       <div className="card overflow-x-auto p-0">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-500">
+          <thead className="bg-gray-50 text-left text-gray-600">
             <tr>
-              <th className="px-4 py-3">Compte</th>
-              <th className="px-4 py-3">Email</th>
-              <th className="px-4 py-3">Roles</th>
-              <th className="px-4 py-3">Etat</th>
-              <th className="px-4 py-3">Derniere connexion</th>
-              <th className="px-4 py-3 text-right">Actions</th>
+              <th scope="col" className="px-4 py-3">Compte</th>
+              <th scope="col" className="px-4 py-3">Email</th>
+              <th scope="col" className="px-4 py-3">Roles</th>
+              <th scope="col" className="px-4 py-3">Etat</th>
+              <th scope="col" className="px-4 py-3">Derniere connexion</th>
+              <th scope="col" className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -185,7 +187,7 @@ export default function UsersPage() {
               <tr key={u.id} className={u.is_active ? '' : 'opacity-60'}>
                 <td className="px-4 py-3">
                   <div className="font-medium">{u.username}</div>
-                  <div className="text-xs text-gray-500">{u.full_name || '-'}</div>
+                  <div className="text-xs text-gray-600">{u.full_name || '-'}</div>
                 </td>
                 <td className="px-4 py-3">{u.email}</td>
                 <td className="px-4 py-3">
@@ -202,7 +204,7 @@ export default function UsersPage() {
                   )}
                 </td>
                 <td className="px-4 py-3">{status(u)}</td>
-                <td className="px-4 py-3 text-gray-500">
+                <td className="px-4 py-3 text-gray-600">
                   {u.last_login ? new Date(u.last_login).toLocaleString('fr-FR') : 'Jamais'}
                 </td>
                 <td className="px-4 py-3">
@@ -210,13 +212,13 @@ export default function UsersPage() {
                     {editing === u.username ? (
                       <>
                         <button
-                          className="p-2 text-green-600 hover:bg-green-50 rounded"
-                          title="Enregistrer"
+                          className="p-2 text-green-800 hover:bg-green-50 rounded"
+                          title="Enregistrer" aria-label="Enregistrer"
                           onClick={() => rolesMutation.mutate({ username: u.username, roles: editRoles })}
                         >
                           <Save className="w-4 h-4" />
                         </button>
-                        <button className="p-2 text-gray-500 hover:bg-gray-100 rounded" title="Annuler" onClick={() => setEditing(null)}>
+                        <button className="p-2 text-gray-600 hover:bg-gray-100 rounded" title="Annuler" aria-label="Annuler" onClick={() => setEditing(null)}>
                           <X className="w-4 h-4" />
                         </button>
                       </>
@@ -225,7 +227,7 @@ export default function UsersPage() {
                         <>
                           <button
                             className="p-2 text-blue-600 hover:bg-blue-50 rounded"
-                            title="Modifier les roles"
+                            title="Modifier les roles" aria-label="Modifier les roles"
                             onClick={() => {
                               setEditing(u.username)
                               setEditRoles(u.roles)
@@ -234,23 +236,23 @@ export default function UsersPage() {
                             <Edit2 className="w-4 h-4" />
                           </button>
                           <button
-                            className="p-2 text-amber-600 hover:bg-amber-50 rounded"
-                            title="Reinitialiser le mot de passe"
+                            className="p-2 text-amber-800 hover:bg-amber-50 rounded"
+                            title="Reinitialiser le mot de passe" aria-label="Reinitialiser le mot de passe"
                             onClick={() => confirm(`Reinitialiser le mot de passe de ${u.username} ?`) && resetMutation.mutate(u.username)}
                           >
                             <KeyRound className="w-4 h-4" />
                           </button>
                           <button
                             className="p-2 text-gray-600 hover:bg-gray-100 rounded"
-                            title="Fermer toutes ses sessions"
+                            title="Fermer toutes ses sessions" aria-label="Fermer toutes ses sessions"
                             onClick={() => revokeMutation.mutate(u.username)}
                           >
                             <LogOut className="w-4 h-4" />
                           </button>
                           {u.username !== me?.username && (
                             <button
-                              className="p-2 text-red-600 hover:bg-red-50 rounded"
-                              title="Desactiver"
+                              className="p-2 text-red-700 hover:bg-red-50 rounded"
+                              title="Desactiver" aria-label="Desactiver"
                               onClick={() => confirm(`Desactiver le compte ${u.username} ?`) && deactivateMutation.mutate(u.username)}
                             >
                               <Trash2 className="w-4 h-4" />
@@ -279,33 +281,35 @@ export default function UsersPage() {
                 <span className={`px-2 py-1 rounded text-xs font-medium ${ROLE_COLORS[role.name] || 'bg-gray-100'}`}>
                   {role.display_name}
                 </span>
-                {role.level > 0 && <span className="text-xs text-gray-500">Approbation niveau {role.level}</span>}
+                {role.level > 0 && <span className="text-xs text-gray-600">Approbation niveau {role.level}</span>}
               </div>
               <p className="text-sm text-gray-600 mb-2">{role.description}</p>
-              <p className="text-xs text-gray-400">{role.permissions.join(' · ')}</p>
+              <p className="text-xs text-gray-600">{role.permissions.join(' · ')}</p>
             </div>
           ))}
         </div>
       </div>
 
       {showCreate && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <Modal titleId="new-console-user-title" onClose={() => setShowCreate(false)}
+          className="w-[calc(100%_-_2rem)] max-w-md rounded-xl shadow-xl overflow-y-auto">
           <form
-            className="bg-white rounded-xl p-6 w-full max-w-md space-y-4"
+            className="p-6 space-y-4" aria-busy={createMutation.isPending}
             onSubmit={(e) => {
               e.preventDefault()
               createMutation.mutate(newUser)
             }}
           >
-            <h2 className="text-lg font-semibold">Nouveau compte</h2>
-            <input className="input" placeholder="Nom d'utilisateur" required value={newUser.username}
+            <h2 id="new-console-user-title" data-dialog-title tabIndex={-1} className="text-lg font-semibold">Nouveau compte</h2>
+            {createMutation.isError && <p role="alert" className="text-sm text-red-700">{errorMessage(createMutation.error)}</p>}
+            <input className="input" placeholder="Nom d'utilisateur" required aria-label="Nom d'utilisateur" value={newUser.username}
               onChange={(e) => setNewUser({ ...newUser, username: e.target.value })} />
-            <input className="input" placeholder="Nom complet" value={newUser.full_name}
+            <input className="input" placeholder="Nom complet" aria-label="Nom complet" value={newUser.full_name}
               onChange={(e) => setNewUser({ ...newUser, full_name: e.target.value })} />
-            <input className="input" type="email" placeholder="Email" required value={newUser.email}
+            <input className="input" type="email" placeholder="Email" required aria-label="Email" value={newUser.email}
               onChange={(e) => setNewUser({ ...newUser, email: e.target.value })} />
-            <input className="input" type="password" placeholder="Mot de passe provisoire (12 caracteres, lettres et chiffres)"
-              required minLength={12} value={newUser.password}
+            <input className="input" type="password" autoComplete="new-password" placeholder="Mot de passe provisoire (12 caracteres, lettres et chiffres)"
+              required minLength={12} aria-label="Mot de passe provisoire" value={newUser.password}
               onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} />
             <div>
               <p className="text-sm text-gray-600 mb-2">Roles</p>
@@ -319,7 +323,7 @@ export default function UsersPage() {
               </button>
             </div>
           </form>
-        </div>
+        </Modal>
       )}
     </div>
   )

@@ -1,4 +1,11 @@
 {
+  "accessibility": {
+    "skip": "Перейти до основного вмісту",
+    "navigation": "Головна навігація",
+    "openMenu": "Відкрити меню",
+    "closeMenu": "Закрити меню",
+    "language": "Мова {{language}}"
+  },
   "common": {
     "loading": "Завантаження...",
     "error": "Помилка",

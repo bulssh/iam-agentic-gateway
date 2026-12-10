@@ -6,6 +6,7 @@
  * Chaque entree indique le type d'acteur (humain, agent IA, systeme) et
  * l'identifiant de requete HTTP qui permet de regrouper les evenements lies.
  */
+import Modal from '../components/Modal'
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
@@ -36,7 +37,7 @@ const ACTOR_TYPES: Record<ActorType, { label: string; icon: typeof User; classNa
 
 function SeverityIcon({ severity }: { severity: string }) {
   const level = severity?.toUpperCase()
-  if (level === 'ERROR' || level === 'CRITICAL') return <AlertTriangle className="w-4 h-4 text-red-500" />
+  if (level === 'ERROR' || level === 'CRITICAL') return <AlertTriangle className="w-4 h-4 text-red-700" />
   if (level === 'WARNING') return <AlertTriangle className="w-4 h-4 text-yellow-500" />
   return <Info className="w-4 h-4 text-blue-500" />
 }
@@ -51,7 +52,7 @@ function ActorBadge({ entry }: { entry: AuditEntry }) {
         {meta.label}
       </span>
       <span className="text-sm text-gray-700">{entry.actor || '-'}</span>
-      {entry.on_behalf_of && <span className="text-xs text-gray-400">pour {entry.on_behalf_of}</span>}
+      {entry.on_behalf_of && <span className="text-xs text-gray-600">pour {entry.on_behalf_of}</span>}
     </div>
   )
 }
@@ -109,10 +110,10 @@ export default function AuditLogs() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <FileText className="w-8 h-8 text-gray-400" />
+            <FileText className="w-8 h-8 text-gray-600" />
             Journal d'audit
           </h1>
-          <p className="text-gray-500 mt-1">
+          <p className="text-gray-600 mt-1">
             En ajout seul : aucune entrée ne peut être modifiée ni supprimée.
           </p>
         </div>
@@ -139,9 +140,9 @@ export default function AuditLogs() {
           }`}
         >
           {verify.data.valid ? (
-            <ShieldCheck className="w-5 h-5 text-green-600" />
+            <ShieldCheck className="w-5 h-5 text-green-800" />
           ) : (
-            <ShieldAlert className="w-5 h-5 text-red-600" />
+            <ShieldAlert className="w-5 h-5 text-red-700" />
           )}
           <p className="text-sm">
             {verify.data.valid
@@ -150,27 +151,27 @@ export default function AuditLogs() {
           </p>
         </div>
       )}
-      {verify.isError && <div className="card text-sm text-red-600">Vérification impossible.</div>}
-      {exportCsv.isError && <div className="card text-sm text-red-600">Export impossible.</div>}
+      {verify.isError && <div role="alert" className="card text-sm text-red-700">Vérification impossible.</div>}
+      {exportCsv.isError && <div role="alert" className="card text-sm text-red-700">Export impossible.</div>}
       {exportCsv.data !== undefined && !exportCsv.isPending && (
-        <div className="card text-sm text-gray-600">Export téléchargé : {exportCsv.data} entrée(s).</div>
+        <div role="status" className="card text-sm text-gray-600">Export téléchargé : {exportCsv.data} entrée(s).</div>
       )}
 
       <div className="card">
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600" />
             <input
               type="text"
-              placeholder="Rechercher (action, compte, acteur, détails)…"
+              aria-label="Rechercher dans le journal" placeholder="Rechercher (action, compte, acteur, détails)…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="input pl-10"
             />
           </div>
           <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-gray-400" />
-            <select value={category} onChange={(e) => setCategory(e.target.value)} className="input w-44">
+            <Filter className="w-5 h-5 text-gray-600" />
+            <select aria-label="Catégorie" value={category} onChange={(e) => setCategory(e.target.value)} className="input w-44">
               <option value="">Toutes catégories</option>
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
@@ -180,6 +181,7 @@ export default function AuditLogs() {
             </select>
           </div>
           <select
+            aria-label="Type d’acteur"
             value={actorType}
             onChange={(e) => setActorType(e.target.value as ActorType | '')}
             className="input w-40"
@@ -191,12 +193,12 @@ export default function AuditLogs() {
           </select>
           <input
             type="text"
-            placeholder="ID de requête"
+            aria-label="ID de requête" placeholder="ID de requête"
             value={requestId}
             onChange={(e) => setRequestId(e.target.value.trim())}
             className="input w-44 font-mono text-xs"
           />
-          <select value={limit} onChange={(e) => setLimit(Number(e.target.value))} className="input w-28">
+          <select aria-label="Nombre d’entrées affichées" value={limit} onChange={(e) => setLimit(Number(e.target.value))} className="input w-28">
             <option value={50}>50</option>
             <option value={100}>100</option>
             <option value={200}>200</option>
@@ -204,7 +206,7 @@ export default function AuditLogs() {
           </select>
         </div>
         {filtering && search.data && (
-          <p className="text-xs text-gray-500 mt-2">{search.data.total} entrée(s) trouvée(s)</p>
+          <p className="text-xs text-gray-600 mt-2">{search.data.total} entrée(s) trouvée(s)</p>
         )}
       </div>
 
@@ -213,24 +215,24 @@ export default function AuditLogs() {
           <table className="w-full">
             <thead className="sticky top-0 bg-white">
               <tr className="border-b border-gray-200 text-left text-sm">
-                <th className="py-3 px-4 font-medium text-gray-500">Date</th>
-                <th className="py-3 px-4 font-medium text-gray-500">Catégorie</th>
-                <th className="py-3 px-4 font-medium text-gray-500">Action</th>
-                <th className="py-3 px-4 font-medium text-gray-500">Acteur</th>
-                <th className="py-3 px-4 font-medium text-gray-500">Compte</th>
-                <th className="py-3 px-4 font-medium text-gray-500">Requête</th>
+                <th scope="col" className="py-3 px-4 font-medium text-gray-600">Date</th>
+                <th scope="col" className="py-3 px-4 font-medium text-gray-600">Catégorie</th>
+                <th scope="col" className="py-3 px-4 font-medium text-gray-600">Action</th>
+                <th scope="col" className="py-3 px-4 font-medium text-gray-600">Acteur</th>
+                <th scope="col" className="py-3 px-4 font-medium text-gray-600">Compte</th>
+                <th scope="col" className="py-3 px-4 font-medium text-gray-600">Requête</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-8 text-gray-500">
+                  <td colSpan={6} className="text-center py-8 text-gray-600">
                     Chargement…
                   </td>
                 </tr>
               ) : !logs || logs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-8 text-gray-500">
+                  <td colSpan={6} className="text-center py-8 text-gray-600">
                     Aucune entrée
                   </td>
                 </tr>
@@ -243,7 +245,7 @@ export default function AuditLogs() {
                       onClick={() => setSelected(log)}
                       className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer"
                     >
-                      <td className="py-3 px-4 text-sm text-gray-500 whitespace-nowrap">
+                      <td className="py-3 px-4 text-sm text-gray-600 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <SeverityIcon severity={log.severity} />
                           {log.created_at ? format(new Date(log.created_at), 'dd/MM HH:mm:ss') : '-'}
@@ -255,9 +257,12 @@ export default function AuditLogs() {
                         </span>
                       </td>
                       <td className="py-3 px-4 text-sm max-w-xs truncate">
-                        {log.action.replace(/_/g, ' ')}
+                        <button type="button" aria-haspopup="dialog" className="text-left hover:underline"
+                          aria-label={'Entrée n° ' + log.seq + ' : ' + log.action.replace(/_/g, ' ')}>
+                          {log.action.replace(/_/g, ' ')}
+                        </button>
                         {log.status && log.status !== 'success' && (
-                          <span className="ml-2 text-xs text-gray-400">({log.status})</span>
+                          <span className="ml-2 text-xs text-gray-600">({log.status})</span>
                         )}
                       </td>
                       <td className="py-3 px-4">
@@ -298,7 +303,7 @@ export default function AuditLogs() {
             {search.data.semantic_matches.map((match, index) => (
               <div key={index} className="p-3 bg-green-50 rounded-lg text-sm">
                 <p>{match.summary}</p>
-                <p className="text-xs text-gray-500 mt-1">Score : {(match.score * 100).toFixed(1)} %</p>
+                <p className="text-xs text-gray-600 mt-1">Score : {(match.score * 100).toFixed(1)} %</p>
               </div>
             ))}
           </div>
@@ -306,30 +311,31 @@ export default function AuditLogs() {
       )}
 
       {selected && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50" onClick={() => setSelected(null)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full m-4 p-6 space-y-3" onClick={(e) => e.stopPropagation()}>
+        <Modal titleId="audit-detail-title" onClose={() => setSelected(null)} closeOnBackdrop
+          className="w-[calc(100%_-_2rem)] max-w-2xl rounded-xl shadow-xl overflow-y-auto">
+          <div className="p-6 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Entrée n° {selected.seq}</h2>
-              <button onClick={() => setSelected(null)} className="text-gray-400 hover:text-gray-600">
+              <h2 id="audit-detail-title" data-dialog-title tabIndex={-1} className="text-lg font-semibold">Entrée n° {selected.seq}</h2>
+              <button onClick={() => setSelected(null)} className="text-gray-600 hover:text-gray-600">
                 Fermer
               </button>
             </div>
             <dl className="grid grid-cols-3 gap-2 text-sm">
-              <dt className="text-gray-500">Date</dt>
+              <dt className="text-gray-600">Date</dt>
               <dd className="col-span-2">{format(new Date(selected.created_at), 'dd/MM/yyyy HH:mm:ss')}</dd>
-              <dt className="text-gray-500">Action</dt>
+              <dt className="text-gray-600">Action</dt>
               <dd className="col-span-2">{selected.action}</dd>
-              <dt className="text-gray-500">Acteur</dt>
+              <dt className="text-gray-600">Acteur</dt>
               <dd className="col-span-2">
                 <ActorBadge entry={selected} />
               </dd>
-              <dt className="text-gray-500">Adresse IP</dt>
+              <dt className="text-gray-600">Adresse IP</dt>
               <dd className="col-span-2">{selected.actor_ip || '-'}</dd>
-              <dt className="text-gray-500">ID de requête</dt>
+              <dt className="text-gray-600">ID de requête</dt>
               <dd className="col-span-2 font-mono text-xs">{selected.request_id || '-'}</dd>
-              <dt className="text-gray-500">Opération</dt>
+              <dt className="text-gray-600">Opération</dt>
               <dd className="col-span-2 font-mono text-xs">{selected.operation_id || '-'}</dd>
-              <dt className="text-gray-500">Système cible</dt>
+              <dt className="text-gray-600">Système cible</dt>
               <dd className="col-span-2">{selected.target_system || '-'}</dd>
             </dl>
             {selected.details && Object.keys(selected.details).length > 0 && (
@@ -338,7 +344,7 @@ export default function AuditLogs() {
               </pre>
             )}
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   )

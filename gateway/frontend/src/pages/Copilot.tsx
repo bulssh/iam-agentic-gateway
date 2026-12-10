@@ -68,7 +68,7 @@ export function RunView({ run }: { run: AgentRunResult }) {
 
   return (
     <div className="card space-y-3">
-      <div className="text-sm text-gray-500">{current.kind === 'investigation' ? 'Enquête' : 'Demande'} de {current.user} : « {current.goal} »</div>
+      <div className="text-sm text-gray-600">{current.kind === 'investigation' ? 'Enquête' : 'Demande'} de {current.user} : « {current.goal} »</div>
       <div className="flex gap-2">
         <Bot className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
         <div className="space-y-2">
@@ -106,18 +106,18 @@ export function RunView({ run }: { run: AgentRunResult }) {
         <div className="border rounded p-3 space-y-2">
           <div className="flex justify-between items-center">
             <h3 className="font-semibold">Plan d'action</h3>
-            <span className="text-xs text-gray-500">{PLAN_STATUS[plan.status]}{plan.decided_by && ` par ${plan.decided_by}`}</span>
+            <span className="text-xs text-gray-600">{PLAN_STATUS[plan.status]}{plan.decided_by && ` par ${plan.decided_by}`}</span>
           </div>
           <ul className="space-y-2">
             {plan.actions.map((a, i) => (
-              <li key={i} className={`text-sm flex items-start gap-2 ${removed.includes(i) ? 'line-through text-gray-400' : ''}`}>
+              <li key={i} className={`text-sm flex items-start gap-2 ${removed.includes(i) ? 'line-through text-gray-600' : ''}`}>
                 {plan.status === 'proposed' && mine && (
-                  <input type="checkbox" className="mt-1" checked={!removed.includes(i)}
+                  <input type="checkbox" aria-label={describe(a)} className="mt-1" checked={!removed.includes(i)}
                     onChange={() => setRemoved(removed.includes(i) ? removed.filter((x) => x !== i) : [...removed, i])} />
                 )}
                 <div className="flex-1">
                   <div className="font-medium">{describe(a)}</div>
-                  <div className="text-gray-500">{a.reason}</div>
+                  <div className="text-gray-600">{a.reason}</div>
                   {a.risk?.level && (
                     <span className={`inline-block mt-1 px-2 py-0.5 rounded text-xs ${RISK[a.risk.level]}`}>
                       Risque {a.risk.score}{a.risk.sod_conflicts?.length ? ` · conflit SoD : ${a.risk.sod_conflicts.join(', ')}` : ''}
@@ -128,10 +128,10 @@ export function RunView({ run }: { run: AgentRunResult }) {
               </li>
             ))}
           </ul>
-          {error && <div className="bg-red-50 text-red-700 p-2 rounded text-sm">{error}</div>}
+          {error && <div role="alert" className="bg-red-50 text-red-700 p-2 rounded text-sm">{error}</div>}
           {plan.status === 'proposed' && mine && (
             <div className="flex gap-2 justify-end items-center">
-              <span className="text-xs text-gray-500 mr-auto">Valider ouvre les demandes ; elles passent ensuite par le circuit d'approbation.</span>
+              <span className="text-xs text-gray-600 mr-auto">Valider ouvre les demandes ; elles passent ensuite par le circuit d'approbation.</span>
               <button className="btn-secondary flex items-center gap-1" disabled={reject.isPending} onClick={() => reject.mutate()}>
                 <XCircle className="w-4 h-4" /> Refuser
               </button>
@@ -171,7 +171,7 @@ export default function Copilot() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Bot className="w-7 h-7 text-blue-500" /> Copilote</h1>
-        <p className="text-gray-500 mt-1">Décrivez ce qu'il faut faire. Le copilote enquête et prépare un plan ; rien ne change sans votre validation.</p>
+        <p className="text-gray-600 mt-1">Décrivez ce qu'il faut faire. Le copilote enquête et prépare un plan ; rien ne change sans votre validation.</p>
       </div>
 
       {can('reconcile:run') && (suggestions.data || []).length > 0 && (
@@ -188,9 +188,9 @@ export default function Copilot() {
       )}
 
       <div className="card space-y-2">
-        <textarea className="input" rows={3} value={message} onChange={(e) => setMessage(e.target.value)}
+        <textarea aria-label="Message au copilote" className="input" rows={3} value={message} onChange={(e) => setMessage(e.target.value)}
           placeholder="Ex. : Marie Durand arrive lundi en compta, même accès que Laura Petit." />
-        {error && <div className="bg-red-50 text-red-700 p-2 rounded text-sm">{error}</div>}
+        {error && <div role="alert" className="bg-red-50 text-red-700 p-2 rounded text-sm">{error}</div>}
         <div className="flex justify-end">
           <button className="btn-primary flex items-center gap-2" disabled={message.trim().length < 3 || ask.isPending} onClick={() => ask.mutate()}>
             <Send className="w-4 h-4" /> {ask.isPending ? 'Le copilote enquête...' : 'Envoyer'}
@@ -198,7 +198,7 @@ export default function Copilot() {
         </div>
       </div>
 
-      {latest && <RunView key={latest.id} run={latest} />}
+      <div aria-live="polite">{latest && <RunView key={latest.id} run={latest} />}</div>
       {history.length > 0 && <h2 className="font-semibold text-gray-700">Historique</h2>}
       {history.map((r) => <RunView key={r.id} run={r} />)}
     </div>

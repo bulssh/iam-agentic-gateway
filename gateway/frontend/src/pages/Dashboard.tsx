@@ -63,18 +63,18 @@ function Activity() {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
       {can('workflow:approve') && (
         <Link to="/dashboard/workflows" className="card hover:shadow-md">
-          <div className="text-sm text-gray-500">Demandes à valider</div>
+          <div className="text-sm text-gray-600">Demandes à valider</div>
           <div className="text-3xl font-bold">{approvals.data?.length ?? '-'}</div>
-          <div className="text-xs text-gray-500 mt-1">
+          <div className="text-xs text-gray-600 mt-1">
             {(approvals.data || []).filter((w) => w.risk && (w.risk.level === 'high' || w.risk.level === 'critical')).length} à risque élevé ou critique
           </div>
         </Link>
       )}
       {can('reconcile:read') && (
         <Link to="/dashboard/monitoring" className="card hover:shadow-md">
-          <div className="text-sm text-gray-500">Alertes de la surveillance</div>
-          <div className={`text-3xl font-bold ${urgent.length ? 'text-red-600' : ''}`}>{urgent.length}</div>
-          <div className="text-xs text-gray-500 mt-1">
+          <div className="text-sm text-gray-600">Alertes de la surveillance</div>
+          <div className={`text-3xl font-bold ${urgent.length ? 'text-red-700' : ''}`}>{urgent.length}</div>
+          <div className="text-xs text-gray-600 mt-1">
             graves ou critiques sur {findings.data?.length ?? 0} constats ouverts
             {lastRun?.finished_at && `, rapport du ${new Date(lastRun.finished_at).toLocaleString('fr-FR')}`}
           </div>
@@ -82,9 +82,9 @@ function Activity() {
       )}
       {can('reconcile:read') && (
         <Link to="/dashboard/reconciliation" className="card hover:shadow-md">
-          <div className="text-sm text-gray-500">Écarts de réconciliation ouverts</div>
+          <div className="text-sm text-gray-600">Écarts de réconciliation ouverts</div>
           <div className="text-3xl font-bold">{recon.data?.open_total ?? '-'}</div>
-          <div className="text-xs text-gray-500 mt-1">
+          <div className="text-xs text-gray-600 mt-1">
             {recon.data?.open_by_severity?.critical ?? 0} critiques
             {recon.data?.last_job?.started_at && `, dernière comparaison le ${new Date(recon.data.last_job.started_at).toLocaleString('fr-FR')}`}
           </div>
@@ -92,30 +92,39 @@ function Activity() {
       )}
       {can('workflow:read') && (
         <div className="card lg:col-span-3 p-0">
-          <div className="px-4 pt-3 font-semibold">Demandes récentes</div>
-          <table className="w-full text-sm">
+          <h2 id="recent-requests-title" className="px-4 pt-3 font-semibold">Demandes récentes</h2>
+          <table aria-labelledby="recent-requests-title" className="w-full text-sm">
+            <thead className="sr-only">
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Personne</th>
+                <th scope="col">Demandeur</th>
+                <th scope="col">Statut</th>
+                <th scope="col">Date</th>
+              </tr>
+            </thead>
             <tbody className="divide-y">
               {(requests.data || []).slice(0, 6).map((r) => (
                 <tr key={r.id}>
                   <td className="px-4 py-2">{REQUEST_TYPES[r.request_type] || r.request_type}</td>
                   <td className="px-4 py-2 font-medium">{r.display_name || r.account_id}</td>
-                  <td className="px-4 py-2 text-gray-500">par {r.requested_by}</td>
+                  <td className="px-4 py-2 text-gray-600">par {r.requested_by}</td>
                   <td className="px-4 py-2">{REQUEST_STATUS[r.status] || r.status}</td>
-                  <td className="px-4 py-2 text-gray-500">{r.created_at ? new Date(r.created_at).toLocaleString('fr-FR') : '-'}</td>
+                  <td className="px-4 py-2 text-gray-600">{r.created_at ? new Date(r.created_at).toLocaleString('fr-FR') : '-'}</td>
                 </tr>
               ))}
-              {(requests.data || []).length === 0 && <tr><td className="px-4 py-3 text-gray-500">Aucune demande.</td></tr>}
+              {(requests.data || []).length === 0 && <tr><td colSpan={5} className="px-4 py-3 text-gray-600">Aucune demande.</td></tr>}
             </tbody>
           </table>
         </div>
       )}
       {urgent.length > 0 && (
         <div className="card lg:col-span-3 space-y-1">
-          <div className="font-semibold">Alertes prioritaires</div>
+          <h2 className="font-semibold">Alertes prioritaires</h2>
           {urgent.slice(0, 5).map((f) => (
             <div key={f.id} className="text-sm flex gap-2">
               <span className={`px-2 rounded text-xs ${f.severity === 'critical' ? 'bg-red-600 text-white' : 'bg-orange-100 text-orange-800'}`}>{f.priority}</span>
-              <span className="text-gray-500">{f.kind_label}</span> {f.summary}
+              <span className="text-gray-600">{f.kind_label}</span> {f.summary}
             </div>
           ))}
         </div>
@@ -166,12 +175,12 @@ export default function Dashboard() {
   const getHealthColor = (health: string) => {
     switch (health) {
       case 'healthy':
-        return 'text-green-500'
+        return 'text-green-800'
       case 'unhealthy':
       case 'error':
-        return 'text-red-500'
+        return 'text-red-700'
       default:
-        return 'text-yellow-500'
+        return 'text-yellow-800'
     }
   }
 
@@ -193,7 +202,7 @@ export default function Dashboard() {
         return <CheckCircle className="w-5 h-5 text-green-500" />
       case 'unhealthy':
       case 'error':
-        return <XCircle className="w-5 h-5 text-red-500" />
+        return <XCircle className="w-5 h-5 text-red-700" />
       default:
         return <Clock className="w-5 h-5 text-yellow-500" />
     }
@@ -217,7 +226,7 @@ export default function Dashboard() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Tableau de bord</h1>
-          <p className="text-gray-500 mt-1">
+          <p className="text-gray-600 mt-1">
             Vue d'ensemble du systeme de provisionnement
           </p>
         </div>
@@ -281,13 +290,13 @@ export default function Dashboard() {
                   {getHealthIcon(conn.last_health_status)}
                 </div>
                 <h3 className="font-semibold text-gray-900 text-sm">{conn.display_name}</h3>
-                <p className="text-xs text-gray-500 mt-0.5">{conn.connector_subtype?.toUpperCase()}</p>
+                <p className="text-xs text-gray-600 mt-0.5">{conn.connector_subtype?.toUpperCase()}</p>
                 <div className="mt-2 flex items-center">
                   <span className={`text-xs font-medium ${getHealthColor(conn.last_health_status)}`}>
                     {getHealthLabel(conn.last_health_status)}
                   </span>
                   {conn.last_health_check && (
-                    <span className="text-xs text-gray-400 ml-auto">
+                    <span className="text-xs text-gray-600 ml-auto">
                       {new Date(conn.last_health_check).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   )}
@@ -296,7 +305,7 @@ export default function Dashboard() {
             )
           })}
           {(!connectorsList || connectorsList.length === 0) && (
-            <div className="col-span-full text-center py-8 text-gray-500">
+            <div className="col-span-full text-center py-8 text-gray-600">
               <Plug className="w-8 h-8 mx-auto mb-2 opacity-50" />
               <p>Aucun connecteur configure</p>
               {canWriteConfig && (

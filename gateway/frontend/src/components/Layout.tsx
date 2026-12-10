@@ -11,12 +11,13 @@
  * Le bouton Arret d'urgence dans le header demande confirmation avant d'appeler
  * l'API POST /api/v1/admin/emergency-stop qui desactive tout le provisionnement.
  */
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../store/auth'
 import { emergencyStop, logoutSession } from '../lib/api'
 import LanguageSelector from './LanguageSelector'
+import Modal from './Modal'
 import {
   LayoutDashboard,
   FileCode2,
@@ -61,6 +62,22 @@ export default function Layout({ children }: LayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
+  const mainRef = useRef<HTMLElement>(null)
+  const previousPath = useRef(location.pathname)
+
+  useEffect(() => {
+    if (previousPath.current !== location.pathname) mainRef.current?.focus()
+    previousPath.current = location.pathname
+  }, [location.pathname])
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setSidebarOpen(false)
+    }
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => desktop.removeEventListener('change', closeOnDesktop)
+  }, [])
   const { user, logout, can } = useAuthStore()
   const navigation = navigationKeys.filter((item) => can(item.permission))
 
@@ -76,30 +93,28 @@ export default function Layout({ children }: LayoutProps) {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Mobile sidebar */}
-      <div
-        className={`fixed inset-0 z-50 lg:hidden ${
-          sidebarOpen ? 'block' : 'hidden'
-        }`}
-      >
-        <div
-          className="fixed inset-0 bg-gray-900/50"
-          onClick={() => setSidebarOpen(false)}
-        />
-        <div className="fixed inset-y-0 left-0 w-64 bg-white shadow-xl">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] btn-primary">
+        {t('accessibility.skip')}
+      </a>
+
+      {sidebarOpen && (
+        <Modal id="mobile-navigation" titleId="mobile-navigation-title" closeOnBackdrop
+          onClose={() => setSidebarOpen(false)}
+          className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-64 max-w-full p-0 overflow-y-auto shadow-xl">
           <div className="flex items-center justify-between h-16 px-6 border-b">
-            <span className="text-xl font-bold text-blue-600">Gateway IAM</span>
-            <button onClick={() => setSidebarOpen(false)}>
-              <X className="w-6 h-6" />
+            <span id="mobile-navigation-title" tabIndex={-1} data-dialog-title className="text-xl font-bold text-blue-700">{t('accessibility.navigation')}</span>
+            <button type="button" aria-label={t('accessibility.closeMenu')} onClick={() => setSidebarOpen(false)}>
+              <X aria-hidden="true" className="w-6 h-6" />
             </button>
           </div>
-          <nav className="p-4 space-y-1">
+          <nav aria-label={t('accessibility.navigation')} className="p-4 space-y-1">
             {navigation.map((item) => {
               const isActive = location.pathname === item.href
               return (
                 <Link
                   key={item.key}
                   to={item.href}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`flex items-center px-4 py-3 rounded-lg transition-colors ${
                     isActive
                       ? 'bg-blue-50 text-blue-600'
@@ -107,14 +122,14 @@ export default function Layout({ children }: LayoutProps) {
                   }`}
                   onClick={() => setSidebarOpen(false)}
                 >
-                  <item.icon className="w-5 h-5 mr-3" />
+                  <item.icon aria-hidden="true" className="w-5 h-5 mr-3" />
                   {t(item.key)}
                 </Link>
               )
             })}
           </nav>
-        </div>
-      </div>
+        </Modal>
+      )}
 
       {/* Desktop sidebar */}
       <div className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
@@ -122,20 +137,21 @@ export default function Layout({ children }: LayoutProps) {
           <div className="flex items-center h-16 px-6 border-b">
             <span className="text-xl font-bold text-blue-600">Gateway IAM</span>
           </div>
-          <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+          <nav aria-label={t('accessibility.navigation')} className="flex-1 p-4 space-y-1 overflow-y-auto">
             {navigation.map((item) => {
               const isActive = location.pathname === item.href
               return (
                 <Link
                   key={item.key}
                   to={item.href}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`flex items-center px-4 py-3 rounded-lg transition-colors ${
                     isActive
                       ? 'bg-blue-50 text-blue-600'
                       : 'text-gray-700 hover:bg-gray-100'
                   }`}
                 >
-                  <item.icon className="w-5 h-5 mr-3" />
+                  <item.icon aria-hidden="true" className="w-5 h-5 mr-3" />
                   {t(item.key)}
                 </Link>
               )
@@ -150,7 +166,7 @@ export default function Layout({ children }: LayoutProps) {
               </div>
               <div className="ml-3">
                 <p className="font-medium">{user?.username}</p>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-gray-600">
                   {user?.roles?.join(', ')}
                 </p>
               </div>
@@ -159,7 +175,7 @@ export default function Layout({ children }: LayoutProps) {
               onClick={handleLogout}
               className="flex items-center w-full px-4 py-2 text-gray-700 rounded-lg hover:bg-gray-100"
             >
-              <LogOut className="w-5 h-5 mr-3" />
+              <LogOut aria-hidden="true" className="w-5 h-5 mr-3" />
               {t('common.logout')}
             </button>
           </div>
@@ -171,10 +187,14 @@ export default function Layout({ children }: LayoutProps) {
         {/* Top bar */}
         <header className="sticky top-0 z-40 flex items-center h-16 px-4 bg-white border-b border-gray-200 lg:px-8">
           <button
+            type="button"
             className="lg:hidden"
+            aria-label={t('accessibility.openMenu')}
+            aria-expanded={sidebarOpen}
+            aria-controls={sidebarOpen ? 'mobile-navigation' : undefined}
             onClick={() => setSidebarOpen(true)}
           >
-            <Menu className="w-6 h-6" />
+            <Menu aria-hidden="true" className="w-6 h-6" />
           </button>
 
           <div className="flex-1" />
@@ -195,9 +215,9 @@ export default function Layout({ children }: LayoutProps) {
                 }
               }
             }}
-            className="flex items-center px-4 py-2 ml-2 text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors"
+            className="flex items-center px-4 py-2 ml-2 text-red-700 bg-red-50 rounded-lg hover:bg-red-100 transition-colors"
           >
-            <AlertTriangle className="w-5 h-5 mr-2" />
+            <AlertTriangle aria-hidden="true" className="w-5 h-5 mr-2" />
             {t('nav.emergencyStop')}
           </button>
           )}
@@ -207,13 +227,13 @@ export default function Layout({ children }: LayoutProps) {
             onClick={handleLogout}
             className="flex items-center ml-2 px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
           >
-            <LogOut className="w-5 h-5 mr-2" />
+            <LogOut aria-hidden="true" className="w-5 h-5 mr-2" />
             {t('common.logout')}
           </button>
         </header>
 
         {/* Page content */}
-        <main className="p-4 lg:p-8">{children}</main>
+        <main id="main-content" ref={mainRef} tabIndex={-1} className="p-4 lg:p-8">{children}</main>
       </div>
     </div>
   )

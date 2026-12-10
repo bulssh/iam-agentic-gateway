@@ -40,7 +40,7 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800">
+    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800">
       <div className="w-full max-w-md">
         <div className="bg-white rounded-2xl shadow-2xl p-8">
           <div className="text-center mb-8">
@@ -48,23 +48,28 @@ export default function Login() {
               <Lock className="w-8 h-8 text-blue-600" />
             </div>
             <h1 className="text-2xl font-bold text-gray-900">Gateway IAM</h1>
-            <p className="text-gray-500 mt-2">Connectez-vous pour continuer</p>
+            <p className="text-gray-600 mt-2">Connectez-vous pour continuer</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form aria-busy={loading} onSubmit={handleSubmit} className="space-y-6">
             {error && (
-              <div className="bg-red-50 text-red-600 p-4 rounded-lg text-sm">
+              <div id="password-error" role="alert" className="bg-red-50 text-red-700 p-4 rounded-lg text-sm">
                 {error}
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="login-username" className="block text-sm font-medium text-gray-700 mb-2">
                 Nom d'utilisateur
               </label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600" />
                 <input
+                  id="login-username"
+                  name="username"
+                  autoComplete="username"
+                  aria-invalid={!!error}
+                  aria-describedby={error ? "password-error" : undefined}
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
@@ -76,12 +81,17 @@ export default function Login() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="login-password" className="block text-sm font-medium text-gray-700 mb-2">
                 Mot de passe
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600" />
                 <input
+                  id="login-password"
+                  name="current-password"
+                  autoComplete="current-password"
+                  aria-invalid={!!error}
+                  aria-describedby={error ? "password-error" : undefined}
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -101,11 +111,11 @@ export default function Login() {
             </button>
           </form>
 
-          <div className="mt-6 text-center text-sm text-gray-500">
+          <div className="mt-6 text-center text-sm text-gray-600">
             <p>Premiere installation : compte admin, mot de passe initial dans les logs de la gateway.</p>
           </div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

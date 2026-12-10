@@ -56,8 +56,8 @@ function RuleRow({ rule, canEdit }: { rule: AttributeRule; canEdit: boolean }) {
     <tr className={rule.is_active ? '' : 'opacity-50'}>
       <td className="px-4 py-2 font-mono text-sm align-top">{rule.target_attribute}</td>
       <td className="px-4 py-2 align-top space-y-1">
-        <input className="input font-mono text-sm" value={expression} disabled={!canEdit} onChange={(e) => setExpression(e.target.value)} />
-        {rule.description && <div className="text-xs text-gray-500">{rule.description}</div>}
+        <input aria-label={'Expression pour ' + rule.target_attribute} className="input font-mono text-sm" value={expression} disabled={!canEdit} onChange={(e) => setExpression(e.target.value)} />
+        {rule.description && <div className="text-xs text-gray-600">{rule.description}</div>}
         {message && <div className={`text-xs ${message.startsWith('Résultat') ? 'text-green-700' : 'text-red-700'}`}>{message}</div>}
         {showHistory && (
           <ul className="text-xs text-gray-600 space-y-1 border-t pt-1">
@@ -74,12 +74,12 @@ function RuleRow({ rule, canEdit }: { rule: AttributeRule; canEdit: boolean }) {
         )}
       </td>
       <td className="px-4 py-2 align-top w-20">
-        <input type="number" className="input text-sm" value={priority} disabled={!canEdit} onChange={(e) => setPriority(Number(e.target.value))} />
+        <input type="number" aria-label={'Priorité pour ' + rule.target_attribute} className="input text-sm" value={priority} disabled={!canEdit} onChange={(e) => setPriority(Number(e.target.value))} />
       </td>
-      <td className="px-4 py-2 align-top text-xs text-gray-500 whitespace-nowrap">v{rule.version}<br />{rule.updated_by}</td>
+      <td className="px-4 py-2 align-top text-xs text-gray-600 whitespace-nowrap">v{rule.version}<br />{rule.updated_by}</td>
       <td className="px-4 py-2 align-top whitespace-nowrap space-x-2">
         <button title="Essayer sur l'exemple" className="text-gray-600" onClick={() => tryIt.mutate()}><Play className="w-4 h-4 inline" /></button>
-        <button title="Historique" className="text-gray-600" onClick={() => setShowHistory(!showHistory)}><History className="w-4 h-4 inline" /></button>
+        <button aria-expanded={showHistory} title="Historique" className="text-gray-600" onClick={() => setShowHistory(!showHistory)}><History className="w-4 h-4 inline" /></button>
         {canEdit && dirty && (
           <button title="Enregistrer (nouvelle version)" className="text-blue-600" onClick={() => save.mutate({ expression, priority })}><Save className="w-4 h-4 inline" /></button>
         )}
@@ -112,7 +112,7 @@ export default function Rules() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><FileCode2 className="w-7 h-7 text-blue-500" /> Règles d'attributs</h1>
-        <p className="text-gray-500 mt-1">
+        <p className="text-gray-600 mt-1">
           Calcul des attributs de chaque arrivée à partir des données RH. Expressions Jinja2 exécutées en bac à sable,
           par exemple <code>{'{{ first_name | normalize_name }}.{{ last_name | normalize_name }}'}</code>. Chaque modification crée une version.
         </p>
@@ -125,8 +125,8 @@ export default function Rules() {
           <div key={target.id} className="card p-0 overflow-x-auto">
             <h2 className="px-4 pt-3 font-semibold">{target.label}</h2>
             <table className="w-full text-sm">
-              <thead className="text-left text-gray-500"><tr>
-                <th className="px-4 py-2">Attribut</th><th className="px-4 py-2">Expression</th><th className="px-4 py-2">Priorité</th><th className="px-4 py-2">Version</th><th />
+              <thead className="text-left text-gray-600"><tr>
+                <th scope="col" className="px-4 py-2">Attribut</th><th scope="col" className="px-4 py-2">Expression</th><th scope="col" className="px-4 py-2">Priorité</th><th scope="col" className="px-4 py-2">Version</th><th scope="col"><span className="sr-only">Actions</span></th>
               </tr></thead>
               <tbody className="divide-y">{list.map((r) => <RuleRow key={`${r.id}-${r.version}`} rule={r} canEdit={canEdit} />)}</tbody>
             </table>
@@ -138,11 +138,11 @@ export default function Rules() {
         <div className="card space-y-2">
           <h2 className="font-semibold flex items-center gap-2"><Plus className="w-4 h-4" /> Nouvelle règle</h2>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-            <select className="input" value={draft.target_system} onChange={(e) => setDraft({ ...draft, target_system: e.target.value as RuleTarget })}>
+            <select aria-label="Système cible" className="input" value={draft.target_system} onChange={(e) => setDraft({ ...draft, target_system: e.target.value as RuleTarget })}>
               {TARGETS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
             </select>
-            <input className="input" placeholder="attribut (ex. title)" value={draft.target_attribute} onChange={(e) => setDraft({ ...draft, target_attribute: e.target.value })} />
-            <input className="input font-mono md:col-span-2" placeholder="{{ job_title }}" value={draft.expression} onChange={(e) => setDraft({ ...draft, expression: e.target.value })} />
+            <input className="input" aria-label="Attribut cible" placeholder="attribut (ex. title)" value={draft.target_attribute} onChange={(e) => setDraft({ ...draft, target_attribute: e.target.value })} />
+            <input className="input font-mono md:col-span-2" aria-label="Expression de la règle" placeholder="{{ job_title }}" value={draft.expression} onChange={(e) => setDraft({ ...draft, expression: e.target.value })} />
           </div>
           {error && <div className="bg-red-50 text-red-700 p-2 rounded text-sm">{error}</div>}
           <div className="flex justify-end"><button className="btn-primary" disabled={!draft.target_attribute || !draft.expression} onClick={() => create.mutate()}>Ajouter</button></div>
@@ -153,7 +153,7 @@ export default function Rules() {
         <h2 className="font-semibold">Aperçu d'une arrivée</h2>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
           {Object.keys(SAMPLE).map((k) => (
-            <input key={k} className="input text-sm" placeholder={k} value={sample[k] || ''} onChange={(e) => setSample({ ...sample, [k]: e.target.value })} />
+            <input key={k} aria-label={k} className="input text-sm" placeholder={k} value={sample[k] || ''} onChange={(e) => setSample({ ...sample, [k]: e.target.value })} />
           ))}
         </div>
         <button className="btn-secondary" onClick={() => preview.mutate()}>Calculer</button>
@@ -162,7 +162,7 @@ export default function Rules() {
             {Object.entries(preview.data.attributes).map(([target, attrs]) => (
               <div key={target} className="border rounded p-2">
                 <div className="font-medium mb-1">{TARGETS.find((t) => t.id === target)?.label || target}</div>
-                {Object.entries(attrs).map(([k, v]) => <div key={k}><span className="font-mono text-gray-500">{k}</span> = {v}</div>)}
+                {Object.entries(attrs).map(([k, v]) => <div key={k}><span className="font-mono text-gray-600">{k}</span> = {v}</div>)}
               </div>
             ))}
             {preview.data.errors.map((e, i) => <div key={i} className="text-red-700">{e.target_system}.{e.attribute} : {e.error}</div>)}

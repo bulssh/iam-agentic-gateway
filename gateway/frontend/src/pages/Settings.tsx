@@ -11,6 +11,7 @@
  *
  * Le statut est rafraichi toutes les 5 secondes pour un suivi en temps reel.
  */
+import Modal from '../components/Modal'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -82,10 +83,10 @@ export default function Settings() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <SettingsIcon className="w-8 h-8 text-gray-400" />
+          <SettingsIcon className="w-8 h-8 text-gray-600" />
           Parametres
         </h1>
-        <p className="text-gray-500 mt-1">
+        <p className="text-gray-600 mt-1">
           Configuration et controle du systeme
         </p>
       </div>
@@ -100,7 +101,7 @@ export default function Settings() {
         <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg mb-4">
           <div>
             <p className="font-medium">Provisionnement</p>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-600">
               {statusLoading || !status
                 ? 'Lecture de l\'etat...'
                 : enabled
@@ -123,7 +124,7 @@ export default function Settings() {
           <div className="flex gap-4">
             {enabled ? (
               <button
-                onClick={() => setConfirmStop(true)}
+                aria-haspopup="dialog" onClick={() => { stopMutation.reset(); setConfirmStop(true) }}
                 className="btn-danger flex items-center gap-2"
               >
                 <AlertTriangle className="w-5 h-5" />
@@ -144,15 +145,23 @@ export default function Settings() {
 
         {/* Emergency stop confirmation */}
         {canControl && confirmStop && (
-          <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
-            <p className="text-red-700 font-medium mb-3">
+          <Modal titleId="emergency-confirm-title" onClose={() => setConfirmStop(false)}
+            className="w-[calc(100%_-_2rem)] max-w-md p-6 rounded-xl border border-red-200">
+            <h2 id="emergency-confirm-title" data-dialog-title tabIndex={-1} className="text-red-700 font-medium mb-3">
               Etes-vous sur de vouloir arreter le systeme?
-            </p>
-            <p className="text-red-600 text-sm mb-4">
+            </h2>
+            <p className="text-red-700 text-sm mb-4">
               Toutes les operations en cours seront suspendues. Les nouvelles
               requetes seront rejetees.
             </p>
+            {stopMutation.isError && <p role="alert" className="text-red-700 mb-3">Erreur lors de l’arrêt d’urgence.</p>}
             <div className="flex gap-3">
+              <button
+                onClick={() => setConfirmStop(false)}
+                className="btn-secondary"
+              >
+                Annuler
+              </button>
               <button
                 onClick={() => stopMutation.mutate()}
                 disabled={stopMutation.isPending}
@@ -160,14 +169,8 @@ export default function Settings() {
               >
                 {stopMutation.isPending ? 'Arret en cours...' : 'Confirmer l\'arret'}
               </button>
-              <button
-                onClick={() => setConfirmStop(false)}
-                className="btn-secondary"
-              >
-                Annuler
-              </button>
             </div>
-          </div>
+          </Modal>
         )}
       </div>
 
@@ -199,13 +202,13 @@ export default function Settings() {
               return (
                 <div key={conn.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                   <div className="flex items-center gap-3">
-                    <Database className="w-5 h-5 text-gray-400" />
+                    <Database className="w-5 h-5 text-gray-600" />
                     <div>
                       <p className="font-medium">{conn.display_name}</p>
-                      <p className="text-xs text-gray-500">{conn.connector_subtype?.toUpperCase()}</p>
+                      <p className="text-xs text-gray-600">{conn.connector_subtype?.toUpperCase()}</p>
                     </div>
                   </div>
-                  <div className={`flex items-center gap-2 ${ok ? 'text-green-600' : ko ? 'text-red-600' : 'text-yellow-600'}`}>
+                  <div className={`flex items-center gap-2 ${ok ? 'text-green-800' : ko ? 'text-red-700' : 'text-yellow-800'}`}>
                     {ok ? <CheckCircle className="w-5 h-5" /> : ko ? <XCircle className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
                     <span>{healthLabel(health)}</span>
                   </div>
@@ -213,7 +216,7 @@ export default function Settings() {
               )
             })}
             {connectors && connectors.length === 0 && (
-              <p className="text-sm text-gray-500">Aucun connecteur configure.</p>
+              <p className="text-sm text-gray-600">Aucun connecteur configure.</p>
             )}
           </div>
         </div>

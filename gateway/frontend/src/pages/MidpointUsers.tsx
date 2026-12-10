@@ -11,6 +11,7 @@
  *
  * Utilise l'API /api/v1/midpoint/ (MidPoint REST).
  */
+import Modal from '../components/Modal'
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -230,16 +231,16 @@ export default function MidpointUsers() {
   const getStatusColor = (status?: string) => {
     switch (status) {
       case 'enabled':
-        return 'text-green-600 bg-green-100'
+        return 'text-green-800 bg-green-100'
       case 'disabled':
-        return 'text-red-600 bg-red-100'
+        return 'text-red-700 bg-red-100'
       default:
         return 'text-gray-600 bg-gray-100'
     }
   }
 
   const users: User[] = usersData?.users || []
-  const roles: Role[] = rolesData?.roles || []
+  const roles = useMemo<Role[]>(() => rolesData?.roles ?? [], [rolesData?.roles])
 
   // Filtrer les rôles par catégorie
   const filteredRoles = useMemo(() => {
@@ -288,7 +289,7 @@ export default function MidpointUsers() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{t('users.title')}</h1>
-          <p className="text-gray-500 mt-1">
+          <p className="text-gray-600 mt-1">
             {t('users.subtitle')}
           </p>
         </div>
@@ -327,7 +328,7 @@ export default function MidpointUsers() {
           <div className="flex items-center">
             <Users className="w-8 h-8 text-blue-500" />
             <div className="ml-4">
-              <p className="text-sm text-gray-500">{t('users.totalUsers')}</p>
+              <p className="text-sm text-gray-600">{t('users.totalUsers')}</p>
               <p className="text-2xl font-bold">{usersData?.total || 0}</p>
             </div>
           </div>
@@ -336,7 +337,7 @@ export default function MidpointUsers() {
           <div className="flex items-center">
             <Shield className="w-8 h-8 text-purple-500" />
             <div className="ml-4">
-              <p className="text-sm text-gray-500">{t('users.availableRoles')}</p>
+              <p className="text-sm text-gray-600">{t('users.availableRoles')}</p>
               <p className="text-2xl font-bold">{rolesData?.total || 0}</p>
             </div>
           </div>
@@ -345,7 +346,7 @@ export default function MidpointUsers() {
           <div className="flex items-center">
             <UserCheck className="w-8 h-8 text-green-500" />
             <div className="ml-4">
-              <p className="text-sm text-gray-500">{t('users.activeUsers')}</p>
+              <p className="text-sm text-gray-600">{t('users.activeUsers')}</p>
               <p className="text-2xl font-bold">
                 {users.filter(u => u.administrativeStatus === 'enabled').length}
               </p>
@@ -354,9 +355,9 @@ export default function MidpointUsers() {
         </div>
         <div className="card">
           <div className="flex items-center">
-            <UserX className="w-8 h-8 text-red-500" />
+            <UserX className="w-8 h-8 text-red-700" />
             <div className="ml-4">
-              <p className="text-sm text-gray-500">{t('users.disabledUsers')}</p>
+              <p className="text-sm text-gray-600">{t('users.disabledUsers')}</p>
               <p className="text-2xl font-bold">
                 {users.filter(u => u.administrativeStatus === 'disabled').length}
               </p>
@@ -370,14 +371,14 @@ export default function MidpointUsers() {
         <h2 className="text-lg font-semibold mb-4">{t('users.userList')}</h2>
         {usersLoading ? (
           <div className="text-center py-8">
-            <RefreshCw className="w-8 h-8 animate-spin mx-auto text-gray-400" />
-            <p className="text-gray-500 mt-2">{t('common.loading')}</p>
+            <RefreshCw className="w-8 h-8 animate-spin mx-auto text-gray-600" />
+            <p className="text-gray-600 mt-2">{t('common.loading')}</p>
           </div>
         ) : users.length === 0 ? (
           <div className="text-center py-8">
-            <Users className="w-12 h-12 mx-auto text-gray-400" />
-            <p className="text-gray-500 mt-2">{t('users.noUsersFound')}</p>
-            <p className="text-sm text-gray-400">
+            <Users className="w-12 h-12 mx-auto text-gray-600" />
+            <p className="text-gray-600 mt-2">{t('users.noUsersFound')}</p>
+            <p className="text-sm text-gray-600">
               {t('users.createUserToStart')}
             </p>
           </div>
@@ -386,19 +387,19 @@ export default function MidpointUsers() {
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     {t('users.username')}
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     {t('users.fullName')}
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     {t('common.email')}
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     {t('common.status')}
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
                     {t('common.actions')}
                   </th>
                 </tr>
@@ -418,19 +419,19 @@ export default function MidpointUsers() {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
                           {expandedUser === user.oid ? (
-                            <ChevronUp className="w-4 h-4 mr-2 text-gray-400" />
+                            <ChevronUp className="w-4 h-4 mr-2 text-gray-600" />
                           ) : (
-                            <ChevronDown className="w-4 h-4 mr-2 text-gray-400" />
+                            <ChevronDown className="w-4 h-4 mr-2 text-gray-600" />
                           )}
                           <span className="font-medium text-gray-900">
                             {user.name}
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-600">
                         {user.fullName || '-'}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-600">
                         {user.email || '-'}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
@@ -450,8 +451,8 @@ export default function MidpointUsers() {
                                 e.stopPropagation()
                                 disableUserMutation.mutate(user.oid)
                               }}
-                              className="text-yellow-600 hover:text-yellow-800"
-                              title={t('users.disable')}
+                              className="text-yellow-800 hover:text-yellow-800"
+                              title={t('users.disable')} aria-label={t('users.disable')}
                             >
                               <UserX className="w-4 h-4" />
                             </button>
@@ -461,8 +462,8 @@ export default function MidpointUsers() {
                                 e.stopPropagation()
                                 enableUserMutation.mutate(user.oid)
                               }}
-                              className="text-green-600 hover:text-green-800"
-                              title={t('users.enable')}
+                              className="text-green-800 hover:text-green-800"
+                              title={t('users.enable')} aria-label={t('users.enable')}
                             >
                               <UserCheck className="w-4 h-4" />
                             </button>
@@ -474,7 +475,7 @@ export default function MidpointUsers() {
                               setShowRoleModal(true)
                             }}
                             className="text-purple-600 hover:text-purple-800"
-                            title={t('roles.title')}
+                            title={t('roles.title')} aria-label={t('roles.title')}
                           >
                             <Shield className="w-4 h-4" />
                           </button>
@@ -487,8 +488,8 @@ export default function MidpointUsers() {
                                 deleteUserMutation.mutate(user.oid)
                               }
                             }}
-                            className="text-red-600 hover:text-red-800"
-                            title="Supprimer"
+                            className="text-red-700 hover:text-red-800"
+                            title="Supprimer" aria-label="Supprimer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -506,19 +507,19 @@ export default function MidpointUsers() {
                               </h4>
                               <dl className="space-y-1 text-sm">
                                 <div className="flex">
-                                  <dt className="w-32 text-gray-500">OID:</dt>
+                                  <dt className="w-32 text-gray-600">OID:</dt>
                                   <dd className="text-gray-900 font-mono text-xs">
                                     {userDetails.oid}
                                   </dd>
                                 </div>
                                 <div className="flex">
-                                  <dt className="w-32 text-gray-500">Prenom:</dt>
+                                  <dt className="w-32 text-gray-600">Prenom:</dt>
                                   <dd className="text-gray-900">
                                     {userDetails.givenName || '-'}
                                   </dd>
                                 </div>
                                 <div className="flex">
-                                  <dt className="w-32 text-gray-500">Nom:</dt>
+                                  <dt className="w-32 text-gray-600">Nom:</dt>
                                   <dd className="text-gray-900">
                                     {userDetails.familyName || '-'}
                                   </dd>
@@ -544,7 +545,8 @@ export default function MidpointUsers() {
                                             roleId: role.oid,
                                           })
                                         }
-                                        className="ml-1 text-purple-600 hover:text-purple-800"
+                                        aria-label={t('roles.removeRole') + ' : ' + role.name}
+                                        className="ml-1 text-purple-700 hover:text-purple-800"
                                       >
                                         <XCircle className="w-3 h-3" />
                                       </button>
@@ -552,7 +554,7 @@ export default function MidpointUsers() {
                                   ))}
                                 </div>
                               ) : (
-                                <p className="text-sm text-gray-500">
+                                <p className="text-sm text-gray-600">
                                   Aucun role assigne
                                 </p>
                               )}
@@ -571,16 +573,17 @@ export default function MidpointUsers() {
 
       {/* Create User Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h3 className="text-lg font-semibold mb-4">Nouvel utilisateur</h3>
+        <Modal titleId="midpoint-create-title" onClose={() => { setShowCreateModal(false); resetForm() }}
+          className="w-[calc(100%_-_2rem)] max-w-md rounded-xl shadow-xl overflow-y-auto">
+          <div className="p-6">
+            <h2 id="midpoint-create-title" data-dialog-title tabIndex={-1} className="text-lg font-semibold mb-4">Nouvel utilisateur</h2>
             <form onSubmit={handleCreateUser} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label htmlFor="midpoint-username" className="block text-sm font-medium text-gray-700">
                   Nom d'utilisateur *
                 </label>
                 <input
-                  type="text"
+                  id="midpoint-username" type="text"
                   required
                   value={formData.username}
                   onChange={(e) =>
@@ -591,11 +594,11 @@ export default function MidpointUsers() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="midpoint-firstname" className="block text-sm font-medium text-gray-700">
                     Prenom *
                   </label>
                   <input
-                    type="text"
+                    id="midpoint-firstname" type="text"
                     required
                     value={formData.firstname}
                     onChange={(e) =>
@@ -605,11 +608,11 @@ export default function MidpointUsers() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="midpoint-lastname" className="block text-sm font-medium text-gray-700">
                     Nom *
                   </label>
                   <input
-                    type="text"
+                    id="midpoint-lastname" type="text"
                     required
                     value={formData.lastname}
                     onChange={(e) =>
@@ -620,11 +623,11 @@ export default function MidpointUsers() {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label htmlFor="midpoint-email" className="block text-sm font-medium text-gray-700">
                   Email
                 </label>
                 <input
-                  type="email"
+                  id="midpoint-email" type="email"
                   value={formData.email}
                   onChange={(e) =>
                     setFormData({ ...formData, email: e.target.value })
@@ -634,11 +637,11 @@ export default function MidpointUsers() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="midpoint-department" className="block text-sm font-medium text-gray-700">
                     Departement
                   </label>
                   <input
-                    type="text"
+                    id="midpoint-department" type="text"
                     value={formData.department}
                     onChange={(e) =>
                       setFormData({ ...formData, department: e.target.value })
@@ -647,11 +650,11 @@ export default function MidpointUsers() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="midpoint-title" className="block text-sm font-medium text-gray-700">
                     Titre
                   </label>
                   <input
-                    type="text"
+                    id="midpoint-title" type="text"
                     value={formData.title}
                     onChange={(e) =>
                       setFormData({ ...formData, title: e.target.value })
@@ -661,11 +664,11 @@ export default function MidpointUsers() {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label htmlFor="midpoint-password" className="block text-sm font-medium text-gray-700">
                   Mot de passe
                 </label>
                 <input
-                  type="password"
+                  id="midpoint-password" type="password"
                   value={formData.password}
                   onChange={(e) =>
                     setFormData({ ...formData, password: e.target.value })
@@ -695,42 +698,38 @@ export default function MidpointUsers() {
               </div>
             </form>
           </div>
-        </div>
+        </Modal>
       )}
 
       {/* Assign Role Modal - Enhanced */}
       {showRoleModal && expandedUser && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center"
-          onClick={() => setShowRoleModal(false)}
-        >
-          <div
-            className="bg-white rounded-lg w-full max-w-2xl mx-4 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <Modal titleId="midpoint-roles-title" onClose={() => { setShowRoleModal(false); setSelectedCategory('all'); setErrorMessage(null) }} closeOnBackdrop
+          className="w-[calc(100%_-_2rem)] max-w-2xl rounded-xl shadow-xl overflow-y-auto">
+          <div>
             {/* Header */}
             <div className="p-4 border-b">
-              <h3 className="text-lg font-semibold flex items-center">
+              <h2 id="midpoint-roles-title" data-dialog-title tabIndex={-1} className="text-lg font-semibold flex items-center">
                 <Shield className="w-5 h-5 mr-2 text-purple-600" />
                 {t('roles.title')}
-              </h3>
-              <p className="text-sm text-gray-500 mt-1">
+              </h2>
+              <p className="text-sm text-gray-600 mt-1">
                 {t('users.username')}: {users.find(u => u.oid === expandedUser)?.name || expandedUser}
               </p>
             </div>
 
             {/* Error Message */}
             {errorMessage && (
-              <div className="p-4 bg-red-50 border-b border-red-200">
+              <div role="alert" className="p-4 bg-red-50 border-b border-red-200">
                 <div className="flex items-start">
-                  <XCircle className="w-5 h-5 text-red-500 mr-2 flex-shrink-0 mt-0.5" />
+                  <XCircle className="w-5 h-5 text-red-700 mr-2 flex-shrink-0 mt-0.5" />
                   <div className="flex-1">
                     <p className="text-sm font-medium text-red-800">{t('common.error')}</p>
                     <p className="text-sm text-red-700 mt-1">{errorMessage}</p>
                   </div>
                   <button
+                    aria-label={t('common.close')}
                     onClick={() => setErrorMessage(null)}
-                    className="text-red-500 hover:text-red-700"
+                    className="text-red-700 hover:text-red-700"
                   >
                     <XCircle className="w-4 h-4" />
                   </button>
@@ -759,8 +758,8 @@ export default function MidpointUsers() {
                           }
                         }}
                         disabled={removeRoleMutation.isPending}
-                        className="ml-2 hover:text-red-600 transition-colors"
-                        title={t('roles.removeRole')}
+                        className="ml-2 hover:text-red-700 transition-colors"
+                        title={t('roles.removeRole')} aria-label={t('roles.removeRole')}
                       >
                         <XCircle className="w-4 h-4" />
                       </button>
@@ -768,7 +767,7 @@ export default function MidpointUsers() {
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-gray-500 italic">{t('roles.noRolesAssigned')}</p>
+                <p className="text-sm text-gray-600 italic">{t('roles.noRolesAssigned')}</p>
               )}
             </div>
 
@@ -781,6 +780,7 @@ export default function MidpointUsers() {
                   return (
                     <button
                       key={cat.key}
+                      aria-pressed={isActive}
                       onClick={() => setSelectedCategory(cat.key)}
                       className={`flex items-center px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                         isActive
@@ -795,7 +795,7 @@ export default function MidpointUsers() {
                         color: cat.color === 'gray' ? '#374151' :
                           cat.color === 'blue' ? '#1e40af' :
                           cat.color === 'green' ? '#166534' :
-                          cat.color === 'orange' ? '#c2410c' : '#7c3aed'
+                          cat.color === 'orange' ? '#9a3412' : '#6b21a8'
                       } : {}}
                     >
                       <Icon className="w-4 h-4 mr-1.5" />
@@ -813,7 +813,7 @@ export default function MidpointUsers() {
             <div className="p-4 overflow-y-auto" style={{ maxHeight: '300px' }}>
               <div className="space-y-2">
                 {filteredRoles.length === 0 ? (
-                  <p className="text-center text-gray-500 py-4">
+                  <p className="text-center text-gray-600 py-4">
                     {t('roles.noRolesInCategory')}
                   </p>
                 ) : (
@@ -842,7 +842,7 @@ export default function MidpointUsers() {
                               )}
                             </div>
                             {role.description && (
-                              <p className="text-sm text-gray-500 mt-1">{role.description}</p>
+                              <p className="text-sm text-gray-600 mt-1">{role.description}</p>
                             )}
                           </div>
                           <div className="ml-4">
@@ -857,6 +857,7 @@ export default function MidpointUsers() {
                                   }
                                 }}
                                 disabled={removeRoleMutation.isPending}
+                                aria-label={t('roles.removeRole') + ' : ' + role.name}
                                 className="px-3 py-1.5 text-sm bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -870,6 +871,7 @@ export default function MidpointUsers() {
                                   })
                                 }
                                 disabled={assignRoleMutation.isPending}
+                                aria-label={'Attribuer le rôle ' + role.name}
                                 className="px-3 py-1.5 text-sm bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
                               >
                                 <Plus className="w-4 h-4" />
@@ -898,7 +900,7 @@ export default function MidpointUsers() {
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   )

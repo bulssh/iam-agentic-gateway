@@ -43,33 +43,36 @@ export default function ChangePassword() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800">
+    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
         <div className="text-center mb-6">
           <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <KeyRound className="w-8 h-8 text-blue-600" />
           </div>
           <h1 className="text-2xl font-bold text-gray-900">Nouveau mot de passe</h1>
-          <p className="text-gray-500 mt-2">
+          <p className="text-gray-600 mt-2">
             {user?.must_change_password
               ? 'Votre mot de passe est provisoire : choisissez-en un nouveau pour continuer.'
               : 'Changez le mot de passe de votre compte.'}
           </p>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {error && <div className="bg-red-50 text-red-600 p-4 rounded-lg text-sm">{error}</div>}
-          <input className="input" type="password" placeholder="Mot de passe actuel" required
+        <form aria-busy={loading} onSubmit={handleSubmit} className="space-y-4">
+          {error && <div id="password-error" role="alert" className="bg-red-50 text-red-700 p-4 rounded-lg text-sm">{error}</div>}
+          <label htmlFor="current-password" className="block text-sm font-medium">Mot de passe actuel</label>
+          <input className="input" type="password" id="current-password" autoComplete="current-password" required
             value={current} onChange={(e) => setCurrent(e.target.value)} />
-          <input className="input" type="password" placeholder="Nouveau mot de passe" required minLength={12}
+          <label htmlFor="new-password" className="block text-sm font-medium">Nouveau mot de passe</label>
+          <input className="input" type="password" id="new-password" autoComplete="new-password" aria-describedby="password-policy" required minLength={12}
             value={next} onChange={(e) => setNext(e.target.value)} />
-          <input className="input" type="password" placeholder="Confirmer le nouveau mot de passe" required minLength={12}
+          <label htmlFor="confirm-password" className="block text-sm font-medium">Confirmer le nouveau mot de passe</label>
+          <input className="input" type="password" id="confirm-password" autoComplete="new-password" aria-describedby="password-policy" required minLength={12}
             value={confirmation} onChange={(e) => setConfirmation(e.target.value)} />
-          <p className="text-xs text-gray-500">12 caracteres minimum, avec au moins une lettre et un chiffre.</p>
+          <p id="password-policy" className="text-xs text-gray-600">12 caracteres minimum, avec au moins une lettre et un chiffre.</p>
           <button type="submit" disabled={loading} className="w-full btn-primary py-3 disabled:opacity-50">
             {loading ? 'Enregistrement...' : 'Changer le mot de passe'}
           </button>
         </form>
       </div>
-    </div>
+    </main>
   )
 }
