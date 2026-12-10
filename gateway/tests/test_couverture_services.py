@@ -54,16 +54,17 @@ def test_reconciliation_normalise_et_transmet_droit_au_connecteur(monkeypatch):
     }
     comptes = asyncio.run(reconciliation_service.live_source("ldap"))
     assert [c.account_name for c in comptes] == ["alice"]
-    for action, methode, arguments in [
-        ("grant", connecteur.add_to_group, ("alice", "nouveau")),
-        ("revoke", connecteur.remove_from_group, ("alice", "ancien")),
-        ("create", connecteur.create_account, ("alice", {"email": "alice@example.test"})),
-        ("update", connecteur.update_account, ("alice", {"email": "alice@example.test"})),
-        ("disable", connecteur.disable_account, ("alice",)),
-        ("delete", connecteur.delete_account, ("alice",)),
+    for action, methode, arguments, options in [
+        ("grant", connecteur.add_to_group, ("alice", "nouveau"), {}),
+        ("revoke", connecteur.remove_from_group, ("alice", "ancien"), {}),
+        # LDAP : un compte deja present est accepte, ses groupes sont ensuite retablis.
+        ("create", connecteur.create_account, ("alice", {"email": "alice@example.test"}), {"if_absent": True}),
+        ("update", connecteur.update_account, ("alice", {"email": "alice@example.test"}), {}),
+        ("disable", connecteur.disable_account, ("alice",), {}),
+        ("delete", connecteur.delete_account, ("alice",), {}),
     ]:
         assert asyncio.run(reconciliation_service.connector_resolver(action, ecart))["result"]
-        methode.assert_awaited_once_with(*arguments)
+        methode.assert_awaited_once_with(*arguments, **options)
     assert all(appel.args == ("LDAP",) for appel in chercher.call_args_list)
 
 
