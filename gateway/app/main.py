@@ -22,6 +22,7 @@ import structlog
 from app.api import agent, ai, monitoring, identities, provision, requests, rules, workflow, reconcile, admin, connectors, webhooks, midpoint, scheduler, users
 from app.core.config import settings, validate_secrets
 from app.core.request_context import RequestIdMiddleware
+from app.api.openapi_doc import install_openapi
 from app.core.security_headers import SecurityHeadersMiddleware, register_documentation, server_error
 from app.core.database import async_session, init_db
 from app.core.logging import setup_logging
@@ -89,6 +90,7 @@ app = FastAPI(
     redoc_url=None,
 )
 register_documentation(app)
+install_openapi(app)
 app.add_exception_handler(Exception, server_error)
 
 # Configuration CORS (Cross-Origin Resource Sharing)
