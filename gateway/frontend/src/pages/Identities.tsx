@@ -4,6 +4,8 @@
  * Liste filtrable, fiche d'une identite (droits par cible, demandes passees),
  * synchronisation depuis MidPoint (lecture seule cote MidPoint).
  */
+import { formatLocalDate } from '../i18n/format'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Identity, getIdentity, listIdentities, syncIdentities } from '../lib/api'
@@ -17,6 +19,7 @@ const STATUS: Record<string, string> = {
 }
 
 function IdentityDetail({ username, onClose }: { username: string; onClose: () => void }) {
+  const { t } = useTranslation()
   const { data } = useQuery({ queryKey: ['identity', username], queryFn: () => getIdentity(username) })
   if (!data) return null
   return (
@@ -27,17 +30,17 @@ function IdentityDetail({ username, onClose }: { username: string; onClose: () =
             <h2 className="text-lg font-semibold">{data.first_name} {data.last_name}</h2>
             <p className="text-sm text-gray-500">{data.username} · {data.job_title || '-'} · {data.department || '-'}</p>
           </div>
-          <span className={STATUS[data.status] || 'badge'}>{data.status}</span>
+          <span className={STATUS[data.status] || 'badge'}>{t('pages.identities.status.' + data.status, { defaultValue: data.status })}</span>
         </div>
         <dl className="grid grid-cols-2 gap-2 text-sm">
-          <div><dt className="text-gray-500">Manager</dt><dd>{data.manager || '-'}</dd></div>
-          <div><dt className="text-gray-500">Email</dt><dd>{data.email || '-'}</dd></div>
-          <div><dt className="text-gray-500">Arrivee</dt><dd>{data.hire_date || '-'}</dd></div>
-          <div><dt className="text-gray-500">Depart</dt><dd>{data.end_date || '-'}{data.delete_after && ` (suppression le ${data.delete_after})`}</dd></div>
-          <div><dt className="text-gray-500">Derniere connexion</dt><dd>{data.last_login_at ? new Date(data.last_login_at).toLocaleDateString('fr-FR') : '-'}</dd></div>
+          <div><dt className="text-gray-500">{t('workflows.manager')}</dt><dd>{data.manager || '-'}</dd></div>
+          <div><dt className="text-gray-500">{t('common.email')}</dt><dd>{data.email || '-'}</dd></div>
+          <div><dt className="text-gray-500">{t('pages.identities.hireDate')}</dt><dd>{data.hire_date || '-'}</dd></div>
+          <div><dt className="text-gray-500">{t('pages.identities.endDate')}</dt><dd>{data.end_date || '-'}{data.delete_after && ' ' + t('pages.identities.deleteDate', { date: data.delete_after })}</dd></div>
+          <div><dt className="text-gray-500">{t('pages.identities.lastLogin')}</dt><dd>{data.last_login_at ? formatLocalDate(data.last_login_at, { dateStyle: 'short' }) : '-'}</dd></div>
         </dl>
         <div>
-          <h3 className="font-semibold mb-2">Droits ({data.entitlements.length})</h3>
+          <h3 className="font-semibold mb-2">{t('pages.identities.rightsTotal', { count: data.entitlements.length })}</h3>
           <table className="w-full text-sm">
             <tbody className="divide-y">
               {data.entitlements.map((e) => (
@@ -51,21 +54,22 @@ function IdentityDetail({ username, onClose }: { username: string; onClose: () =
           </table>
         </div>
         <div>
-          <h3 className="font-semibold mb-2">Demandes</h3>
-          {data.requests.length === 0 && <p className="text-sm text-gray-500">Aucune demande.</p>}
+          <h3 className="font-semibold mb-2">{t('pages.identities.requests')}</h3>
+          {data.requests.length === 0 && <p className="text-sm text-gray-500">{t('pages.identities.noRequests')}</p>}
           <ul className="text-sm space-y-1">
             {data.requests.map((r) => (
-              <li key={r.id}>{r.request_type} · {r.status} · par {r.requested_by} · {r.created_at ? new Date(r.created_at).toLocaleDateString('fr-FR') : ''}</li>
+              <li key={r.id}>{t('pages.workflows.' + r.request_type, { defaultValue: r.request_type })} · {r.status}{' '}{t('pages.identities.createdBy')}{' '}{r.requested_by} · {r.created_at ? formatLocalDate(r.created_at, { dateStyle: 'short' }) : ''}</li>
             ))}
           </ul>
         </div>
-        <div className="flex justify-end"><button className="btn-secondary" onClick={onClose}>Fermer</button></div>
+        <div className="flex justify-end"><button className="btn-secondary" onClick={onClose}>{t('common.close')}</button></div>
       </div>
     </div>
   )
 }
 
 export default function Identities() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const can = useAuthStore((s) => s.can)
   const [search, setSearch] = useState('')
@@ -79,10 +83,10 @@ export default function Identities() {
   const sync = useMutation({
     mutationFn: syncIdentities,
     onSuccess: (s) => {
-      setNotice(`Synchronisation MidPoint : ${s.created} creees, ${s.updated} mises a jour, ${s.missing_in_midpoint} absentes de MidPoint.`)
+      setNotice(t('pages.identities.syncSummary', { created: s.created, updated: s.updated, missing: s.missing_in_midpoint }))
       queryClient.invalidateQueries({ queryKey: ['identities'] })
     },
-    onError: (e: any) => setNotice(e?.response?.data?.detail || 'Synchronisation impossible'),
+    onError: (e: any) => setNotice(e?.response?.data?.detail || t('pages.identities.syncFailed')),
   })
 
   return (
@@ -90,13 +94,13 @@ export default function Identities() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Users className="w-7 h-7 text-blue-500" /> Identites
+            <Users className="w-7 h-7 text-blue-500" />{' '}{t('pages.identities.title')}
           </h1>
-          <p className="text-gray-500 mt-1">Reference de la gateway : employes, managers, droits par cible</p>
+          <p className="text-gray-500 mt-1">{t('pages.identities.description')}</p>
         </div>
         {can('reconcile:run') && (
           <button className="btn-secondary flex items-center gap-2" onClick={() => sync.mutate()} disabled={sync.isPending}>
-            <RefreshCw className={`w-4 h-4 ${sync.isPending ? 'animate-spin' : ''}`} /> Synchroniser depuis MidPoint
+            <RefreshCw className={`w-4 h-4 ${sync.isPending ? 'animate-spin' : ''}`} />{' '}{t('pages.identities.sync')}
           </button>
         )}
       </div>
@@ -104,24 +108,24 @@ export default function Identities() {
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input className="input pl-9" placeholder="Nom ou identifiant" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input className="input pl-9" placeholder={t('pages.identities.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <select className="input w-48" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">Tous les statuts</option>
-          <option value="active">Actives</option>
-          <option value="disabled">Desactivees</option>
-          <option value="deleted">Supprimees</option>
+          <option value="">{t('pages.identities.allStatuses')}</option>
+          <option value="active">{t('pages.identities.active')}</option>
+          <option value="disabled">{t('pages.identities.disabled')}</option>
+          <option value="deleted">{t('pages.identities.deleted')}</option>
         </select>
       </div>
       <div className="card overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-left text-gray-500">
             <tr>
-              <th className="px-4 py-3">Nom</th>
-              <th className="px-4 py-3">Service</th>
-              <th className="px-4 py-3">Poste</th>
-              <th className="px-4 py-3">Manager</th>
-              <th className="px-4 py-3">Statut</th>
+              <th className="px-4 py-3">{t('common.name')}</th>
+              <th className="px-4 py-3">{t('pages.identities.department')}</th>
+              <th className="px-4 py-3">{t('pages.identities.jobTitle')}</th>
+              <th className="px-4 py-3">{t('workflows.manager')}</th>
+              <th className="px-4 py-3">{t('common.status')}</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -134,12 +138,12 @@ export default function Identities() {
                 <td className="px-4 py-3">{i.department || '-'}</td>
                 <td className="px-4 py-3">{i.job_title || '-'}</td>
                 <td className="px-4 py-3">{i.manager || '-'}</td>
-                <td className="px-4 py-3"><span className={STATUS[i.status] || 'badge'}>{i.status}</span></td>
+                <td className="px-4 py-3"><span className={STATUS[i.status] || 'badge'}>{t('pages.identities.status.' + i.status, { defaultValue: i.status })}</span></td>
               </tr>
             ))}
           </tbody>
         </table>
-        {!isFetching && data.length === 0 && <p className="p-6 text-sm text-gray-500">Aucune identite.</p>}
+        {!isFetching && data.length === 0 && <p className="p-6 text-sm text-gray-500">{t('pages.identities.empty')}</p>}
       </div>
       {selected && <IdentityDetail username={selected} onClose={() => setSelected(null)} />}
     </div>

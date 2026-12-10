@@ -88,7 +88,7 @@ export default function Layout({ children }: LayoutProps) {
         />
         <div className="fixed inset-y-0 left-0 w-64 bg-white shadow-xl">
           <div className="flex items-center justify-between h-16 px-6 border-b">
-            <span className="text-xl font-bold text-blue-600">Gateway IAM</span>
+            <span className="text-xl font-bold text-blue-600">{t('app.name')}</span>
             <button onClick={() => setSidebarOpen(false)}>
               <X className="w-6 h-6" />
             </button>
@@ -120,7 +120,7 @@ export default function Layout({ children }: LayoutProps) {
       <div className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
         <div className="flex flex-col flex-1 bg-white border-r border-gray-200">
           <div className="flex items-center h-16 px-6 border-b">
-            <span className="text-xl font-bold text-blue-600">Gateway IAM</span>
+            <span className="text-xl font-bold text-blue-600">{t('app.name')}</span>
           </div>
           <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
             {navigation.map((item) => {
@@ -186,12 +186,12 @@ export default function Layout({ children }: LayoutProps) {
           {can('system:control') && (
           <button
             onClick={async () => {
-              if (confirm('ARRET D\'URGENCE : Voulez-vous vraiment arreter tout le provisionnement ?')) {
+              if (confirm(t('pages.layout.emergencyConfirm'))) {
                 try {
                   await emergencyStop()
-                  alert('Systeme arrete. Allez dans Parametres pour reprendre.')
+                  alert(t('pages.layout.emergencyDone'))
                 } catch (err) {
-                  alert('Erreur lors de l\'arret d\'urgence')
+                  alert(t('pages.layout.emergencyError'))
                 }
               }
             }}

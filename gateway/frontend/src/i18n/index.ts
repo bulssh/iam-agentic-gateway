@@ -19,6 +19,11 @@ export const languages = [
   { code: 'uk', name: 'Українська', flag: '🇺🇦' },
 ]
 
+i18n.on('languageChanged', (language) => {
+  document.documentElement.lang = i18n.resolvedLanguage ?? language
+  document.title = i18n.t('app.title')
+})
+
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)

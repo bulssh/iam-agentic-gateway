@@ -6,9 +6,11 @@
  * Chaque entree indique le type d'acteur (humain, agent IA, systeme) et
  * l'identifiant de requete HTTP qui permet de regrouper les evenements lies.
  */
+import { formatLocalDate } from '../i18n/format'
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { format } from 'date-fns'
 import { AlertTriangle, Bot, Cog, Download, FileText, Filter, Info, Search, ShieldCheck, ShieldAlert, User } from 'lucide-react'
 import {
   ActorType,
@@ -20,18 +22,18 @@ import {
 } from '../lib/api'
 
 const CATEGORIES: { value: string; label: string; className: string }[] = [
-  { value: 'AUTH', label: 'Authentification', className: 'bg-slate-100 text-slate-700' },
-  { value: 'WORKFLOW', label: 'Circuit', className: 'bg-purple-100 text-purple-700' },
-  { value: 'PROVISION', label: 'Provisionnement', className: 'bg-blue-100 text-blue-700' },
-  { value: 'RECONCILIATION', label: 'Réconciliation', className: 'bg-teal-100 text-teal-700' },
-  { value: 'SYSTEM', label: 'Système', className: 'bg-gray-100 text-gray-700' },
-  { value: 'ERROR', label: 'Erreur', className: 'bg-red-100 text-red-700' },
+  { value: 'AUTH', get label() { return i18n.t('pages.auditLogs.authCategory') }, className: 'bg-slate-100 text-slate-700' },
+  { value: 'WORKFLOW', get label() { return i18n.t('pages.auditLogs.workflowCategory') }, className: 'bg-purple-100 text-purple-700' },
+  { value: 'PROVISION', get label() { return i18n.t('pages.auditLogs.provisioningCategory') }, className: 'bg-blue-100 text-blue-700' },
+  { value: 'RECONCILIATION', get label() { return i18n.t('pages.auditLogs.reconciliationCategory') }, className: 'bg-teal-100 text-teal-700' },
+  { value: 'SYSTEM', get label() { return i18n.t('pages.auditLogs.systemCategory') }, className: 'bg-gray-100 text-gray-700' },
+  { value: 'ERROR', get label() { return i18n.t('common.error') }, className: 'bg-red-100 text-red-700' },
 ]
 
 const ACTOR_TYPES: Record<ActorType, { label: string; icon: typeof User; className: string }> = {
-  human: { label: 'Humain', icon: User, className: 'bg-gray-100 text-gray-700' },
-  'ai-agent': { label: 'Agent IA', icon: Bot, className: 'bg-amber-100 text-amber-800' },
-  system: { label: 'Système', icon: Cog, className: 'bg-sky-100 text-sky-700' },
+  human: { get label() { return i18n.t('pages.auditLogs.human') }, icon: User, className: 'bg-gray-100 text-gray-700' },
+  'ai-agent': { get label() { return i18n.t('pages.auditLogs.agent') }, icon: Bot, className: 'bg-amber-100 text-amber-800' },
+  system: { get label() { return i18n.t('pages.auditLogs.systemCategory') }, icon: Cog, className: 'bg-sky-100 text-sky-700' },
 }
 
 function SeverityIcon({ severity }: { severity: string }) {
@@ -42,6 +44,7 @@ function SeverityIcon({ severity }: { severity: string }) {
 }
 
 function ActorBadge({ entry }: { entry: AuditEntry }) {
+  const { t } = useTranslation()
   const meta = ACTOR_TYPES[entry.actor_type] ?? ACTOR_TYPES.human
   const Icon = meta.icon
   return (
@@ -51,12 +54,13 @@ function ActorBadge({ entry }: { entry: AuditEntry }) {
         {meta.label}
       </span>
       <span className="text-sm text-gray-700">{entry.actor || '-'}</span>
-      {entry.on_behalf_of && <span className="text-xs text-gray-400">pour {entry.on_behalf_of}</span>}
+      {entry.on_behalf_of && <span className="text-xs text-gray-400">{t('pages.auditLogs.onBehalfOf')}{' '}{entry.on_behalf_of}</span>}
     </div>
   )
 }
 
 export default function AuditLogs() {
+  const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
   const [category, setCategory] = useState('')
   const [actorType, setActorType] = useState<ActorType | ''>('')
@@ -110,24 +114,24 @@ export default function AuditLogs() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
             <FileText className="w-8 h-8 text-gray-400" />
-            Journal d'audit
+            {t('pages.auditLogs.title')}
           </h1>
           <p className="text-gray-500 mt-1">
-            En ajout seul : aucune entrée ne peut être modifiée ni supprimée.
+            {t('pages.auditLogs.appendOnly')}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={() => verify.mutate()} className="btn-secondary flex items-center gap-2" disabled={verify.isPending}>
             <ShieldCheck className="w-4 h-4" />
-            {verify.isPending ? 'Vérification…' : "Vérifier l'intégrité"}
+            {verify.isPending ? t('pages.auditLogs.verifying') : t('pages.auditLogs.verify')}
           </button>
           <button onClick={() => exportCsv.mutate()} className="btn-secondary flex items-center gap-2" disabled={exportCsv.isPending}
-            title="Exporte au format CSV toutes les entrées correspondant aux filtres, avec leurs empreintes">
+            title={t('pages.auditLogs.exportHint')}>
             <Download className="w-4 h-4" />
-            {exportCsv.isPending ? 'Export…' : 'Exporter (CSV)'}
+            {exportCsv.isPending ? t('pages.auditLogs.exporting') : t('pages.auditLogs.exportCsv')}
           </button>
           <button onClick={() => (filtering ? search.refetch() : recent.refetch())} className="btn-secondary">
-            Rafraîchir
+            {t('common.refresh')}
           </button>
         </div>
       </div>
@@ -145,15 +149,15 @@ export default function AuditLogs() {
           )}
           <p className="text-sm">
             {verify.data.valid
-              ? `Chaîne intègre : ${verify.data.checked} entrées vérifiées.`
-              : `Chaîne rompue à l'entrée n° ${verify.data.broken_at_seq} (après ${verify.data.checked} entrées valides). Le journal a été altéré hors de la gateway.`}
+              ? t('pages.auditLogs.chainValid', { count: verify.data.checked })
+              : t('pages.auditLogs.chainBroken', { sequence: verify.data.broken_at_seq, count: verify.data.checked })}
           </p>
         </div>
       )}
-      {verify.isError && <div className="card text-sm text-red-600">Vérification impossible.</div>}
-      {exportCsv.isError && <div className="card text-sm text-red-600">Export impossible.</div>}
+      {verify.isError && <div className="card text-sm text-red-600">{t('pages.auditLogs.verifyFailed')}</div>}
+      {exportCsv.isError && <div className="card text-sm text-red-600">{t('pages.auditLogs.exportFailed')}</div>}
       {exportCsv.data !== undefined && !exportCsv.isPending && (
-        <div className="card text-sm text-gray-600">Export téléchargé : {exportCsv.data} entrée(s).</div>
+        <div className="card text-sm text-gray-600">{t('pages.auditLogs.exported', { count: exportCsv.data })}</div>
       )}
 
       <div className="card">
@@ -162,7 +166,7 @@ export default function AuditLogs() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"
-              placeholder="Rechercher (action, compte, acteur, détails)…"
+              placeholder={t('pages.auditLogs.search')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="input pl-10"
@@ -171,7 +175,7 @@ export default function AuditLogs() {
           <div className="flex items-center gap-2">
             <Filter className="w-5 h-5 text-gray-400" />
             <select value={category} onChange={(e) => setCategory(e.target.value)} className="input w-44">
-              <option value="">Toutes catégories</option>
+              <option value="">{t('pages.auditLogs.categories')}</option>
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
                   {c.label}
@@ -184,14 +188,14 @@ export default function AuditLogs() {
             onChange={(e) => setActorType(e.target.value as ActorType | '')}
             className="input w-40"
           >
-            <option value="">Tous acteurs</option>
-            <option value="human">Humains</option>
-            <option value="ai-agent">Agent IA</option>
-            <option value="system">Système</option>
+            <option value="">{t('pages.auditLogs.actors')}</option>
+            <option value="human">{t('pages.auditLogs.humans')}</option>
+            <option value="ai-agent">{t('pages.auditLogs.agent')}</option>
+            <option value="system">{t('pages.auditLogs.systemCategory')}</option>
           </select>
           <input
             type="text"
-            placeholder="ID de requête"
+            placeholder={t('pages.auditLogs.requestId')}
             value={requestId}
             onChange={(e) => setRequestId(e.target.value.trim())}
             className="input w-44 font-mono text-xs"
@@ -204,7 +208,7 @@ export default function AuditLogs() {
           </select>
         </div>
         {filtering && search.data && (
-          <p className="text-xs text-gray-500 mt-2">{search.data.total} entrée(s) trouvée(s)</p>
+          <p className="text-xs text-gray-500 mt-2">{t('pages.auditLogs.matches', { count: search.data.total })}</p>
         )}
       </div>
 
@@ -213,25 +217,25 @@ export default function AuditLogs() {
           <table className="w-full">
             <thead className="sticky top-0 bg-white">
               <tr className="border-b border-gray-200 text-left text-sm">
-                <th className="py-3 px-4 font-medium text-gray-500">Date</th>
-                <th className="py-3 px-4 font-medium text-gray-500">Catégorie</th>
-                <th className="py-3 px-4 font-medium text-gray-500">Action</th>
-                <th className="py-3 px-4 font-medium text-gray-500">Acteur</th>
-                <th className="py-3 px-4 font-medium text-gray-500">Compte</th>
-                <th className="py-3 px-4 font-medium text-gray-500">Requête</th>
+                <th className="py-3 px-4 font-medium text-gray-500">{t('workflows.date')}</th>
+                <th className="py-3 px-4 font-medium text-gray-500">{t('pages.auditLogs.category')}</th>
+                <th className="py-3 px-4 font-medium text-gray-500">{t('audit.action')}</th>
+                <th className="py-3 px-4 font-medium text-gray-500">{t('audit.actor')}</th>
+                <th className="py-3 px-4 font-medium text-gray-500">{t('audit.account')}</th>
+                <th className="py-3 px-4 font-medium text-gray-500">{t('pages.auditLogs.request')}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
                   <td colSpan={6} className="text-center py-8 text-gray-500">
-                    Chargement…
+                    {t('pages.auditLogs.loading')}
                   </td>
                 </tr>
               ) : !logs || logs.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="text-center py-8 text-gray-500">
-                    Aucune entrée
+                    {t('pages.auditLogs.empty')}
                   </td>
                 </tr>
               ) : (
@@ -246,7 +250,7 @@ export default function AuditLogs() {
                       <td className="py-3 px-4 text-sm text-gray-500 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <SeverityIcon severity={log.severity} />
-                          {log.created_at ? format(new Date(log.created_at), 'dd/MM HH:mm:ss') : '-'}
+                          {log.created_at ? formatLocalDate(log.created_at, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '-'}
                         </div>
                       </td>
                       <td className="py-3 px-4">
@@ -275,7 +279,7 @@ export default function AuditLogs() {
                               e.stopPropagation()
                               setRequestId(log.request_id ?? '')
                             }}
-                            title="Afficher les événements de cette requête"
+                            title={t('pages.auditLogs.traceRequest')}
                             className="font-mono text-xs text-blue-600 hover:underline"
                           >
                             {log.request_id.slice(0, 8)}
@@ -293,12 +297,12 @@ export default function AuditLogs() {
 
       {filtering && searchQuery && search.data?.semantic_matches && search.data.semantic_matches.length > 0 && (
         <div className="card">
-          <h3 className="font-semibold mb-4">Résultats proches (recherche sémantique)</h3>
+          <h3 className="font-semibold mb-4">{t('pages.auditLogs.semantic')}</h3>
           <div className="space-y-2">
             {search.data.semantic_matches.map((match, index) => (
               <div key={index} className="p-3 bg-green-50 rounded-lg text-sm">
                 <p>{match.summary}</p>
-                <p className="text-xs text-gray-500 mt-1">Score : {(match.score * 100).toFixed(1)} %</p>
+                <p className="text-xs text-gray-500 mt-1">{t('pages.auditLogs.score')}{' '}{(match.score * 100).toFixed(1)} %</p>
               </div>
             ))}
           </div>
@@ -309,27 +313,27 @@ export default function AuditLogs() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50" onClick={() => setSelected(null)}>
           <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full m-4 p-6 space-y-3" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Entrée n° {selected.seq}</h2>
+              <h2 className="text-lg font-semibold">{t('pages.auditLogs.entry')}{' '}{selected.seq}</h2>
               <button onClick={() => setSelected(null)} className="text-gray-400 hover:text-gray-600">
-                Fermer
+                {t('common.close')}
               </button>
             </div>
             <dl className="grid grid-cols-3 gap-2 text-sm">
-              <dt className="text-gray-500">Date</dt>
-              <dd className="col-span-2">{format(new Date(selected.created_at), 'dd/MM/yyyy HH:mm:ss')}</dd>
-              <dt className="text-gray-500">Action</dt>
+              <dt className="text-gray-500">{t('workflows.date')}</dt>
+              <dd className="col-span-2">{formatLocalDate(selected.created_at)}</dd>
+              <dt className="text-gray-500">{t('audit.action')}</dt>
               <dd className="col-span-2">{selected.action}</dd>
-              <dt className="text-gray-500">Acteur</dt>
+              <dt className="text-gray-500">{t('audit.actor')}</dt>
               <dd className="col-span-2">
                 <ActorBadge entry={selected} />
               </dd>
-              <dt className="text-gray-500">Adresse IP</dt>
+              <dt className="text-gray-500">{t('pages.auditLogs.ipAddress')}</dt>
               <dd className="col-span-2">{selected.actor_ip || '-'}</dd>
-              <dt className="text-gray-500">ID de requête</dt>
+              <dt className="text-gray-500">{t('pages.auditLogs.requestId')}</dt>
               <dd className="col-span-2 font-mono text-xs">{selected.request_id || '-'}</dd>
-              <dt className="text-gray-500">Opération</dt>
+              <dt className="text-gray-500">{t('workflows.operation')}</dt>
               <dd className="col-span-2 font-mono text-xs">{selected.operation_id || '-'}</dd>
-              <dt className="text-gray-500">Système cible</dt>
+              <dt className="text-gray-500">{t('pages.auditLogs.target')}</dt>
               <dd className="col-span-2">{selected.target_system || '-'}</dd>
             </dl>
             {selected.details && Object.keys(selected.details).length > 0 && (
