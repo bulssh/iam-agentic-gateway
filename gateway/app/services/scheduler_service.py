@@ -925,12 +925,16 @@ sync_scheduler = ScheduledSyncService()
 
 def init_scheduler():
     """Initialize and start the scheduler."""
-    from app.services.request_service import expire_overdue_requests, purge_leavers_job
+    from app.services.request_service import expire_overdue_requests, purge_leavers_job, replay_deferred_executions
 
     sync_scheduler.start()
     # Demandes dont le delai d'approbation est depasse : expirees, jamais approuvees d'office.
     sync_scheduler.scheduler.add_job(
         expire_overdue_requests, "interval", minutes=15, id="workflow-expiry", replace_existing=True
+    )
+    # Mode degrade (PRV-06) : demandes approuvees pendant une panne de MidPoint, executees a son retour.
+    sync_scheduler.scheduler.add_job(
+        replay_deferred_executions, "interval", minutes=5, id="deferred-executions", replace_existing=True
     )
     # Departs : suppression des comptes une fois le delai de conservation echu (CU3).
     sync_scheduler.scheduler.add_job(

@@ -56,6 +56,13 @@ class MidPointProvisionService:
             logger.error("MidPoint initialization error", error=str(e))
             return False
 
+    async def is_available(self) -> bool:
+        """MidPoint repond-il ? (sinon l'execution est reportee : mode degrade)"""
+        try:
+            return await self.midpoint.test_connection()
+        except Exception:
+            return False
+
     async def execute(self, request: ProvisioningRequest) -> Dict[str, Any]:
         """Execute l'operation dans MidPoint, sans rien enregistrer (l'appelant trace le resultat)."""
         if not self._initialized:

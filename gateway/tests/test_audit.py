@@ -192,3 +192,23 @@ def test_arret_d_urgence_bloque_et_trace(client):
         "SELECT action FROM audit_logs WHERE action IN ('emergency_stop', 'resume_provisioning') ORDER BY seq DESC LIMIT 2"
     ))]
     assert actions == ["resume_provisioning", "emergency_stop"]
+
+
+def test_export_csv_pour_un_auditeur(client):
+    import csv
+    import io
+
+    action = f"export_{uuid.uuid4().hex[:8]}"
+    run(_record(action=action, actor="=HYPERLINK(\"x\")", account_id="paul.leroy"))
+    tok = client.post("/api/v1/admin/token", data={"username": "lecteur", "password": "Password-2026x"}).json()
+    reader = {"Authorization": f"Bearer {tok['access_token']}"}
+    r = client.post("/api/v1/admin/audit/export", headers=reader, json={"query": action})
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
+    assert "attachment" in r.headers["content-disposition"]
+    rows = list(csv.reader(io.StringIO(r.content.decode("utf-8-sig")), delimiter=";"))
+    assert rows[0][:4] == ["seq", "created_at", "event_type", "action"] and "entry_hash" in rows[0]
+    assert len(rows) == 2 and r.headers["X-Exported-Rows"] == "1"
+    assert rows[1][rows[0].index("actor")].startswith("'=")  # pas de formule executable dans un tableur
+    # l'export est lui-meme trace
+    assert run(_sql("SELECT actor FROM audit_logs WHERE action = 'audit_exported' ORDER BY seq DESC LIMIT 1")) == [("lecteur",)]
+    assert client.post("/api/v1/admin/audit/export", json={}).status_code == 401

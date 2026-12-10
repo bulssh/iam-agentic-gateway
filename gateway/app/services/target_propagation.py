@@ -9,8 +9,9 @@ MidPoint, a partir des droits des roles metier (prefixes « odoo: », « keycloa
 - Keycloak : utilisateur du realm KEYCLOAK_REALM, droits = roles de realm du meme nom.
 - Intranet : ligne de la table users, droits = table permissions / user_permissions.
 
-Chaque systeme est traite a part : un systeme injoignable (profil leger, service arrete) est
-signale dans le resultat sans faire echouer la demande, qui reste relancable.
+Un systeme injoignable (profil leger, service arrete) est signale dans le resultat sans faire
+echouer la demande. Un refus d'un systeme joignable fait echouer la demande : les etapes deja
+faites sont alors defaites (PRV-05, voir request_service.midpoint_executor).
 """
 from __future__ import annotations
 
@@ -41,6 +42,8 @@ def rights_by_system(entitlements: Iterable[str]) -> Dict[str, Set[str]]:
 class AppTarget(Protocol):
     async def find(self, account: str) -> Optional[Dict[str, Any]]: ...
     async def create(self, account: str, person: Dict[str, Any]) -> None: ...
+    async def delete(self, account: str) -> None: ...
+    async def current_rights(self, account: str) -> Set[str]: ...
     async def set_active(self, account: str, active: bool) -> None: ...
     async def grant(self, account: str, rights: Set[str]) -> None: ...
     async def revoke(self, account: str, rights: Set[str]) -> None: ...
@@ -82,6 +85,22 @@ class OdooTarget:
         user = await self.find(account)
         if user:
             await self._run("res.users", "write", [user["id"]], {"active": active})
+
+    async def delete(self, account):
+        user = await self.find(account)
+        if user:
+            partner = (await self._run("res.users", "read", [user["id"]], fields=["partner_id"]))[0]["partner_id"]
+            await self._run("res.users", "unlink", [user["id"]])
+            if partner:
+                await self._run("res.partner", "unlink", [partner[0]])
+
+    async def current_rights(self, account):
+        user = await self.find(account)
+        if not user:
+            return set()
+        group_ids = (await self._run("res.users", "read", [user["id"]], fields=["groups_id"]))[0]["groups_id"]
+        groups = await self._run("res.groups", "read", group_ids, fields=["name"]) if group_ids else []
+        return {g["name"] for g in groups}
 
     async def _group_ids(self, rights: Set[str], create: bool) -> List[int]:
         ids = []
@@ -144,6 +163,18 @@ class KeycloakTarget:
         if user:
             await self._request("PUT", f"/users/{user['id']}", json={"enabled": active})
 
+    async def delete(self, account):
+        user = await self.find(account)
+        if user:
+            await self._request("DELETE", f"/users/{user['id']}")
+
+    async def current_rights(self, account):
+        user = await self.find(account)
+        if not user:
+            return set()
+        roles = (await self._request("GET", f"/users/{user['id']}/role-mappings/realm")).json()
+        return {r["name"] for r in roles}
+
     async def _roles(self, rights: Set[str], create: bool) -> List[Dict[str, Any]]:
         roles = []
         for right in sorted(rights):
@@ -203,6 +234,23 @@ class IntranetTarget:
         finally:
             await conn.close()
 
+    async def delete(self, account):
+        conn = await self._conn()
+        try:
+            await conn.execute("DELETE FROM users WHERE username = $1", account)
+        finally:
+            await conn.close()
+
+    async def current_rights(self, account):
+        conn = await self._conn()
+        try:
+            rows = await conn.fetch(
+                "SELECT p.name FROM user_permissions up JOIN users u ON u.id = up.user_id "
+                "JOIN permissions p ON p.id = up.permission_id WHERE u.username = $1", account)
+            return {r["name"] for r in rows}
+        finally:
+            await conn.close()
+
     async def grant(self, account, rights):
         conn = await self._conn()
         try:
@@ -230,38 +278,79 @@ def default_targets() -> Dict[str, AppTarget]:
     return {"odoo": OdooTarget(), "keycloak": KeycloakTarget(), "intranet": IntranetTarget()}
 
 
+Undo = List[tuple]  # [(libelle, fabrique de coroutine)] : etapes a defaire en cas d'echec (PRV-05)
+
+# Systeme non raccorde (service arrete, nom inconnu, port ferme) : signale, sans faire echouer la demande.
+UNREACHABLE = (OSError, httpx.TransportError)
+
+
+class TargetError(RuntimeError):
+    """Un systeme joignable a refuse une operation : la demande doit etre annulee."""
+
+    def __init__(self, system: str, message: str):
+        super().__init__(f"{system} : {message}")
+        self.system = system
+
+
 async def propagate(request_type: str, account: str, person: Dict[str, Any], granted: Iterable[str],
-                    revoked: Iterable[str] = (), targets: Optional[Dict[str, AppTarget]] = None) -> Dict[str, str]:
-    """Applique la demande aux applications ; renvoie l'etat par systeme (lisible dans la console)."""
+                    revoked: Iterable[str] = (), targets: Optional[Dict[str, AppTarget]] = None,
+                    undo: Optional[Undo] = None) -> Dict[str, str]:
+    """Applique la demande aux applications ; renvoie l'etat par systeme (lisible dans la console).
+
+    Chaque etape reussie ajoute a `undo` de quoi la defaire. Un systeme injoignable des le premier
+    appel est ignore (« non raccorde ») ; un refus d'un systeme joignable leve TargetError.
+    """
     targets = targets if targets is not None else default_targets()
+    undo = undo if undo is not None else []
     to_grant, to_revoke = rights_by_system(granted), rights_by_system(revoked)
     report: Dict[str, str] = {}
     for system, target in targets.items():
+        rights, removed = to_grant.get(system, set()), to_revoke.get(system, set())
+        if request_type != "leaver" and not rights and not removed:
+            continue
+        try:
+            account_state = await target.find(account)
+        except UNREACHABLE as exc:
+            logger.warning("Systeme cible injoignable", system=system, account=account, error=str(exc))
+            report[system] = "non raccorde (injoignable) : rien d'ecrit"
+            continue
+        except Exception as exc:
+            raise TargetError(system, (str(exc).splitlines() or [""])[0][:300]) from exc
         try:
             if request_type == "leaver":
-                if await target.find(account):
+                if account_state and account_state.get("active", True):
                     await target.set_active(account, False)
+                    undo.append((f"{system} : compte reactive", lambda t=target: t.set_active(account, True)))
                     report[system] = "compte desactive"
                 continue
-            rights, removed = to_grant.get(system, set()), to_revoke.get(system, set())
-            if not rights and not removed:
-                continue
-            account_state = await target.find(account)
             steps = []
+            before: Set[str] = set()
             if rights and not account_state:
                 await target.create(account, person)
+                undo.append((f"{system} : compte supprime", lambda t=target: t.delete(account)))
                 steps.append("compte cree")
-            elif rights and account_state and not account_state.get("active", True):
-                await target.set_active(account, True)
-                steps.append("compte reactive")
+            else:
+                before = await target.current_rights(account) if account_state else set()
+                if rights and account_state and not account_state.get("active", True):
+                    await target.set_active(account, True)
+                    undo.append((f"{system} : compte redesactive", lambda t=target: t.set_active(account, False)))
+                    steps.append("compte reactive")
             if rights:
                 await target.grant(account, rights)
+                new = rights - before
+                if new and account_state:
+                    undo.append((f"{system} : droits retires ({', '.join(sorted(new))})",
+                                 lambda t=target, r=new: t.revoke(account, r)))
                 steps.append("droits : " + ", ".join(sorted(rights)))
             if removed and (account_state or rights):
                 await target.revoke(account, removed)
+                held = removed & before
+                if held:
+                    undo.append((f"{system} : droits rendus ({', '.join(sorted(held))})",
+                                 lambda t=target, r=held: t.grant(account, r)))
                 steps.append("retires : " + ", ".join(sorted(removed)))
             report[system] = " ; ".join(steps)
-        except Exception as exc:  # systeme arrete (profil leger), refus, mot de passe...
-            logger.warning("Propagation impossible", system=system, account=account, error=str(exc))
-            report[system] = f"non applique : {str(exc)[:200]}"
+        except Exception as exc:
+            logger.warning("Propagation refusee", system=system, account=account, error=str(exc))
+            raise TargetError(system, (str(exc).splitlines() or [""])[0][:300]) from exc
     return report

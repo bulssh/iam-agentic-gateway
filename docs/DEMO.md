@@ -156,7 +156,9 @@ Les scènes s'enchaînent sans pause : l'analyse de risque, la surveillance et l
 **Scène 6. Audit et lecture seule (1 min)**
 
 1. En `admin` : **Audit**. Les actions de l'agent apparaissent avec l'acteur `ai-agent`. Cliquer sur **Vérifier l'intégrité** : la chaîne d'empreintes est valide.
-2. En `auditeur` : tout se lit, mais aucun bouton d'écriture n'est disponible.
+2. En `auditeur` : tout se lit, mais aucun bouton d'écriture n'est disponible. Il peut en revanche **Exporter (CSV)** le journal filtré pour l'analyser dans un tableur.
+
+**Option : MidPoint en panne (mode dégradé).** `docker compose stop midpoint`, puis faire approuver une demande : elle reste « Approuvée » avec la mention « MidPoint injoignable : exécution reportée ». `docker compose start midpoint` : dans les 5 minutes qui suivent son retour, la gateway l'exécute d'elle-même.
 
 **Option : réconciliation.** En `admin` : **Réconciliation**. Les 17 écarts plantés sont déjà là (préparés par `demo_setup.sh`), dont 3 comptes orphelins. Pour la relancer devant le public, importer le fichier `datasets/synthetic/target_accounts.json` du dépôt comme instantané, puis lancer.
 

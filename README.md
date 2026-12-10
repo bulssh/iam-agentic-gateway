@@ -105,7 +105,18 @@ Odoo (XML-RPC) ni pour l'API d'administration de Keycloak, la gateway alimente e
 l'intranet d'après les droits `odoo:*`, `keycloak:*` et `intranet:*` des rôles : compte créé, droits accordés
 (groupes Odoo, rôles de realm Keycloak, permissions de l'intranet), droits retirés lors d'une mutation, compte
 désactivé lors d'un départ. Le détail de la demande indique le résultat par système ; un système arrêté (profil léger)
-y est signalé sans faire échouer la demande.
+y est signalé (« non raccordé ») sans faire échouer la demande.
+
+**Annulation en cas d'échec (rollback).** Si un système joignable refuse une étape (droit refusé, mot de passe faux…),
+la gateway défait dans l'ordre inverse ce qu'elle a déjà fait pour cette demande : compte supprimé s'il venait d'être
+créé, droits ajoutés retirés, rôles MidPoint retirés (et donc groupes LDAP), utilisateur MidPoint supprimé, compte
+réactivé. La demande passe en « Échec, étapes annulées » avec la liste des étapes défaites (et celles qui n'ont pas pu
+l'être), puis se relance avec **Relancer l'exécution**.
+
+**Mode dégradé sans MidPoint.** Si MidPoint ne répond pas au moment de l'exécution, rien n'est écrit : la demande reste
+approuvée avec la mention « MidPoint injoignable : exécution reportée », et la gateway la relance toute seule toutes les
+5 minutes jusqu'au retour de MidPoint. Le reste de la console (demandes, approbations, analyse de risque, copilote,
+audit, réconciliation) continue de fonctionner.
 
 ### Journal d'audit et réconciliation
 
@@ -113,6 +124,9 @@ Le journal d'audit est en ajout seul : la base refuse toute modification ou supp
 est chaînée à la précédente par une empreinte SHA-256 (bouton **Vérifier l'intégrité** de l'écran Audit).
 Chaque entrée indique son type d'acteur (humain, agent IA, système) et l'identifiant de requête
 `X-Request-ID`, renvoyé dans chaque réponse de l'API.
+Le bouton **Exporter (CSV)** télécharge les entrées correspondant aux filtres affichés (50 000 au plus), dans l'ordre
+du journal, avec leurs empreintes (`prev_hash`, `entry_hash`) pour revérifier la chaîne hors de la gateway. L'export
+est lui-même tracé (`audit_exported`).
 
 La réconciliation compare la référence (le miroir des identités) aux comptes réels de chaque système :
 compte manquant, orphelin, départ encore actif, droit en trop ou manquant, attribut différent. Les écarts

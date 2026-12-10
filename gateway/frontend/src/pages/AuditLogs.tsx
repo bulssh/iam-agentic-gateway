@@ -9,10 +9,11 @@
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
-import { AlertTriangle, Bot, Cog, FileText, Filter, Info, Search, ShieldCheck, ShieldAlert, User } from 'lucide-react'
+import { AlertTriangle, Bot, Cog, Download, FileText, Filter, Info, Search, ShieldCheck, ShieldAlert, User } from 'lucide-react'
 import {
   ActorType,
   AuditEntry,
+  exportAuditLogs,
   getRecentAuditLogs,
   searchAuditLogs,
   verifyAuditChain,
@@ -90,6 +91,15 @@ export default function AuditLogs() {
   })
 
   const verify = useMutation({ mutationFn: verifyAuditChain })
+  const exportCsv = useMutation({
+    mutationFn: () =>
+      exportAuditLogs({
+        query: searchQuery || undefined,
+        event_types: category ? [category] : undefined,
+        actor_type: actorType || undefined,
+        request_id: requestId || undefined,
+      }),
+  })
 
   const logs = filtering ? search.data?.results : recent.data
   const loading = filtering ? search.isLoading : recent.isLoading
@@ -110,6 +120,11 @@ export default function AuditLogs() {
           <button onClick={() => verify.mutate()} className="btn-secondary flex items-center gap-2" disabled={verify.isPending}>
             <ShieldCheck className="w-4 h-4" />
             {verify.isPending ? 'Vérification…' : "Vérifier l'intégrité"}
+          </button>
+          <button onClick={() => exportCsv.mutate()} className="btn-secondary flex items-center gap-2" disabled={exportCsv.isPending}
+            title="Exporte au format CSV toutes les entrées correspondant aux filtres, avec leurs empreintes">
+            <Download className="w-4 h-4" />
+            {exportCsv.isPending ? 'Export…' : 'Exporter (CSV)'}
           </button>
           <button onClick={() => (filtering ? search.refetch() : recent.refetch())} className="btn-secondary">
             Rafraîchir
@@ -136,6 +151,10 @@ export default function AuditLogs() {
         </div>
       )}
       {verify.isError && <div className="card text-sm text-red-600">Vérification impossible.</div>}
+      {exportCsv.isError && <div className="card text-sm text-red-600">Export impossible.</div>}
+      {exportCsv.data !== undefined && !exportCsv.isPending && (
+        <div className="card text-sm text-gray-600">Export téléchargé : {exportCsv.data} entrée(s).</div>
+      )}
 
       <div className="card">
         <div className="flex flex-col lg:flex-row gap-4">
