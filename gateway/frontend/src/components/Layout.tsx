@@ -11,7 +11,7 @@
  * Le bouton Arret d'urgence dans le header demande confirmation avant d'appeler
  * l'API POST /api/v1/admin/emergency-stop qui desactive tout le provisionnement.
  */
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../store/auth'
@@ -68,6 +68,24 @@ export default function Layout({ children, isDark, onToggleTheme }: LayoutProps)
   const navigate = useNavigate()
   const { user, logout, can } = useAuthStore()
   const navigation = navigationKeys.filter((item) => can(item.permission))
+  const mainRef = useRef<HTMLElement>(null)
+  const previousPath = useRef(location.pathname)
+
+  // Apres un changement de page, le focus passe au contenu pour les lecteurs d'ecran
+  useEffect(() => {
+    if (previousPath.current !== location.pathname) mainRef.current?.focus()
+    previousPath.current = location.pathname
+  }, [location.pathname])
+
+  // Le menu mobile se ferme avec Echap
+  useEffect(() => {
+    if (!sidebarOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSidebarOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [sidebarOpen])
 
   const handleLogout = async () => {
     try {
@@ -81,8 +99,19 @@ export default function Layout({ children, isDark, onToggleTheme }: LayoutProps)
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-blue-600 focus:px-4 focus:py-2 focus:text-white"
+      >
+        {t('accessibility.skip')}
+      </a>
+
       {/* Mobile sidebar */}
       <div
+        id="navigation-mobile"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('accessibility.navigation')}
         className={`fixed inset-0 z-50 lg:hidden ${
           sidebarOpen ? 'block' : 'hidden'
         }`}
@@ -94,17 +123,18 @@ export default function Layout({ children, isDark, onToggleTheme }: LayoutProps)
         <div className="fixed inset-y-0 left-0 w-64 bg-white dark:bg-gray-900 shadow-xl">
           <div className="flex items-center justify-between h-16 px-6 border-b">
             <span className="text-xl font-bold text-blue-600 dark:text-blue-400">{t('app.name')}</span>
-            <button onClick={() => setSidebarOpen(false)}>
-              <X className="w-6 h-6" />
+            <button type="button" aria-label={t('accessibility.closeMenu')} onClick={() => setSidebarOpen(false)}>
+              <X aria-hidden="true" className="w-6 h-6" />
             </button>
           </div>
-          <nav className="p-4 space-y-1">
+          <nav aria-label={t('accessibility.navigation')} className="p-4 space-y-1">
             {navigation.map((item) => {
               const isActive = location.pathname === item.href
               return (
                 <Link
                   key={item.key}
                   to={item.href}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`flex items-center px-4 py-3 rounded-lg transition-colors ${
                     isActive
                       ? 'bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400'
@@ -112,7 +142,7 @@ export default function Layout({ children, isDark, onToggleTheme }: LayoutProps)
                   }`}
                   onClick={() => setSidebarOpen(false)}
                 >
-                  <item.icon className="w-5 h-5 mr-3" />
+                  <item.icon aria-hidden="true" className="w-5 h-5 mr-3" />
                   {t(item.key)}
                 </Link>
               )
@@ -127,20 +157,21 @@ export default function Layout({ children, isDark, onToggleTheme }: LayoutProps)
           <div className="flex items-center h-16 px-6 border-b">
             <span className="text-xl font-bold text-blue-600 dark:text-blue-400">{t('app.name')}</span>
           </div>
-          <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+          <nav aria-label={t('accessibility.navigation')} className="flex-1 p-4 space-y-1 overflow-y-auto">
             {navigation.map((item) => {
               const isActive = location.pathname === item.href
               return (
                 <Link
                   key={item.key}
                   to={item.href}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`flex items-center px-4 py-3 rounded-lg transition-colors ${
                     isActive
                       ? 'bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400'
                       : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'
                   }`}
                 >
-                  <item.icon className="w-5 h-5 mr-3" />
+                  <item.icon aria-hidden="true" className="w-5 h-5 mr-3" />
                   {t(item.key)}
                 </Link>
               )
@@ -164,7 +195,7 @@ export default function Layout({ children, isDark, onToggleTheme }: LayoutProps)
               onClick={handleLogout}
               className="flex items-center w-full px-4 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
             >
-              <LogOut className="w-5 h-5 mr-3" />
+              <LogOut aria-hidden="true" className="w-5 h-5 mr-3" />
               {t('common.logout')}
             </button>
           </div>
@@ -176,10 +207,14 @@ export default function Layout({ children, isDark, onToggleTheme }: LayoutProps)
         {/* Top bar */}
         <header className="sticky top-0 z-40 flex items-center h-16 px-4 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 lg:px-8">
           <button
+            type="button"
             className="lg:hidden"
+            aria-label={t('accessibility.openMenu')}
+            aria-expanded={sidebarOpen}
+            aria-controls="navigation-mobile"
             onClick={() => setSidebarOpen(true)}
           >
-            <Menu className="w-6 h-6" />
+            <Menu aria-hidden="true" className="w-6 h-6" />
           </button>
 
           <div className="flex-1" />
@@ -199,6 +234,7 @@ export default function Layout({ children, isDark, onToggleTheme }: LayoutProps)
           {/* Emergency stop button */}
           {can('system:control') && (
           <button
+            type="button"
             aria-label={t('nav.emergencyStop')}
             title={t('nav.emergencyStop')}
             onClick={async () => {
@@ -213,25 +249,26 @@ export default function Layout({ children, isDark, onToggleTheme }: LayoutProps)
             }}
             className="flex items-center px-4 py-2 ml-2 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/40 rounded-lg hover:bg-red-100 dark:hover:bg-red-800/50 transition-colors"
           >
-            <AlertTriangle className="w-5 h-5 sm:mr-2" />
+            <AlertTriangle aria-hidden="true" className="w-5 h-5 sm:mr-2" />
             <span className="hidden sm:inline">{t('nav.emergencyStop')}</span>
           </button>
           )}
 
           {/* Logout button */}
           <button
+            type="button"
             aria-label={t('common.logout')}
             title={t('common.logout')}
             onClick={handleLogout}
             className="flex items-center ml-2 px-4 py-2 text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
           >
-            <LogOut className="w-5 h-5 sm:mr-2" />
+            <LogOut aria-hidden="true" className="w-5 h-5 sm:mr-2" />
             <span className="hidden sm:inline">{t('common.logout')}</span>
           </button>
         </header>
 
         {/* Page content */}
-        <main className="p-4 lg:p-8">{children}</main>
+        <main id="contenu" ref={mainRef} tabIndex={-1} className="p-4 lg:p-8 focus:outline-none">{children}</main>
       </div>
     </div>
   )

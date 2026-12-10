@@ -723,5 +723,11 @@
   "app": {
     "name": "Gateway IAM",
     "title": "Gateway IAM – Administration"
+  },
+  "accessibility": {
+    "skip": "Skip to main content",
+    "navigation": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   }
 }
