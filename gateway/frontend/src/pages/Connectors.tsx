@@ -12,6 +12,8 @@
  * Types supportes : LDAP, SQL (PostgreSQL, MySQL, MSSQL, Oracle),
  *   ERP (Odoo), IGA (MidPoint, Keycloak).
  */
+import { formatLocalDate } from '../i18n/format'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -24,7 +26,6 @@ import {
   testConnectorPreview,
 } from '../lib/api'
 import { useAuthStore } from '../store/auth'
-import { format } from 'date-fns'
 import {
   Database,
   Users,
@@ -99,6 +100,7 @@ const TYPE_COLORS: Record<string, string> = {
 }
 
 export default function Connectors() {
+  const { t } = useTranslation()
   // Lecture seule (auditeur) : ni ajout, ni edition, ni test, ni suppression.
   const canWrite = useAuthStore((s) => s.can)('config:write')
   const [searchTerm, setSearchTerm] = useState('')
@@ -240,10 +242,10 @@ export default function Connectors() {
 
   const getHealthBadge = (status: string) => {
     const config: Record<string, { color: string; icon: any; text: string }> = {
-      healthy: { color: 'badge-success', icon: CheckCircle, text: 'Connecte' },
-      unhealthy: { color: 'badge-danger', icon: XCircle, text: 'Erreur' },
-      unknown: { color: 'badge-warning', icon: AlertCircle, text: 'Inconnu' },
-      testing: { color: 'badge-info', icon: Clock, text: 'Test...' },
+      healthy: { color: 'badge-success', icon: CheckCircle, text: t('pages.connectors.connected') },
+      unhealthy: { color: 'badge-danger', icon: XCircle, text: t('common.error') },
+      unknown: { color: 'badge-warning', icon: AlertCircle, text: t('common.unknown') },
+      testing: { color: 'badge-info', icon: Clock, text: t('pages.connectors.testing') },
     }
     const cfg = config[status] || config.unknown
     const Icon = cfg.icon
@@ -292,7 +294,7 @@ export default function Connectors() {
             onChange={(e) => onChange(e.target.value)}
             className="input"
           >
-            <option value="">Selectionner...</option>
+            <option value="">{t('pages.connectors.select')}</option>
             {schema.enum.map((opt: string) => (
               <option key={opt} value={opt}>
                 {opt}
@@ -365,15 +367,15 @@ export default function Connectors() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Connecteurs</h1>
+          <h1 className="text-2xl font-bold text-gray-900">{t('nav.connectors')}</h1>
           <p className="text-gray-500 mt-1">
-            Gerez les connexions aux bases de donnees et systemes externes
+            {t('connectors.subtitle')}
           </p>
         </div>
         {canWrite && (
           <button onClick={() => setShowCreateModal(true)} className="btn-primary flex items-center gap-2">
             <Plus className="w-5 h-5" />
-            Ajouter un connecteur
+            {t('connectors.addConnector')}
           </button>
         )}
       </div>
@@ -385,7 +387,7 @@ export default function Connectors() {
             <div className="flex items-center justify-between px-6 py-4 border-b bg-gradient-to-r from-blue-600 to-blue-700 sticky top-0 z-10">
               <h2 className="text-xl font-semibold text-white flex items-center gap-2">
                 <Database className="w-6 h-6" />
-                {createStep === 1 ? 'Choisir un type de connecteur' : `Configurer ${selectedType?.name}`}
+                {createStep === 1 ? t('pages.connectors.chooseType') : t('pages.connectors.configure', { name: selectedType?.name })}
               </h2>
               <button onClick={handleCloseCreate} className="text-white/80 hover:text-white">
                 <X className="w-6 h-6" />
@@ -436,40 +438,40 @@ export default function Connectors() {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Nom technique (unique)
+                        {t('pages.connectors.technicalName')}
                       </label>
                       <input
                         type="text"
                         value={connectorName}
                         onChange={(e) => setConnectorName(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_'))}
                         className="input"
-                        placeholder="ex: postgres_prod"
+                        placeholder={t('pages.connectors.technicalExample')}
                       />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Nom d'affichage
+                        {t('pages.connectors.displayName')}
                       </label>
                       <input
                         type="text"
                         value={connectorDisplayName}
                         onChange={(e) => setConnectorDisplayName(e.target.value)}
                         className="input"
-                        placeholder="ex: PostgreSQL Production"
+                        placeholder={t('pages.connectors.displayExample')}
                       />
                     </div>
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Description (optionnel)
+                      {t('pages.connectors.optionalDescription')}
                     </label>
                     <input
                       type="text"
                       value={connectorDescription}
                       onChange={(e) => setConnectorDescription(e.target.value)}
                       className="input"
-                      placeholder="Description du connecteur..."
+                      placeholder={t('pages.connectors.descriptionPlaceholder')}
                     />
                   </div>
 
@@ -477,7 +479,7 @@ export default function Connectors() {
                   <div className="border-t pt-4">
                     <h3 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                       <Settings className="w-4 h-4" />
-                      Configuration {selectedType?.name}
+                      {t('pages.connectors.configuration')}{' '}{selectedType?.name}
                     </h3>
                     <div className="space-y-4">
                       {selectedType?.config_schema.properties &&
@@ -506,7 +508,7 @@ export default function Connectors() {
                           <XCircle className="w-5 h-5" />
                         )}
                         <span className="font-medium">
-                          {testResult.success ? 'Connexion reussie !' : 'Echec de connexion'}
+                          {testResult.success ? t('pages.connectors.testOk') : t('pages.connectors.testFailed')}
                         </span>
                       </div>
                       <p className="mt-1 text-sm">{testResult.message}</p>
@@ -515,7 +517,7 @@ export default function Connectors() {
 
                   {createMutation.isError && (
                     <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
-                      Erreur: {(createMutation.error as any)?.response?.data?.detail || 'Echec de la creation'}
+                      {t('pages.connectors.error')}{' '}{(createMutation.error as any)?.response?.data?.detail || t('pages.connectors.createFailed')}
                     </div>
                   )}
                 </div>
@@ -525,7 +527,7 @@ export default function Connectors() {
             <div className="flex justify-between gap-3 px-6 py-4 bg-gray-50 border-t sticky bottom-0">
               {createStep === 1 ? (
                 <button onClick={handleCloseCreate} className="btn-secondary">
-                  Annuler
+                  {t('common.cancel')}
                 </button>
               ) : (
                 <>
@@ -536,7 +538,7 @@ export default function Connectors() {
                     }}
                     className="btn-secondary"
                   >
-                    Retour
+                    {t('pages.connectors.back')}
                   </button>
                   <div className="flex gap-3">
                     <button
@@ -549,7 +551,7 @@ export default function Connectors() {
                       ) : (
                         <Play className="w-4 h-4" />
                       )}
-                      Tester
+                      {t('pages.connectors.test')}
                     </button>
                     <button
                       onClick={handleCreateConnector}
@@ -561,7 +563,7 @@ export default function Connectors() {
                       ) : (
                         <Plus className="w-4 h-4" />
                       )}
-                      Creer le connecteur
+                      {t('pages.connectors.create')}
                     </button>
                   </div>
                 </>
@@ -578,7 +580,7 @@ export default function Connectors() {
             <div className="flex items-center justify-between px-6 py-4 border-b bg-gradient-to-r from-amber-500 to-amber-600 sticky top-0 z-10">
               <h2 className="text-xl font-semibold text-white flex items-center gap-2">
                 <Edit className="w-6 h-6" />
-                Modifier {selectedConnector.display_name}
+                {t('common.edit')}{' '}{selectedConnector.display_name}
               </h2>
               <button
                 onClick={() => {
@@ -609,7 +611,7 @@ export default function Connectors() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Nom d'affichage
+                    {t('pages.connectors.displayName')}
                   </label>
                   <input
                     type="text"
@@ -620,7 +622,7 @@ export default function Connectors() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Description
+                    {t('pages.connectors.description')}
                   </label>
                   <input
                     type="text"
@@ -635,7 +637,7 @@ export default function Connectors() {
               <div className="border-t pt-4">
                 <h3 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                   <Settings className="w-4 h-4" />
-                  Configuration
+                  {t('pages.connectors.configuration')}
                 </h3>
                 <div className="space-y-4">
                   {Object.entries(formData).map(([key, value]) => (
@@ -695,7 +697,7 @@ export default function Connectors() {
                   <div className="flex items-center gap-2">
                     {testResult.success ? <CheckCircle className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
                     <span className="font-medium">
-                      {testResult.success ? 'Connexion reussie !' : 'Echec de connexion'}
+                      {testResult.success ? t('pages.connectors.testOk') : t('pages.connectors.testFailed')}
                     </span>
                   </div>
                   <p className="mt-1 text-sm">{testResult.message}</p>
@@ -704,7 +706,7 @@ export default function Connectors() {
 
               {updateMutation.isError && (
                 <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
-                  Erreur: {(updateMutation.error as any)?.response?.data?.detail || 'Echec de la modification'}
+                  {t('pages.connectors.error')}{' '}{(updateMutation.error as any)?.response?.data?.detail || t('pages.connectors.updateFailed')}
                 </div>
               )}
             </div>
@@ -712,7 +714,7 @@ export default function Connectors() {
             <div className="flex justify-between gap-3 px-6 py-4 bg-gray-50 border-t sticky bottom-0">
               <button
                 onClick={() => {
-                  if (confirm('Etes-vous sur de vouloir supprimer ce connecteur ?')) {
+                  if (confirm(t('pages.connectors.deletePrompt'))) {
                     deleteMutation.mutate(selectedConnector.id)
                   }
                 }}
@@ -720,7 +722,7 @@ export default function Connectors() {
                 className="btn-danger flex items-center gap-2"
               >
                 <Trash2 className="w-4 h-4" />
-                Supprimer
+                {t('common.delete')}
               </button>
               <div className="flex gap-3">
                 <button
@@ -733,7 +735,7 @@ export default function Connectors() {
                   ) : (
                     <Play className="w-4 h-4" />
                   )}
-                  Tester
+                  {t('pages.connectors.test')}
                 </button>
                 <button
                   onClick={handleUpdateConnector}
@@ -745,7 +747,7 @@ export default function Connectors() {
                   ) : (
                     <Save className="w-4 h-4" />
                   )}
-                  Enregistrer
+                  {t('common.save')}
                 </button>
               </div>
             </div>
@@ -760,7 +762,7 @@ export default function Connectors() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"
-              placeholder="Rechercher un connecteur..."
+              placeholder={t('connectors.searchConnector')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="input pl-10"
@@ -769,7 +771,7 @@ export default function Connectors() {
           <div className="flex items-center gap-2">
             <Filter className="w-5 h-5 text-gray-400" />
             <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="input w-48">
-              <option value="">Tous les types</option>
+              <option value="">{t('connectors.allTypes')}</option>
               <option value="sql">SQL</option>
               <option value="ldap">LDAP</option>
               <option value="rest">REST API</option>
@@ -782,18 +784,18 @@ export default function Connectors() {
       {/* Connectors grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {isLoading ? (
-          <div className="col-span-full text-center py-12 text-gray-500">Chargement...</div>
+          <div className="col-span-full text-center py-12 text-gray-500">{t('common.loading')}</div>
         ) : filteredConnectors.length === 0 ? (
           <div className="col-span-full text-center py-12">
             <Database className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500">Aucun connecteur configure</p>
+            <p className="text-gray-500">{t('connectors.noConnectors')}</p>
             {canWrite && (
               <button
                 onClick={() => setShowCreateModal(true)}
                 className="mt-4 text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1 mx-auto"
               >
                 <Plus className="w-4 h-4" />
-                Ajouter votre premier connecteur
+                {t('connectors.addFirstConnector')}
               </button>
             )}
           </div>
@@ -846,17 +848,17 @@ export default function Connectors() {
                     {connector.is_active ? (
                       <>
                         <Power className="w-3 h-3 text-green-500" />
-                        <span className="text-green-600">Actif</span>
+                        <span className="text-green-600">{t('pages.connectors.active')}</span>
                       </>
                     ) : (
                       <>
                         <PowerOff className="w-3 h-3 text-gray-400" />
-                        <span>Inactif</span>
+                        <span>{t('pages.connectors.inactive')}</span>
                       </>
                     )}
                   </div>
                   {connector.last_health_check && (
-                    <span>Verifie {format(new Date(connector.last_health_check), 'dd/MM HH:mm')}</span>
+                    <span>{t('pages.connectors.lastChecked')}{' '}{formatLocalDate(connector.last_health_check, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                   )}
                 </div>
               </div>

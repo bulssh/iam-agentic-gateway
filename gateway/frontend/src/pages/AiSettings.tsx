@@ -7,6 +7,9 @@
  * - Consommation du jour face aux limites du fournisseur (mode degrade au-dela).
  * - Modele d'embedding local et base vectorielle (reconstruction depuis PostgreSQL).
  */
+import { formatLocalNumber } from '../i18n/format'
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bot, CheckCircle, Database, KeyRound, Play, RefreshCw, Trash2, XCircle } from 'lucide-react'
@@ -32,16 +35,17 @@ const PRESETS: Record<string, { base_url: string; model: string; structured_outp
 }
 
 const LIMIT_LABELS: Record<string, string> = {
-  requests_per_minute: 'Requêtes / minute',
-  requests_per_day: 'Requêtes / jour',
-  tokens_per_minute: 'Jetons / minute',
-  tokens_per_day: 'Jetons / jour',
+  get requests_per_minute() { return i18n.t('pages.aiSettings.requestsPerMinute') },
+  get requests_per_day() { return i18n.t('pages.aiSettings.requestsPerDay') },
+  get tokens_per_minute() { return i18n.t('pages.aiSettings.tokensPerMinute') },
+  get tokens_per_day() { return i18n.t('pages.aiSettings.tokensPerDay') },
 }
 
 const errorMessage = (err: unknown) =>
-  (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? 'Action impossible'
+  (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? i18n.t('pages.aiSettings.failure')
 
 export default function AiSettings() {
+  const { t } = useTranslation()
   const can = useAuthStore((s) => s.can)
   const canWrite = can('config:write')
   const queryClient = useQueryClient()
@@ -73,46 +77,46 @@ export default function AiSettings() {
   const test = useMutation({ mutationFn: testLlmProvider, onSuccess: refresh })
   const reindex = useMutation({ mutationFn: reindexVectors, onSuccess: refresh })
 
-  if (isLoading || !data) return <div className="text-gray-500">Chargement…</div>
+  if (isLoading || !data) return <div className="text-gray-500">{t('pages.aiSettings.loading')}</div>
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
           <Bot className="w-8 h-8 text-gray-400" />
-          Réglages IA
+          {t('nav.aiSettings')}
         </h1>
         <p className="text-gray-500 mt-1">
-          L'agent conseille, il ne décide jamais : sans modèle disponible, les demandes continuent sans analyse IA.
+          {t('pages.aiSettings.description')}
         </p>
       </div>
 
       {/* Fournisseur actif */}
       <div className="card space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold">Fournisseur actif</h2>
+          <h2 className="font-semibold">{t('pages.aiSettings.activeProvider')}</h2>
           {canWrite && (
             <button
               onClick={() => test.mutate()}
               disabled={test.isPending}
               className="btn-secondary flex items-center gap-2"
             >
-              <Play className="w-4 h-4" /> {test.isPending ? 'Test…' : 'Tester la connexion'}
+              <Play className="w-4 h-4" /> {test.isPending ? t('pages.aiSettings.testing') : t('pages.aiSettings.test')}
             </button>
           )}
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
           <div>
-            <p className="text-gray-500">Nom</p>
+            <p className="text-gray-500">{t('common.name')}</p>
             <p className="font-medium">
-              {data.active.name === 'env' ? 'Variables d’environnement' : data.active.name}
+              {data.active.name === 'env' ? t('pages.aiSettings.environment') : data.active.name}
               {data.active.local && (
-                <span className="ml-2 text-xs px-1.5 py-0.5 rounded bg-blue-50 text-blue-700">local</span>
+                <span className="ml-2 text-xs px-1.5 py-0.5 rounded bg-blue-50 text-blue-700">{t('pages.aiSettings.local')}</span>
               )}
             </p>
           </div>
           <div>
-            <p className="text-gray-500">Modèle</p>
+            <p className="text-gray-500">{t('pages.aiSettings.model')}</p>
             <p className="font-mono text-xs">{data.active.model}</p>
           </div>
           <div>
@@ -120,15 +124,15 @@ export default function AiSettings() {
             <p className="font-mono text-xs break-all">{data.active.base_url}</p>
           </div>
           <div>
-            <p className="text-gray-500">Clé API</p>
+            <p className="text-gray-500">{t('pages.aiSettings.apiKey')}</p>
             <p className={data.active.has_key ? 'text-green-600' : 'text-orange-600'}>
-              {data.active.has_key ? 'Enregistrée' : 'Absente'}
+              {data.active.has_key ? t('pages.aiSettings.stored') : t('pages.aiSettings.missing')}
             </p>
           </div>
         </div>
         {test.isPending && data.active.local && (
           <p className="text-sm text-gray-500">
-            Modèle local : le premier appel le charge en mémoire, cela peut prendre une minute.
+            {t('pages.aiSettings.loadingLocal')}
           </p>
         )}
         {test.isError && <p className="text-sm text-red-600">{errorMessage(test.error)}</p>}
@@ -137,15 +141,15 @@ export default function AiSettings() {
             <p className={`flex items-center gap-2 ${test.data.ok ? 'text-green-700' : 'text-red-600'}`}>
               {test.data.ok ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
               {test.data.ok
-                ? `Sortie JSON : ${test.data.message} (${test.data.model}, ${test.data.latency_ms} ms)`
+                ? t('pages.aiSettings.jsonOutput', { message: test.data.message, model: test.data.model, latency: test.data.latency_ms })
                 : test.data.error}
             </p>
             {test.data.ok && (
               <p className={`flex items-center gap-2 ${test.data.tools_ok ? 'text-green-700' : 'text-orange-600'}`}>
                 {test.data.tools_ok ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
                 {test.data.tools_ok
-                  ? `Appel d'outils : OK (${test.data.tools_latency_ms} ms)`
-                  : `Appel d'outils : ${test.data.tools_error ?? 'échec'} (le copilote et les enquêtes passeront en mode dégradé)`}
+                  ? t('pages.aiSettings.toolsOk', { latency: test.data.tools_latency_ms })
+                  : t('pages.aiSettings.toolsFailed', { error: test.data.tools_error ?? t('pages.aiSettings.toolError') })}
               </p>
             )}
           </div>
@@ -155,12 +159,11 @@ export default function AiSettings() {
       {/* Consommation */}
       <div className="card">
         <h2 className="font-semibold mb-3">
-          {data.usage.applied ? 'Consommation (limites du fournisseur)' : 'Consommation (modèle local, sans limite)'}
+          {data.usage.applied ? t('pages.aiSettings.usageLimited') : t('pages.aiSettings.usageLocal')}
         </h2>
         {!data.usage.applied && (
           <p className="text-sm text-gray-600 mb-3">
-            Le modèle tourne sur votre machine : les limites du plan gratuit Groq ne s'appliquent pas. Les appels
-            restent comptés et tracés.
+            {t('pages.aiSettings.localQuota')}
           </p>
         )}
         <div className={`grid grid-cols-2 md:grid-cols-4 gap-4 ${data.usage.applied ? '' : 'hidden'}`}>
@@ -171,7 +174,7 @@ export default function AiSettings() {
               <div key={key}>
                 <p className="text-sm text-gray-500">{LIMIT_LABELS[key] ?? key}</p>
                 <p className="font-semibold">
-                  {used.toLocaleString('fr-FR')} / {limit.toLocaleString('fr-FR')}
+                  {formatLocalNumber(used)} / {formatLocalNumber(limit)}
                 </p>
                 <div className="h-2 bg-gray-100 rounded mt-1">
                   <div
@@ -184,40 +187,40 @@ export default function AiSettings() {
           })}
         </div>
         <p className="text-xs text-gray-500 mt-3">
-          Aujourd'hui : {data.usage.ok_today} appel(s) réussi(s), {data.usage.failed_today} en échec.
+          {t('pages.aiSettings.usageToday', { successful: data.usage.ok_today, failed: data.usage.failed_today })}
           {data.usage.applied &&
             data.usage.exhausted.length > 0 &&
-            ' Limite atteinte : mode dégradé jusqu’à la prochaine fenêtre.'}
-          {!data.usage.applied && ` Jetons sur 24 h : ${(data.usage.used.tokens_per_day ?? 0).toLocaleString('fr-FR')}.`}
+            (' ' + t('pages.aiSettings.limitReached'))}
+          {!data.usage.applied && ' ' + t('pages.aiSettings.dayTokens', { tokens: formatLocalNumber(data.usage.used.tokens_per_day ?? 0) })}
         </p>
       </div>
 
       {/* Fournisseurs enregistres */}
       <div className="card">
-        <h2 className="font-semibold mb-3">Fournisseurs enregistrés</h2>
+        <h2 className="font-semibold mb-3">{t('pages.aiSettings.providers')}</h2>
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-gray-500 border-b">
-              <th className="py-2">Nom</th>
-              <th className="py-2">Modèle</th>
-              <th className="py-2">Sortie</th>
-              <th className="py-2">Clé</th>
+              <th className="py-2">{t('common.name')}</th>
+              <th className="py-2">{t('pages.aiSettings.model')}</th>
+              <th className="py-2">{t('pages.aiSettings.output')}</th>
+              <th className="py-2">{t('pages.aiSettings.key')}</th>
               <th className="py-2" />
             </tr>
           </thead>
           <tbody>
             <tr className="border-b border-gray-100">
-              <td className="py-2">env (par défaut)</td>
+              <td className="py-2">{t('pages.aiSettings.defaultEnvironment')}</td>
               <td className="py-2 font-mono text-xs">{data.env_default.model}</td>
               <td className="py-2">{data.env_default.structured_output}</td>
-              <td className="py-2">{data.env_default.has_key ? 'oui' : 'non'}</td>
+              <td className="py-2">{data.env_default.has_key ? t('common.yes') : t('common.no')}</td>
               <td className="py-2 text-right">
                 {data.active.name === 'env' ? (
-                  <span className="text-green-600 text-xs">Actif</span>
+                  <span className="text-green-600 text-xs">{t('pages.aiSettings.active')}</span>
                 ) : (
                   canWrite && (
                     <button onClick={() => activate.mutate('env')} className="text-primary-600 text-xs hover:underline">
-                      Activer
+                      {t('pages.aiSettings.activate')}
                     </button>
                   )
                 )}
@@ -228,14 +231,14 @@ export default function AiSettings() {
                 <td className="py-2">{p.name}</td>
                 <td className="py-2 font-mono text-xs">{p.model}</td>
                 <td className="py-2">{p.structured_output}</td>
-                <td className="py-2">{p.has_key ? 'oui' : 'non'}</td>
+                <td className="py-2">{p.has_key ? t('common.yes') : t('common.no')}</td>
                 <td className="py-2 text-right space-x-3">
                   {p.is_active ? (
-                    <span className="text-green-600 text-xs">Actif</span>
+                    <span className="text-green-600 text-xs">{t('pages.aiSettings.active')}</span>
                   ) : (
                     canWrite && (
                       <button onClick={() => activate.mutate(p.name)} className="text-primary-600 text-xs hover:underline">
-                        Activer
+                        {t('pages.aiSettings.activate')}
                       </button>
                     )
                   )}
@@ -244,11 +247,11 @@ export default function AiSettings() {
                       onClick={() => setForm({ name: p.name, base_url: p.base_url, model: p.model, structured_output: p.structured_output, api_key: '' })}
                       className="text-gray-600 text-xs hover:underline"
                     >
-                      Modifier
+                      {t('common.edit')}
                     </button>
                   )}
                   {canWrite && !p.is_active && (
-                    <button onClick={() => remove.mutate(p.name)} className="text-red-600 text-xs" title="Supprimer">
+                    <button onClick={() => remove.mutate(p.name)} className="text-red-600 text-xs" title={t('common.delete')}>
                       <Trash2 className="w-4 h-4 inline" />
                     </button>
                   )}
@@ -265,10 +268,10 @@ export default function AiSettings() {
       {canWrite && (
         <div className="card space-y-3">
           <h2 className="font-semibold flex items-center gap-2">
-            <KeyRound className="w-5 h-5 text-gray-400" /> Ajouter ou modifier un fournisseur
+            <KeyRound className="w-5 h-5 text-gray-400" />{' '}{t('pages.aiSettings.editProvider')}
           </h2>
           <div className="flex gap-2 text-sm">
-            Modèles :
+            {t('pages.aiSettings.presets')}
             {Object.keys(PRESETS).map((k) => (
               <button
                 key={k}
@@ -281,19 +284,19 @@ export default function AiSettings() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <label className="text-sm">
-              Nom
+              {t('common.name')}
               <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value.toLowerCase() })} />
             </label>
             <label className="text-sm">
-              Modèle
+              {t('pages.aiSettings.model')}
               <input className="input" value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} />
             </label>
             <label className="text-sm md:col-span-2">
-              URL de l'API (format OpenAI)
+              {t('pages.aiSettings.baseUrl')}
               <input className="input" value={form.base_url} onChange={(e) => setForm({ ...form, base_url: e.target.value })} />
             </label>
             <label className="text-sm">
-              Clé API {data.encryption_available ? '(laisser vide pour ne pas la changer)' : '(chiffrement indisponible)'}
+              {t('pages.aiSettings.apiKey')}{' '}{data.encryption_available ? t('pages.aiSettings.keepKey') : t('pages.aiSettings.encryptionUnavailable')}
               <input
                 className="input"
                 type="password"
@@ -304,25 +307,25 @@ export default function AiSettings() {
               />
             </label>
             <label className="text-sm">
-              Sortie structurée
+              {t('pages.aiSettings.structuredOutput')}
               <select
                 className="input"
                 value={form.structured_output}
                 onChange={(e) => setForm({ ...form, structured_output: e.target.value as 'json_schema' | 'json_object' })}
               >
-                <option value="json_schema">Schéma JSON strict (Groq)</option>
-                <option value="json_object">Objet JSON (Ollama)</option>
+                <option value="json_schema">{t('pages.aiSettings.strictSchema')}</option>
+                <option value="json_object">{t('pages.aiSettings.jsonObject')}</option>
               </select>
               <span className="text-xs text-gray-500">
-                Avec Ollama, le schéma strict peut aussi fonctionner : à vérifier avec « Tester la connexion ».
+                {t('pages.aiSettings.ollamaSchema')}
               </span>
             </label>
           </div>
           <div className="flex items-center gap-3">
             <button onClick={() => save.mutate()} disabled={save.isPending} className="btn-primary">
-              Enregistrer
+              {t('common.save')}
             </button>
-            {save.isSuccess && <span className="text-sm text-green-600">Enregistré. Activez-le pour l'utiliser.</span>}
+            {save.isSuccess && <span className="text-sm text-green-600">{t('pages.aiSettings.saved')}</span>}
             {save.isError && <span className="text-sm text-red-600">{errorMessage(save.error)}</span>}
           </div>
         </div>
@@ -332,7 +335,7 @@ export default function AiSettings() {
       <div className="card space-y-2">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold flex items-center gap-2">
-            <Database className="w-5 h-5 text-gray-400" /> Embeddings locaux et base vectorielle
+            <Database className="w-5 h-5 text-gray-400" />{' '}{t('pages.aiSettings.embeddings')}
           </h2>
           {canWrite && (
             <button
@@ -340,16 +343,16 @@ export default function AiSettings() {
               disabled={reindex.isPending}
               className="btn-secondary flex items-center gap-2"
             >
-              <RefreshCw className={`w-4 h-4 ${reindex.isPending ? 'animate-spin' : ''}`} /> Reconstruire depuis PostgreSQL
+              <RefreshCw className={`w-4 h-4 ${reindex.isPending ? 'animate-spin' : ''}`} />{' '}{t('pages.aiSettings.rebuild')}
             </button>
           )}
         </div>
         <p className="text-sm">
-          Modèle : <span className="font-mono text-xs">{data.embeddings.model ?? 'indisponible'}</span>
-          {data.embeddings.dim && ` (${data.embeddings.dim} dimensions, exécuté dans la gateway)`}
+          {t('pages.aiSettings.embeddingModel')}{' '}<span className="font-mono text-xs">{data.embeddings.model ?? t('pages.aiSettings.unavailable')}</span>
+          {data.embeddings.dim && ' ' + t('pages.aiSettings.dimensions', { count: data.embeddings.dim })}
         </p>
         <p className="text-sm">
-          Qdrant : {data.embeddings.vector_store.status === 'connected' ? 'connecté' : data.embeddings.vector_store.status}
+          {t('pages.aiSettings.qdrant')}{' '}{data.embeddings.vector_store.status === 'connected' ? t('pages.aiSettings.connected') : t('pages.aiSettings.vectorStatus.' + data.embeddings.vector_store.status, { defaultValue: data.embeddings.vector_store.status })}
           {data.embeddings.vector_store.points &&
             ` · ${Object.entries(data.embeddings.vector_store.points)
               .map(([k, v]) => `${k} : ${v}`)
@@ -357,7 +360,7 @@ export default function AiSettings() {
         </p>
         {reindex.data && (
           <p className="text-sm text-green-700">
-            Réindexé : {Object.entries(reindex.data.indexed).map(([k, v]) => `${k} ${v}`).join(', ')}
+            {t('pages.aiSettings.reindexed')}{' '}{Object.entries(reindex.data.indexed).map(([k, v]) => `${k} ${v}`).join(', ')}
           </p>
         )}
         {reindex.isError && <p className="text-sm text-red-600">{errorMessage(reindex.error)}</p>}

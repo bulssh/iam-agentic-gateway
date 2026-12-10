@@ -5,6 +5,7 @@
  * GET /admin/me pour connaitre les roles et permissions du compte.
  * Premier login (mot de passe provisoire) : redirection vers /change-password.
  */
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/auth'
@@ -12,6 +13,7 @@ import { getMe, login } from '../lib/api'
 import { Lock, User } from 'lucide-react'
 
 export default function Login() {
+  const { t } = useTranslation()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -33,7 +35,7 @@ export default function Login() {
       authLogin(data.access_token, me)
       navigate(me.must_change_password ? '/change-password' : '/dashboard')
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Erreur de connexion')
+      setError(err.response?.data?.detail || t('pages.login.error'))
     } finally {
       setLoading(false)
     }
@@ -47,8 +49,8 @@ export default function Login() {
             <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <Lock className="w-8 h-8 text-blue-600" />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">Gateway IAM</h1>
-            <p className="text-gray-500 mt-2">Connectez-vous pour continuer</p>
+            <h1 className="text-2xl font-bold text-gray-900">{t('app.name')}</h1>
+            <p className="text-gray-500 mt-2">{t('pages.login.prompt')}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -60,7 +62,7 @@ export default function Login() {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Nom d'utilisateur
+                {t('users.username')}
               </label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -77,7 +79,7 @@ export default function Login() {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Mot de passe
+                {t('users.password')}
               </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -97,12 +99,12 @@ export default function Login() {
               disabled={loading}
               className="w-full btn-primary py-3 text-lg font-medium disabled:opacity-50"
             >
-              {loading ? 'Connexion...' : 'Se connecter'}
+              {loading ? t('pages.login.submitting') : t('pages.login.signIn')}
             </button>
           </form>
 
           <div className="mt-6 text-center text-sm text-gray-500">
-            <p>Premiere installation : compte admin, mot de passe initial dans les logs de la gateway.</p>
+            <p>{t('pages.login.bootstrap')}</p>
           </div>
         </div>
       </div>

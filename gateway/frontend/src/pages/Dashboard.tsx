@@ -16,6 +16,9 @@
  *   - Statut systeme : toutes les 30 secondes
  *   - Liste des connecteurs : toutes les 60 secondes
  */
+import { formatLocalDate } from '../i18n/format'
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
 import {
@@ -42,14 +45,15 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 
-const REQUEST_TYPES: Record<string, string> = { joiner: 'Arrivée', mover: 'Mutation', leaver: 'Départ', access: 'Accès' }
+const REQUEST_TYPES: Record<string, string> = { get joiner() { return i18n.t('pages.dashboard.joiner') }, get mover() { return i18n.t('pages.dashboard.mover') }, get leaver() { return i18n.t('pages.dashboard.leaver') }, get access() { return i18n.t('pages.dashboard.access') } }
 const REQUEST_STATUS: Record<string, string> = {
-  AWAITING_APPROVAL: 'En attente', APPROVED: 'Approuvée', IN_PROGRESS: 'En cours', SUCCESS: 'Exécutée',
-  FAILED: 'Échec', ROLLED_BACK: 'Annulée (échec)', REJECTED: 'Refusée',
+  get AWAITING_APPROVAL() { return i18n.t('pages.dashboard.awaiting') }, get APPROVED() { return i18n.t('pages.dashboard.approved') }, get IN_PROGRESS() { return i18n.t('pages.dashboard.inProgress') }, get SUCCESS() { return i18n.t('pages.dashboard.success') },
+  get FAILED() { return i18n.t('pages.dashboard.failed') }, get ROLLED_BACK() { return i18n.t('pages.dashboard.rolledBack') }, get REJECTED() { return i18n.t('pages.dashboard.rejected') },
 }
 
 /** Activite (UI-01) : ce qui attend une decision, ce qui vient de se passer, ce qui alerte. */
 function Activity() {
+  const { t } = useTranslation()
   const can = useAuthStore((s) => s.can)
   const approvals = useQuery({ queryKey: ['pendingApprovals'], queryFn: getPendingApprovals, enabled: can('workflow:approve'), refetchInterval: 60000 })
   const requests = useQuery({ queryKey: ['accessRequests'], queryFn: () => listAccessRequests(), enabled: can('workflow:read'), refetchInterval: 60000 })
@@ -63,55 +67,55 @@ function Activity() {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
       {can('workflow:approve') && (
         <Link to="/dashboard/workflows" className="card hover:shadow-md">
-          <div className="text-sm text-gray-500">Demandes à valider</div>
+          <div className="text-sm text-gray-500">{t('pages.dashboard.approvals')}</div>
           <div className="text-3xl font-bold">{approvals.data?.length ?? '-'}</div>
           <div className="text-xs text-gray-500 mt-1">
-            {(approvals.data || []).filter((w) => w.risk && (w.risk.level === 'high' || w.risk.level === 'critical')).length} à risque élevé ou critique
+            {t('pages.dashboard.riskyRequests', { count: (approvals.data || []).filter((w) => w.risk && (w.risk.level === 'high' || w.risk.level === 'critical')).length })}
           </div>
         </Link>
       )}
       {can('reconcile:read') && (
         <Link to="/dashboard/monitoring" className="card hover:shadow-md">
-          <div className="text-sm text-gray-500">Alertes de la surveillance</div>
+          <div className="text-sm text-gray-500">{t('pages.dashboard.monitoringAlerts')}</div>
           <div className={`text-3xl font-bold ${urgent.length ? 'text-red-600' : ''}`}>{urgent.length}</div>
           <div className="text-xs text-gray-500 mt-1">
-            graves ou critiques sur {findings.data?.length ?? 0} constats ouverts
-            {lastRun?.finished_at && `, rapport du ${new Date(lastRun.finished_at).toLocaleString('fr-FR')}`}
+            {t('pages.dashboard.urgentFindings', { total: findings.data?.length ?? 0 })}
+            {lastRun?.finished_at && t('pages.dashboard.reportDate', { date: formatLocalDate(lastRun.finished_at) })}
           </div>
         </Link>
       )}
       {can('reconcile:read') && (
         <Link to="/dashboard/reconciliation" className="card hover:shadow-md">
-          <div className="text-sm text-gray-500">Écarts de réconciliation ouverts</div>
+          <div className="text-sm text-gray-500">{t('pages.dashboard.openDiscrepancies')}</div>
           <div className="text-3xl font-bold">{recon.data?.open_total ?? '-'}</div>
           <div className="text-xs text-gray-500 mt-1">
-            {recon.data?.open_by_severity?.critical ?? 0} critiques
-            {recon.data?.last_job?.started_at && `, dernière comparaison le ${new Date(recon.data.last_job.started_at).toLocaleString('fr-FR')}`}
+            {t('pages.dashboard.criticalCount', { count: recon.data?.open_by_severity?.critical ?? 0 })}
+            {recon.data?.last_job?.started_at && t('pages.dashboard.comparisonDate', { date: formatLocalDate(recon.data.last_job.started_at) })}
           </div>
         </Link>
       )}
       {can('workflow:read') && (
         <div className="card lg:col-span-3 p-0">
-          <div className="px-4 pt-3 font-semibold">Demandes récentes</div>
+          <div className="px-4 pt-3 font-semibold">{t('pages.dashboard.recentRequests')}</div>
           <table className="w-full text-sm">
             <tbody className="divide-y">
               {(requests.data || []).slice(0, 6).map((r) => (
                 <tr key={r.id}>
                   <td className="px-4 py-2">{REQUEST_TYPES[r.request_type] || r.request_type}</td>
                   <td className="px-4 py-2 font-medium">{r.display_name || r.account_id}</td>
-                  <td className="px-4 py-2 text-gray-500">par {r.requested_by}</td>
+                  <td className="px-4 py-2 text-gray-500">{t('pages.dashboard.by')}{' '}{r.requested_by}</td>
                   <td className="px-4 py-2">{REQUEST_STATUS[r.status] || r.status}</td>
-                  <td className="px-4 py-2 text-gray-500">{r.created_at ? new Date(r.created_at).toLocaleString('fr-FR') : '-'}</td>
+                  <td className="px-4 py-2 text-gray-500">{r.created_at ? formatLocalDate(r.created_at) : '-'}</td>
                 </tr>
               ))}
-              {(requests.data || []).length === 0 && <tr><td className="px-4 py-3 text-gray-500">Aucune demande.</td></tr>}
+              {(requests.data || []).length === 0 && <tr><td className="px-4 py-3 text-gray-500">{t('pages.dashboard.noRequests')}</td></tr>}
             </tbody>
           </table>
         </div>
       )}
       {urgent.length > 0 && (
         <div className="card lg:col-span-3 space-y-1">
-          <div className="font-semibold">Alertes prioritaires</div>
+          <div className="font-semibold">{t('pages.dashboard.priorityAlerts')}</div>
           {urgent.slice(0, 5).map((f) => (
             <div key={f.id} className="text-sm flex gap-2">
               <span className={`px-2 rounded text-xs ${f.severity === 'critical' ? 'bg-red-600 text-white' : 'bg-orange-100 text-orange-800'}`}>{f.priority}</span>
@@ -143,6 +147,7 @@ const connectorTypeColors: Record<string, string> = {
 }
 
 export default function Dashboard() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [testingConnectors, setTestingConnectors] = useState(false)
   const { data: status } = useQuery({
@@ -202,12 +207,12 @@ export default function Dashboard() {
   const getHealthLabel = (health: string) => {
     switch (health) {
       case 'healthy':
-        return 'Connecte'
+        return t('pages.dashboard.connected')
       case 'unhealthy':
       case 'error':
-        return 'Erreur'
+        return t('common.error')
       default:
-        return 'Inconnu'
+        return t('common.unknown')
     }
   }
 
@@ -216,9 +221,9 @@ export default function Dashboard() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Tableau de bord</h1>
+          <h1 className="text-2xl font-bold text-gray-900">{t('nav.dashboard')}</h1>
           <p className="text-gray-500 mt-1">
-            Vue d'ensemble du systeme de provisionnement
+            {t('pages.dashboard.description')}
           </p>
         </div>
         <div
@@ -229,7 +234,7 @@ export default function Dashboard() {
           }`}
         >
           <ActivityIcon className="w-5 h-5 mr-2" />
-          {status?.provisioning_enabled ? 'Systeme actif' : 'Systeme arrete'}
+          {status?.provisioning_enabled ? t('pages.dashboard.systemActive') : t('pages.dashboard.systemStopped')}
         </div>
       </div>
 
@@ -241,7 +246,7 @@ export default function Dashboard() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold flex items-center">
             <Plug className="w-5 h-5 mr-2" />
-            Connecteurs configures
+            {t('pages.dashboard.connectors')}
           </h2>
           {canWriteConfig && (
           <button
@@ -251,7 +256,7 @@ export default function Dashboard() {
                 await runHealthChecks()
                 await refetchConnectors()
               } catch (error) {
-                console.error('Health check failed:', error)
+                console.error(t('pages.dashboard.healthError'), error)
               } finally {
                 setTestingConnectors(false)
               }
@@ -260,7 +265,7 @@ export default function Dashboard() {
             className="flex items-center px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 mr-1.5 ${testingConnectors ? 'animate-spin' : ''}`} />
-            {testingConnectors ? 'Test en cours...' : 'Tester tout'}
+            {testingConnectors ? t('pages.dashboard.testing') : t('pages.dashboard.testAll')}
           </button>
           )}
         </div>
@@ -288,7 +293,7 @@ export default function Dashboard() {
                   </span>
                   {conn.last_health_check && (
                     <span className="text-xs text-gray-400 ml-auto">
-                      {new Date(conn.last_health_check).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                      {formatLocalDate(conn.last_health_check, { timeStyle: 'short' })}
                     </span>
                   )}
                 </div>
@@ -298,13 +303,13 @@ export default function Dashboard() {
           {(!connectorsList || connectorsList.length === 0) && (
             <div className="col-span-full text-center py-8 text-gray-500">
               <Plug className="w-8 h-8 mx-auto mb-2 opacity-50" />
-              <p>Aucun connecteur configure</p>
+              <p>{t('connectors.noConnectors')}</p>
               {canWriteConfig && (
                 <button
                   onClick={() => navigate('/dashboard/connectors')}
                   className="mt-2 text-blue-600 hover:text-blue-700 text-sm"
                 >
-                  Ajouter un connecteur
+                  {t('connectors.addConnector')}
                 </button>
               )}
             </div>
@@ -317,7 +322,7 @@ export default function Dashboard() {
       <div className="card">
         <h2 className="text-lg font-semibold mb-4 flex items-center">
           <Server className="w-5 h-5 mr-2" />
-          Services MidPoint
+          {t('pages.dashboard.midpoint')}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {status?.services_status &&

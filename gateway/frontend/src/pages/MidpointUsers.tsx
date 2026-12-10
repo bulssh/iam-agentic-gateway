@@ -184,7 +184,7 @@ export default function MidpointUsers() {
       setErrorMessage(null)
     },
     onError: (error: any) => {
-      const msg = error?.response?.data?.detail || error?.message || "Erreur lors de l'assignation du rôle"
+      const msg = error?.response?.data?.detail || error?.message || t('roles.assignError')
       setErrorMessage(msg)
     },
   })
@@ -197,7 +197,7 @@ export default function MidpointUsers() {
       setErrorMessage(null)
     },
     onError: (error: any) => {
-      const msg = error?.response?.data?.detail || error?.message || "Erreur lors de la suppression du rôle"
+      const msg = error?.response?.data?.detail || error?.message || t('roles.removeError')
       setErrorMessage(msg)
     },
   })
@@ -239,7 +239,7 @@ export default function MidpointUsers() {
   }
 
   const users: User[] = usersData?.users || []
-  const roles: Role[] = rolesData?.roles || []
+  const roles = useMemo<Role[]>(() => rolesData?.roles ?? [], [rolesData?.roles])
 
   // Filtrer les rôles par catégorie
   const filteredRoles = useMemo(() => {
@@ -302,7 +302,7 @@ export default function MidpointUsers() {
             }`}
           >
             <Server className="w-4 h-4 mr-2" />
-            MidPoint: {healthData?.status || t('common.loading')}
+            {t('pages.midpointUsers.connection')}{' '}{healthData?.status ? t('pages.midpointUsers.health.' + healthData.status, { defaultValue: healthData.status }) : t('common.loading')}
           </div>
           <button
             onClick={() => refetchUsers()}
@@ -488,7 +488,7 @@ export default function MidpointUsers() {
                               }
                             }}
                             className="text-red-600 hover:text-red-800"
-                            title="Supprimer"
+                            title={t('common.delete')}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -502,23 +502,23 @@ export default function MidpointUsers() {
                           <div className="grid grid-cols-2 gap-4">
                             <div>
                               <h4 className="font-medium text-gray-900 mb-2">
-                                Details
+                                {t('pages.midpointUsers.details')}
                               </h4>
                               <dl className="space-y-1 text-sm">
                                 <div className="flex">
-                                  <dt className="w-32 text-gray-500">OID:</dt>
+                                  <dt className="w-32 text-gray-500">{t('pages.midpointUsers.oid')}</dt>
                                   <dd className="text-gray-900 font-mono text-xs">
                                     {userDetails.oid}
                                   </dd>
                                 </div>
                                 <div className="flex">
-                                  <dt className="w-32 text-gray-500">Prenom:</dt>
+                                  <dt className="w-32 text-gray-500">{t('pages.midpointUsers.givenName')}</dt>
                                   <dd className="text-gray-900">
                                     {userDetails.givenName || '-'}
                                   </dd>
                                 </div>
                                 <div className="flex">
-                                  <dt className="w-32 text-gray-500">Nom:</dt>
+                                  <dt className="w-32 text-gray-500">{t('pages.midpointUsers.familyName')}</dt>
                                   <dd className="text-gray-900">
                                     {userDetails.familyName || '-'}
                                   </dd>
@@ -527,7 +527,7 @@ export default function MidpointUsers() {
                             </div>
                             <div>
                               <h4 className="font-medium text-gray-900 mb-2">
-                                Roles assignes
+                                {t('pages.midpointUsers.assignedRoles')}
                               </h4>
                               {userRoles?.roles?.length > 0 ? (
                                 <div className="flex flex-wrap gap-2">
@@ -553,7 +553,7 @@ export default function MidpointUsers() {
                                 </div>
                               ) : (
                                 <p className="text-sm text-gray-500">
-                                  Aucun role assigne
+                                  {t('roles.noRolesAssigned')}
                                 </p>
                               )}
                             </div>
@@ -573,11 +573,11 @@ export default function MidpointUsers() {
       {showCreateModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h3 className="text-lg font-semibold mb-4">Nouvel utilisateur</h3>
+            <h3 className="text-lg font-semibold mb-4">{t('users.newUser')}</h3>
             <form onSubmit={handleCreateUser} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700">
-                  Nom d'utilisateur *
+                  {t('pages.midpointUsers.requiredUsername')}
                 </label>
                 <input
                   type="text"
@@ -592,7 +592,7 @@ export default function MidpointUsers() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Prenom *
+                    {t('pages.midpointUsers.requiredFirstname')}
                   </label>
                   <input
                     type="text"
@@ -606,7 +606,7 @@ export default function MidpointUsers() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Nom *
+                    {t('pages.midpointUsers.requiredLastname')}
                   </label>
                   <input
                     type="text"
@@ -621,7 +621,7 @@ export default function MidpointUsers() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700">
-                  Email
+                  {t('common.email')}
                 </label>
                 <input
                   type="email"
@@ -635,7 +635,7 @@ export default function MidpointUsers() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Departement
+                    {t('users.department')}
                   </label>
                   <input
                     type="text"
@@ -648,7 +648,7 @@ export default function MidpointUsers() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Titre
+                    {t('users.jobTitle')}
                   </label>
                   <input
                     type="text"
@@ -662,7 +662,7 @@ export default function MidpointUsers() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700">
-                  Mot de passe
+                  {t('users.password')}
                 </label>
                 <input
                   type="password"
@@ -671,7 +671,7 @@ export default function MidpointUsers() {
                     setFormData({ ...formData, password: e.target.value })
                   }
                   className="input mt-1"
-                  placeholder="Laissez vide pour generer"
+                  placeholder={t('users.passwordPlaceholder')}
                 />
               </div>
               <div className="flex justify-end gap-3 mt-6">
@@ -683,14 +683,14 @@ export default function MidpointUsers() {
                   }}
                   className="btn-secondary"
                 >
-                  Annuler
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={createUserMutation.isPending}
                   className="btn-primary"
                 >
-                  {createUserMutation.isPending ? 'Creation...' : 'Creer'}
+                  {createUserMutation.isPending ? t('pages.midpointUsers.creating') : t('common.create')}
                 </button>
               </div>
             </form>
