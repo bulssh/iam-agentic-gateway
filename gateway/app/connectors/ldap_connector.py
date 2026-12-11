@@ -334,7 +334,7 @@ class LDAPConnector(BaseConnector):
             search_base=self.users_ou,
             search_filter=f"(uid={escape_filter_chars(account_id)})",
             search_scope=SUBTREE,
-            attributes=['dn']
+            attributes=["uid"],  # « dn » n'est pas un attribut : un vrai annuaire refuse la recherche
         )
 
         if conn.entries:

@@ -648,7 +648,12 @@ class MidPointConnector(BaseConnector):
     # ==================== Private Helper Methods ====================
 
     async def _resolve_oid(self, account_id: str) -> Optional[str]:
-        """Resolve account_id to MidPoint OID."""
+        """OID de l'utilisateur, ou None s'il n'existe pas.
+
+        Une panne de MidPoint (connexion coupée, réponse en erreur) lève une exception : la
+        confondre avec un utilisateur absent ferait croire, par exemple, qu'une suppression a
+        réussi (recette V3, PRV-05).
+        """
         # If it looks like an OID, use directly
         if self._is_oid(account_id):
             return account_id
@@ -687,12 +692,13 @@ class MidPointConnector(BaseConnector):
 
                 if users and isinstance(users[0], dict):
                     return users[0].get("oid")
+                return None
 
-            return None
+            raise Exception(f"Recherche refusée par MidPoint : {response.status_code}")
 
         except Exception as e:
             logger.error("Error resolving OID", account_id=account_id, error=str(e))
-            return None
+            raise
 
     async def user_exists(self, account_id: str) -> bool:
         return bool(await self._resolve_oid(account_id))

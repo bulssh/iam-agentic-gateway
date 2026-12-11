@@ -132,7 +132,7 @@ class ExecutionRolledBack(RuntimeError):
 
     def __init__(self, error: str, undone: List[str], not_undone: List[str]):
         super().__init__(
-            f"Échec du provisionnement : {error}. "
+            f"Échec du provisionnement : {error.rstrip('.')}. "
             f"Annulations réussies : {' / '.join(undone) or 'aucune'}. "
             f"Annulations échouées : {' / '.join(not_undone) or 'aucune'}."
         )
