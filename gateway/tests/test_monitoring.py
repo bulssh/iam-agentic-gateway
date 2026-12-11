@@ -256,3 +256,19 @@ def test_mode_degrade_et_trace_dans_l_audit(env):
                    "WHERE action IN ('monitoring_report', 'finding_request_opened') ORDER BY seq"))
     assert ("monitoring_report", "ai-agent", "ai-agent", "ing") in rows
     assert ("finding_request_opened", "ing", "human", None) in rows
+
+
+def test_nouvel_arrivant_jamais_connecte_n_est_pas_dormant(env):
+    """Démo du 11/12 : l'arrivée du jour sortait en compte dormant, avec une proposition de départ."""
+    client, h, fake, monitor, sql = env
+    run(sql("INSERT INTO identities (employee_id, username, department, status, hire_date) VALUES "
+            "('N0001', 'nouvelle.arrivee', 'FIN', 'active', :today), "
+            "('N0002', 'jamais.venu', 'FIN', 'active', :old)",
+            today=NOW.date(), old=datetime(2025, 1, 6).date()))
+    try:
+        run(monitor())
+        dormant = {f["details"]["username"] for f in findings_of(client, h) if f["kind"] == "dormant_account"}
+        assert "nouvelle.arrivee" not in dormant and "jamais.venu" in dormant
+    finally:
+        run(sql("DELETE FROM findings WHERE identity_id IN (SELECT id FROM identities WHERE employee_id IN ('N0001', 'N0002'))"))
+        run(sql("DELETE FROM identities WHERE employee_id IN ('N0001', 'N0002')"))
