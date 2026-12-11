@@ -117,9 +117,12 @@ async def detect_dormant(session: AsyncSession, now: datetime) -> List[Dict[str,
         FROM identities i
         LEFT JOIN identity_entitlements e ON e.identity_id = i.id
         LEFT JOIN business_roles r ON r.id = e.business_role_id
-        WHERE i.status = 'active' AND (i.last_login_at IS NULL OR i.last_login_at < :limit)
+        WHERE i.status = 'active'
+          AND (i.last_login_at < :limit
+               -- Jamais connecté : dormant seulement si l'arrivée date d'avant la période (pas un nouvel arrivant).
+               OR (i.last_login_at IS NULL AND (i.hire_date IS NULL OR i.hire_date < :limit_date)))
         GROUP BY i.id
-    """), {"limit": limit})).all()
+    """), {"limit": limit, "limit_date": limit.date()})).all()
     out = []
     for r in rows:
         days = (now - r.last_login_at).days if r.last_login_at else None
