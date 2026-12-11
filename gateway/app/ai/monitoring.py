@@ -84,6 +84,16 @@ class MonitoringOutput(BaseModel):
 
 # --- Detection (deterministe) -------------------------------------------------
 
+def _ref(row) -> str:
+    """Matricule de l'identité ; une identité créée par la passerelle peut ne pas en avoir."""
+    return row.employee_id or "identité sans matricule"
+
+
+def _key(row) -> str:
+    """Clé de dédoublonnage : sans matricule, l'identifiant interne évite de fusionner deux personnes."""
+    return row.employee_id or str(row.id)
+
+
 def finding(kind: str, severity: str, priority: int, summary: str, *, identity_id=None, employee_id=None,
             fingerprint: str, details: Dict[str, Any], action: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     return {"kind": kind, "severity": severity, "rule_priority": priority, "summary": summary,
@@ -116,9 +126,9 @@ async def detect_dormant(session: AsyncSession, now: datetime) -> List[Dict[str,
         severity = "high" if r.sensitive else "medium"
         out.append(finding(
             "dormant_account", severity, 60 if r.sensitive else 45,
-            f"{r.employee_id} ({r.department}) : aucune connexion depuis "
+            f"{_ref(r)} ({r.department}) : aucune connexion depuis "
             + (f"{days} jours" if days is not None else "son arrivee") + f", {r.entitlements} droits actifs",
-            identity_id=r.id, employee_id=r.employee_id, fingerprint=f"dormant:{r.employee_id}",
+            identity_id=r.id, employee_id=r.employee_id, fingerprint=f"dormant:{_key(r)}",
             details={"username": r.username, "department": r.department, "days_inactive": days,
                      "entitlements": r.entitlements, "sensitive_entitlements": r.sensitive},
             action={"type": "open_request", "label": "Desactiver le compte (demande de depart)",
@@ -162,8 +172,8 @@ async def detect_sod(session: AsyncSession) -> List[Dict[str, Any]]:
                 roles = sorted({r.roles.get(rule.entitlement_a) or "", r.roles.get(rule.entitlement_b) or ""} - {""})
                 out.append(finding(
                     "sod_conflict", rule.severity, 85 if rule.severity == "critical" else 75,
-                    f"{r.employee_id} ({r.department}) cumule {rule.entitlement_a} et {rule.entitlement_b} : {rule.name}",
-                    identity_id=r.id, employee_id=r.employee_id, fingerprint=f"sod:{r.employee_id}:{rule.name}",
+                    f"{_ref(r)} ({r.department}) cumule {rule.entitlement_a} et {rule.entitlement_b} : {rule.name}",
+                    identity_id=r.id, employee_id=r.employee_id, fingerprint=f"sod:{_key(r)}:{rule.name}",
                     details={"username": r.username, "department": r.department, "rule": rule.name,
                              "explanation": rule.explanation, "entitlements": [rule.entitlement_a, rule.entitlement_b],
                              "roles": roles},
@@ -181,8 +191,8 @@ async def detect_accumulation(session: AsyncSession) -> List[Dict[str, Any]]:
     members: Dict[str, set] = defaultdict(set)
     holders: Dict[tuple, set] = defaultdict(set)
     for h in holdings:
-        members[h.department].add(h.employee_id)
-        holders[(h.department, h.role)].add(h.employee_id)
+        members[h.department].add(_key(h))
+        holders[(h.department, h.role)].add(_key(h))
     sizes = {d: len(m) for d, m in members.items()}
     out = []
     for h in holdings:
@@ -196,9 +206,9 @@ async def detect_accumulation(session: AsyncSession) -> List[Dict[str, Any]]:
             severity = {"critical": "high", "high": "high"}.get(h.sensitivity, "medium")
             out.append(finding(
                 "privilege_accumulation", severity, 65 if severity == "high" else 45,
-                f"{h.employee_id} ({h.department}) garde le role {h.role}, courant en {best[0]} "
+                f"{_ref(h)} ({h.department}) garde le role {h.role}, courant en {best[0]} "
                 f"({int(best[1] * 100)} %) et rare dans son service ({int(own * 100)} %)",
-                identity_id=h.id, employee_id=h.employee_id, fingerprint=f"accumulation:{h.employee_id}:{h.role}",
+                identity_id=h.id, employee_id=h.employee_id, fingerprint=f"accumulation:{_key(h)}:{h.role}",
                 details={"username": h.username, "department": h.department, "role": h.role,
                          "sensitivity": h.sensitivity, "share_in_department": round(own, 2),
                          "typical_department": best[0], "share_in_typical_department": round(best[1], 2)},
@@ -219,10 +229,10 @@ async def detect_leavers(session: AsyncSession, now: datetime) -> List[Dict[str,
     """), {"today": now.date()})).all()
     return [finding(
         "leaver_with_access", "critical", 90,
-        f"{r.employee_id} ({r.department}) est parti"
+        f"{_ref(r)} ({r.department}) est parti"
         + (f" le {r.end_date.isoformat()}" if r.end_date else "") + f" et garde {r.entitlements} droits ("
         + ", ".join(sorted(s for s in r.systems if s)) + ")",
-        identity_id=r.id, employee_id=r.employee_id, fingerprint=f"leaver:{r.employee_id}",
+        identity_id=r.id, employee_id=r.employee_id, fingerprint=f"leaver:{_key(r)}",
         details={"username": r.username, "department": r.department, "status": r.status,
                  "end_date": r.end_date.isoformat() if r.end_date else None, "entitlements": r.entitlements,
                  "systems": sorted(s for s in r.systems if s)},
