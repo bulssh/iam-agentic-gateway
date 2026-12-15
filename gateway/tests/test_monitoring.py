@@ -73,10 +73,11 @@ def env():
 
     async def setup():
         async with engine.begin() as conn:
-            await conn.execute(text("TRUNCATE gateway_users, revoked_tokens, llm_providers, llm_calls, findings, "
+            await conn.execute(text("DELETE FROM system_states WHERE key = 'demo_dataset_sha256'"))
+            await conn.execute(text("TRUNCATE identities, business_roles, sod_rules, provisioning_operations, "
+                                    "gateway_users, revoked_tokens, llm_providers, llm_calls, findings, "
                                     "agent_runs, workflow_instances, approval_decisions, reconciliation_jobs CASCADE"))
-            await conn.execute(text("DELETE FROM provisioning_operations"))
-        await loader.run(ROOT / "datasets" / "synthetic", DB_URL, reset=True)
+        await loader.run(ROOT / "datasets" / "synthetic", DB_URL, reset=False)
         async with AsyncSession(engine) as session:
             await ensure_bootstrap_admin(session)
             users = UserService(session)

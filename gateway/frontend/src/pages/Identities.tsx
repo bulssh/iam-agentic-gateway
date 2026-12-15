@@ -16,11 +16,19 @@ const STATUS: Record<string, string> = {
   active: 'badge-success',
   disabled: 'badge-warning',
   deleted: 'badge-danger',
+  left: 'badge-warning',
 }
 
 function IdentityDetail({ username, onClose }: { username: string; onClose: () => void }) {
   const { t } = useTranslation()
-  const { data } = useQuery({ queryKey: ['identity', username], queryFn: () => getIdentity(username) })
+  const { data, isError, refetch } = useQuery({ queryKey: ['identity', username], queryFn: () => getIdentity(username) })
+  if (isError) return (
+    <div role="alert" className="card">
+      {t('pages.identities.readFailed')}{' '}
+      <button className="btn-secondary" onClick={() => refetch()}>{t('pages.identities.retry')}</button>
+      <button className="btn-secondary" onClick={onClose}>{t('common.close')}</button>
+    </div>
+  )
   if (!data) return null
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={onClose}>
@@ -76,7 +84,7 @@ export default function Identities() {
   const [status, setStatus] = useState('')
   const [selected, setSelected] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
-  const { data = [], isFetching } = useQuery({
+  const { data = [], isFetching, isError, refetch } = useQuery({
     queryKey: ['identities', search, status],
     queryFn: () => listIdentities({ search: search || undefined, status: status || undefined }),
   })
@@ -114,6 +122,7 @@ export default function Identities() {
           <option value="">{t('pages.identities.allStatuses')}</option>
           <option value="active">{t('pages.identities.active')}</option>
           <option value="disabled">{t('pages.identities.disabled')}</option>
+          <option value="left">{t('pages.identities.left')}</option>
           <option value="deleted">{t('pages.identities.deleted')}</option>
         </select>
       </div>
@@ -143,7 +152,13 @@ export default function Identities() {
             ))}
           </tbody>
         </table>
-        {!isFetching && data.length === 0 && <p className="p-6 text-sm text-gray-500 dark:text-gray-400">{t('pages.identities.empty')}</p>}
+        {isError && (
+          <div role="alert" className="p-6 text-sm">
+            {t('pages.identities.readFailed')}{' '}
+            <button className="btn-secondary" disabled={isFetching} onClick={() => refetch()}>{t('pages.identities.retry')}</button>
+          </div>
+        )}
+        {!isError && !isFetching && data.length === 0 && <p className="p-6 text-sm text-gray-500 dark:text-gray-400">{t('pages.identities.empty')}</p>}
       </div>
       {selected && <IdentityDetail username={selected} onClose={() => setSelected(null)} />}
     </div>

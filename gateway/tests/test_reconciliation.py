@@ -77,6 +77,7 @@ def test_recreation_ldap_reprend_les_groupes_apres_un_echec(monkeypatch):
     from app.connectors.ldap_connector import LDAPConnector
     from app.services.reconciliation_service import connector_resolver
 
+    monkeypatch.setattr("app.services.reconciliation_service.require_writes", AsyncMock())
     connector = LDAPConnector()
     conn = Connection(Server("ldap.test"), client_strategy=MOCK_SYNC)
     conn.bind()
@@ -117,7 +118,7 @@ def test_resolution_ldap_utilise_la_reference_actuelle(monkeypatch, status):
     discrepancy, = compare("ldap", [
         ExpectedAccount("4", "lea", "lea", "active", None, {"grp-finance"}),
     ], [], {})
-    discrepancy.update(status="open", allowed_actions=["create"])
+    discrepancy.update(source="live", status="open", allowed_actions=["create"])
     service.get_discrepancy = AsyncMock(return_value=discrepancy)
     service._reference = AsyncMock(return_value=([account], {}))
     monkeypatch.setattr(reconciliation.AuditService, "get_system_state", AsyncMock(return_value="true"))
@@ -157,8 +158,10 @@ def env():
 
     async def setup():
         async with engine.begin() as conn:
-            await conn.execute(text("TRUNCATE gateway_users, revoked_tokens, reconciliation_jobs CASCADE"))
-        await _load_script("load_synthetic_data").run(DATA, DB_URL, reset=True)
+            await conn.execute(text("DELETE FROM system_states WHERE key = 'demo_dataset_sha256'"))
+            await conn.execute(text("TRUNCATE identities, business_roles, sod_rules, provisioning_operations, "
+                                    "gateway_users, revoked_tokens, reconciliation_jobs CASCADE"))
+        await _load_script("load_synthetic_data").run(DATA, DB_URL, reset=False)
         async with AsyncSession(engine) as session:
             await ensure_bootstrap_admin(session)
             users = UserService(session)
@@ -198,8 +201,13 @@ def run(env):
     client, t, _ = env
     snapshot = json.loads((DATA / "target_accounts.json").read_text())
     planted = snapshot.pop("_planted")
-    r = client.post("/api/v1/reconcile/start", headers=auth(t["ing"]),
-                    json={"target_systems": ["ldap", "odoo", "intranet", "keycloak"], "snapshot": snapshot})
+    from app.services.reconciliation_service import snapshot_source
+
+    # Les tests de résolution utilisent une collecte directe doublée, sans cible externe.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr("app.api.reconcile.live_source", snapshot_source(snapshot))
+        r = client.post("/api/v1/reconcile/start", headers=auth(t["ing"]),
+                        json={"target_systems": ["ldap", "odoo", "intranet", "keycloak"]})
     assert r.status_code == 200, r.text
     return r.json(), planted
 

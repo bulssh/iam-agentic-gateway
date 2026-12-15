@@ -256,7 +256,7 @@ class OdooConnector(BaseConnector):
                     update_data['name'] = name
 
             if 'email' in attributes:
-                update_data['login'] = attributes['email']
+                update_data['email'] = attributes['email']
 
             if 'active' in attributes:
                 update_data['active'] = attributes['active']
@@ -355,25 +355,20 @@ class OdooConnector(BaseConnector):
             return False
 
     async def get_account(self, account_id: str) -> Optional[Dict[str, Any]]:
-        """Get Odoo user account by login, name, or email."""
+        """Require one exact match, including inactive accounts."""
         try:
-            if account_id.isdigit():
-                domain = [('id', '=', int(account_id))]
-            else:
-                domain = [
-                    '|', '|', '|',
-                    ('login', 'ilike', account_id),
-                    ('name', 'ilike', account_id),
-                    ('email', 'ilike', account_id),
-                    ('login', '=', account_id),
-                ]
-
+            field, value = ("id", int(account_id)) if account_id.isdigit() else ("login", account_id)
+            domain = [(field, "=", value)]
             users = self._execute(
                 'res.users', 'search_read',
                 [domain],
-                {'fields': ['id', 'name', 'login', 'email', 'active', 'partner_id', 'groups_id']}
+                {'fields': ['id', 'name', 'login', 'email', 'active', 'partner_id', 'groups_id'],
+                 'context': {'active_test': False}}
             )
 
+            users = [u for u in users if u.get(field) == value]
+            if len(users) > 1:
+                raise ValueError("Plusieurs comptes Odoo correspondent à cet identifiant")
             if users:
                 user = users[0]
                 return {
@@ -389,7 +384,7 @@ class OdooConnector(BaseConnector):
 
         except Exception as e:
             logger.error("Failed to get Odoo account", error=str(e))
-            return None
+            raise
 
     async def list_accounts(self) -> List[Dict[str, Any]]:
         """List all Odoo user accounts."""

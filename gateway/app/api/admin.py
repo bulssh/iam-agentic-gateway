@@ -180,7 +180,8 @@ async def get_system_status(
     try:
         from app.connectors.ldap_connector import LDAPConnector
         ldap = LDAPConnector()
-        await ldap.test_connection()
+        if not await ldap.test_connection():
+            raise RuntimeError("Échec du test de connexion ldap")
         ldap_status = "healthy"
     except Exception:
         pass  # En cas d'erreur, le statut reste "error"
@@ -363,7 +364,8 @@ async def get_connectors_status(
     # Test LDAP
     try:
         ldap = LDAPConnector()
-        await ldap.test_connection()
+        if not await ldap.test_connection():
+            raise RuntimeError("Échec du test de connexion ldap")
         statuses["ldap"] = {"status": "connected", "error": None}
     except Exception as e:
         statuses["ldap"] = {"status": "error", "error": str(e)}
@@ -371,7 +373,8 @@ async def get_connectors_status(
     # Test SQL
     try:
         sql = SQLConnector()
-        await sql.test_connection()
+        if not await sql.test_connection():
+            raise RuntimeError("Échec du test de connexion sql")
         statuses["sql"] = {"status": "connected", "error": None}
     except Exception as e:
         statuses["sql"] = {"status": "error", "error": str(e)}
@@ -379,7 +382,8 @@ async def get_connectors_status(
     # Test Odoo
     try:
         odoo = OdooConnector()
-        await odoo.test_connection()
+        if not await odoo.test_connection():
+            raise RuntimeError("Échec du test de connexion odoo")
         statuses["odoo"] = {"status": "connected", "error": None}
     except Exception as e:
         statuses["odoo"] = {"status": "error", "error": str(e)}

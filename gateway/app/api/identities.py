@@ -17,7 +17,7 @@ router = APIRouter()
 async def list_identities(
     search: Optional[str] = Query(default=None, max_length=100),
     department: Optional[str] = Query(default=None, max_length=100),
-    status: Optional[str] = Query(default=None, pattern="^(active|disabled|deleted)$"),
+    status: Optional[str] = Query(default=None, pattern="^(active|disabled|left|deleted)$"),
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
     _: dict = Depends(require_permission(Permission.IDENTITIES_READ)),

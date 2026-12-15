@@ -347,7 +347,14 @@ class LLMClient:
             payload = response.json()
         except ValueError:
             pass
+        if not isinstance(payload, dict):
+            if response.status_code < 400:
+                await self._log(purpose, provider, "invalid_output", {}, latency, "Objet JSON attendu")
+                raise LLMInvalidOutput("Réponse du fournisseur sans objet JSON")
+            payload = {}
         usage = payload.get("usage") or {}
+        if not isinstance(usage, dict):
+            usage = {}
         if response.status_code == 429:
             await self._log(purpose, provider, "rate_limited", usage, latency, response.text[:300])
             raise LLMUnavailable("Limite du fournisseur atteinte (429)")

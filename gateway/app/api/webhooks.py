@@ -2,6 +2,7 @@
 Webhooks API - Receives notifications from MidPoint
 Handles automatic provisioning to Keycloak
 """
+from app.api.write_guard import check_provisioning
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request
 from typing import Dict, Any, Optional
 from pydantic import BaseModel
@@ -12,6 +13,7 @@ import secrets
 import os
 
 from app.core.config import settings
+from app.services.write_guard import require_writes
 
 router = APIRouter(prefix="/api/v1/webhooks", tags=["Webhooks"])
 logger = structlog.get_logger()
@@ -33,7 +35,8 @@ class UserChangeEvent(BaseModel):
 class KeycloakProvisioner:
     """Handles provisioning to Keycloak"""
 
-    def __init__(self):
+    def __init__(self, guard=None):
+        self.guard = guard
         self.base_url = KEYCLOAK_URL
         self.realm = KEYCLOAK_REALM
         self.admin_user = KEYCLOAK_ADMIN_USER
@@ -186,6 +189,8 @@ class KeycloakProvisioner:
 
         try:
             existing_user_id = await self.user_exists(username)
+            if self.guard is not None:
+                await self.guard()
 
             if operation.lower() in ["add", "create"]:
                 if existing_user_id:
@@ -219,7 +224,7 @@ class KeycloakProvisioner:
 
 
 # Global provisioner instance
-keycloak_provisioner = KeycloakProvisioner()
+keycloak_provisioner = KeycloakProvisioner(guard=require_writes)
 
 
 async def process_user_change(user_event: UserChangeEvent):
@@ -229,6 +234,13 @@ async def process_user_change(user_event: UserChangeEvent):
                operation=user_event.operation,
                username=user_event.user.get("name"))
 
+    from app.services.workflow_engine import WorkflowError
+
+    try:
+        await require_writes()
+    except WorkflowError:
+        logger.warning("Notification non appliquée : provisionnement suspendu")
+        return
     result = await keycloak_provisioner.provision_user(user_event.user, user_event.operation)
     logger.info("Keycloak provisioning result", **result)
 
@@ -241,7 +253,7 @@ async def verify_webhook_token(x_gateway_webhook_token: str = Header(default="")
         raise HTTPException(status_code=401, detail="Jeton de webhook invalide")
 
 
-@router.post("/midpoint/user-change", dependencies=[Depends(verify_webhook_token)])
+@router.post("/midpoint/user-change", dependencies=[Depends(verify_webhook_token), Depends(check_provisioning)])
 async def midpoint_user_change_webhook(
     request: Request,
     background_tasks: BackgroundTasks
@@ -254,7 +266,6 @@ async def midpoint_user_change_webhook(
     """
     try:
         body = await request.json()
-        logger.info("Received MidPoint webhook", body=body)
 
         event = UserChangeEvent(**body)
 
@@ -271,7 +282,7 @@ async def midpoint_user_change_webhook(
         raise HTTPException(status_code=400, detail=f"Invalid webhook payload: {str(e)}")
 
 
-@router.post("/midpoint/sync-all", dependencies=[Depends(verify_webhook_token)])
+@router.post("/midpoint/sync-all", dependencies=[Depends(verify_webhook_token), Depends(check_provisioning)])
 async def sync_all_to_keycloak(background_tasks: BackgroundTasks):
     """
     Manually trigger synchronization of all MidPoint users to Keycloak.

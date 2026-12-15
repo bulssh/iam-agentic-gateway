@@ -2,7 +2,8 @@
 
 Execute DANS le conteneur gateway par scripts/demo_reset.sh. Etapes :
 1. repere les demandes creees pendant les essais (tout ce qui ne vient pas du jeu synthetique) ;
-2. supprime, dans les systemes cibles, les comptes touches par ces demandes : MidPoint (et donc
+2. supprime, dans les systemes cibles, les comptes CREES par une arrivee d'essai (un compte
+   preexistant modifie par un droit, une mutation ou un depart n'est jamais supprime) : MidPoint (et donc
    OpenLDAP, alimente par MidPoint), Odoo, Keycloak, intranet (sauf avec --sans-cibles) ;
 3. supprime ces demandes, leurs circuits d'approbation et leurs analyses de risque ;
 4. retire leurs vecteurs de Qdrant ;
@@ -15,6 +16,7 @@ Options : --simulation (affiche seulement ce qui serait fait), --sans-cibles.
 """
 import argparse
 import asyncio
+import json
 import os
 import sys
 from pathlib import Path
@@ -22,7 +24,19 @@ from pathlib import Path
 sys.path.insert(0, "/app")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-TOUCHED = ("EXECUTING", "SUCCESS", "FAILED", "ROLLED_BACK", "APPROVED")
+# Statuts ou une arrivee a pu creer des comptes (APPROVED = execution pas encore lancee : rien cree).
+EXECUTED = ("IN_PROGRESS", "SUCCESS", "FAILED", "ROLLED_BACK")
+
+
+def accounts_to_delete(requests, synthetic_usernames):
+    """Comptes crees par une arrivee d'essai, et seulement eux.
+
+    Un droit ponctuel, une mutation ou un depart sur un compte qui existait deja ne rend pas
+    ce compte supprimable : seul le suivi de la demande est retire de la gateway.
+    """
+    created = {r["account_id"] for r in requests
+               if r["request_type"] == "joiner" and r["status"] in EXECUTED and r["account_id"]}
+    return sorted(created - set(synthetic_usernames))
 
 
 async def test_requests(session):
@@ -93,13 +107,17 @@ async def reset(data_dir: Path, simulate: bool, targets: bool) -> None:
     async with async_session() as session:
         requests = await test_requests(session)
     ids = [r["id"] for r in requests]
-    accounts = sorted({r["account_id"] for r in requests if r["status"] in TOUCHED and r["account_id"]})
+    synthetic = [i["username"] for i in json.loads((data_dir / "identities.json").read_text(encoding="utf-8"))]
+    accounts = accounts_to_delete(requests, synthetic)
+    kept = sorted({r["account_id"] for r in requests if r["account_id"]} - set(accounts))
 
     print(f"Demandes d'essai : {len(requests)}")
     for r in requests:
         print(f"  {r['status']:<18} {r['request_type'] or '-':<8} {r['account_id']}")
     print("Comptes a supprimer dans les cibles : " + (", ".join(accounts) if accounts else "aucun")
           + ("" if targets else " (ignore : --sans-cibles)"))
+    if kept:
+        print("Comptes preexistants laisses dans les cibles : " + ", ".join(kept))
     if simulate:
         return
 

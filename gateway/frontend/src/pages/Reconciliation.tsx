@@ -410,7 +410,9 @@ export default function Reconciliation() {
               can('reconcile:run') ? (
                 <div className="space-y-3">
                   <p className="text-sm">
-                    {t('pages.reconciliation.recommendation')}{' '}<strong>{ACTION_LABELS[selected.recommendation]}</strong>
+                    {selected.source === 'live'
+                      ? <>{t('pages.reconciliation.recommendation')}{' '}<strong>{ACTION_LABELS[selected.recommendation]}</strong></>
+                      : <strong>{t('pages.reconciliation.readOnly')}</strong>}
                   </p>
                   <textarea
                     value={comment}

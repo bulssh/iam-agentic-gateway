@@ -29,6 +29,9 @@ from typing import Any, Awaitable, Callable, Dict, Iterable, List, Optional
 
 import structlog
 from sqlalchemy import text
+
+from app.services.entitlements import qualified
+from app.services.write_guard import require_writes, writes_enabled
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.services.audit_service import ActorType, AuditService, Category
@@ -96,7 +99,7 @@ def normalize(system: str, raw: Dict[str, Any]) -> Optional[ActualAccount]:
     ents = raw.get("entitlements")
     return ActualAccount(
         account_name=str(name),
-        active=bool(raw.get("active", True)),
+        active=bool(raw.get("active", raw.get("is_active", raw.get("enabled", True)))),
         email=raw.get("email") or raw.get("mail"),
         entitlements=set(ents) if isinstance(ents, list) else None,
         raw=raw,
@@ -151,6 +154,7 @@ async def connector_resolver(action: str, discrepancy: Dict[str, Any]) -> Dict[s
         result = await connector.create_account(account, attributes, if_absent=True)
         ordered_groups = sorted(groups)
         for group in ordered_groups:
+            await require_writes()
             if not await connector.add_to_group(account, group):
                 raise RuntimeError(f"Ajout de {account} au groupe LDAP {group} refusé")
         return {"result": result, "groups": ordered_groups}
@@ -181,8 +185,17 @@ def compare(system: str, expected: Iterable[ExpectedAccount], actual: Iterable[A
     ceux des identites desactivees ou supprimees (nom de compte -> identite).
     """
     found: List[Dict[str, Any]] = []
-    actual_by_name = {a.account_name.lower(): a for a in actual}
-    expected_by_name = {e.account_name.lower(): e for e in expected}
+    def by_name(accounts):
+        result = {}
+        for account in accounts:
+            key = account.account_name.lower()
+            if key in result:
+                raise WorkflowError(f"Nom de compte ambigu sur {system} : {key}", 409)
+            result[key] = account
+        return result
+
+    actual_by_name = by_name(actual)
+    expected_by_name = by_name(expected)
 
     def add(kind: str, account_name: str, identity: Optional[Dict[str, Any]], exp: Any, act: Any) -> None:
         found.append({
@@ -205,9 +218,11 @@ def compare(system: str, expected: Iterable[ExpectedAccount], actual: Iterable[A
                 {"entitlements": sorted(exp.entitlements), "email": exp.email}, None)
             continue
         if act.entitlements is not None:
-            for ent in sorted(act.entitlements - exp.entitlements):
+            actual_rights = {qualified(system, v) for v in act.entitlements}
+            expected_rights = {qualified(system, v) for v in exp.entitlements}
+            for ent in sorted(actual_rights - expected_rights):
                 add("excess_entitlement", act.account_name, ident, None, {"entitlement": ent})
-            for ent in sorted(exp.entitlements - act.entitlements):
+            for ent in sorted(expected_rights - actual_rights):
                 add("missing_entitlement", act.account_name, ident, {"entitlement": ent}, None)
         if exp.email and act.email and exp.email.lower() != act.email.lower():
             add("attribute_mismatch", act.account_name, ident, {"email": exp.email}, {"email": act.email})
@@ -231,7 +246,7 @@ def compare(system: str, expected: Iterable[ExpectedAccount], actual: Iterable[A
 _JOB_COLUMNS = "id, status, target_systems, source, started_by, started_at, completed_at, stats, errors"
 _DISC_COLUMNS = """d.id, d.job_id, d.target_system, d.account_name, d.identity_id, i.username, d.discrepancy_type,
     d.severity, d.expected, d.actual, d.recommendation, d.status, d.resolution, d.resolved_by, d.resolved_at,
-    d.comment, d.created_at"""
+    d.comment, d.created_at, (SELECT j.source FROM reconciliation_jobs j WHERE j.id = d.job_id) AS job_source"""
 
 
 def _iso(value):
@@ -251,7 +266,9 @@ def _disc(row) -> Dict[str, Any]:
             "expected": row.expected, "actual": row.actual, "recommendation": row.recommendation,
             "status": row.status, "resolution": row.resolution, "resolved_by": row.resolved_by,
             "resolved_at": _iso(row.resolved_at), "comment": row.comment, "created_at": _iso(row.created_at),
-            "allowed_actions": sorted(ALLOWED_ACTIONS[row.discrepancy_type] | {"ignore"})}
+            "source": row.job_source,
+            "allowed_actions": (sorted(ALLOWED_ACTIONS[row.discrepancy_type] | {"ignore"})
+                                if row.job_source == "live" else ["ignore"])}
 
 
 class ReconciliationService:
@@ -270,7 +287,9 @@ class ReconciliationService:
             acc = expected.setdefault(name.lower(), ExpectedAccount(
                 identity_id=str(r.id), username=r.username, account_name=name, status=r.status,
                 email=r.email, entitlements=set()))
-            acc.entitlements.add(r.entitlement)
+            if acc.identity_id != str(r.id):
+                raise WorkflowError(f"Plusieurs identités pour {name} sur {system}", 409)
+            acc.entitlements.add(qualified(system, r.entitlement))
         # Identites sans droit restant (depart, desactivation) : leur compte reste connu.
         known = {k: {"identity_id": v.identity_id, "username": v.username, "status": v.status}
                  for k, v in expected.items()}
@@ -282,7 +301,7 @@ class ReconciliationService:
 
     async def run(self, systems: List[str], source: AccountSource, source_kind: str, started_by: str,
                   actor_type: ActorType = ActorType.HUMAN) -> Dict[str, Any]:
-        systems = [s.lower() for s in systems] or list(SYSTEMS[:2])
+        systems = list(dict.fromkeys(s.lower() for s in systems)) or list(SYSTEMS[:2])
         unknown = [s for s in systems if s not in SYSTEMS]
         if unknown:
             raise WorkflowError(f"Systeme inconnu : {', '.join(unknown)}", 400)
@@ -379,12 +398,13 @@ class ReconciliationService:
             raise WorkflowError("Ecart introuvable", 404)
         if disc["status"] in ("resolved", "ignored"):
             raise WorkflowError(f"Ecart deja traite ({disc['status']})", 409)
+        if action != "ignore" and disc.get("source") != "live":
+            raise WorkflowError("Simulation en lecture seule. Relancez une collecte directe.", 409)
         if action not in disc["allowed_actions"]:
             raise WorkflowError(f"Action {action} impossible pour un ecart {disc['discrepancy_type']}", 400)
         if action == "ignore" and not (comment and comment.strip()):
             raise WorkflowError("Un commentaire est obligatoire pour ignorer un ecart", 400)
-        if action in SYSTEM_ACTIONS and await AuditService(self.session).get_system_state(
-                "provisioning_enabled", "true") == "false":
+        if (action in SYSTEM_ACTIONS or action == "import") and not await writes_enabled(self.session):
             raise WorkflowError("Provisionnement arrete (arret d'urgence)", 503)
 
         if action == "create" and disc["target_system"] == "ldap":
@@ -402,6 +422,9 @@ class ReconciliationService:
                 result = await self._import(disc)
             elif action in SYSTEM_ACTIONS:
                 result = await resolver(action, disc)
+                observed = result.get("result", result) if isinstance(result, dict) else result
+                if observed is False or (isinstance(observed, dict) and observed.get("success") is False):
+                    raise RuntimeError("Action refusée par le connecteur")
         except WorkflowError:
             raise
         except Exception as exc:

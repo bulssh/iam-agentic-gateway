@@ -15,6 +15,7 @@ from app.services import scheduler_service
 
 @pytest.fixture
 def console(monkeypatch):
+    monkeypatch.setattr("app.services.audit_service.AuditService.get_system_state", AsyncMock(return_value="true"))
     principal = {"username": "admin-test", "roles": ["admin"]}
     monkeypatch.setitem(app.dependency_overrides, get_current_user, lambda: principal)
     monkeypatch.setitem(app.dependency_overrides, get_session, lambda: object())
@@ -168,6 +169,7 @@ def test_provision_secours_respecte_arret_et_trace_resultats(console, monkeypatc
 
 
 def test_synchronisation_planifiee_compte_les_resultats(monkeypatch):
+    monkeypatch.setattr(scheduler_service, "require_writes", AsyncMock())
     import asyncio
 
     store = scheduler_service.SchedulerStore()
@@ -317,3 +319,20 @@ def test_api_ia_distingue_sortie_json_et_appels_outils(console, monkeypatch):
     assert client.post("/api/v1/ai/test").json()["tools_ok"]
     service.complete_json.side_effect = LLMUnavailable("fournisseur indisponible")
     assert client.post("/api/v1/ai/test").json()["ok"] is False
+
+
+def test_arret_interdit_les_mutations_midpoint_et_la_notification(console, monkeypatch):
+    client, _ = console
+    monkeypatch.setattr("app.services.audit_service.AuditService.get_system_state", AsyncMock(return_value="false"))
+    connector = AsyncMock()
+    monkeypatch.setattr(midpoint, "_connector", connector)
+    monkeypatch.setattr(settings, "WEBHOOK_TOKEN", "jeton-de-test")
+    process = AsyncMock()
+    monkeypatch.setattr(webhooks, "process_user_change", process)
+    assert client.post("/api/v1/midpoint/users/u-1/disable").status_code == 503
+    connector.disable_account.assert_not_awaited()
+    response = client.post("/api/v1/webhooks/midpoint/user-change",
+                           headers={"X-Gateway-Webhook-Token": "jeton-de-test"},
+                           json={"event": "change", "operation": "update", "user": {"name": "unit"}})
+    assert response.status_code == 503
+    process.assert_not_awaited()

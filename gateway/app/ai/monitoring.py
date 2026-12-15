@@ -28,6 +28,8 @@ from zoneinfo import ZoneInfo
 import structlog
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
+
+from app.services.entitlements import QUALIFIED_SQL
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.llm_client import LLMClient, LLMError, LLMInvalidOutput
@@ -157,10 +159,10 @@ async def detect_sod(session: AsyncSession) -> List[Dict[str, Any]]:
         "SELECT name, entitlement_a, entitlement_b, severity, explanation FROM sod_rules WHERE is_active"))).all()
     if not rules:
         return []
-    rows = (await session.execute(text("""
+    rows = (await session.execute(text(f"""
         SELECT i.id, i.employee_id, i.username, i.department, i.status,
-               array_agg(e.entitlement) AS ents,
-               jsonb_object_agg(e.entitlement, coalesce(r.name, '')) AS roles
+               array_agg(DISTINCT {QUALIFIED_SQL}) AS ents,
+               jsonb_object_agg({QUALIFIED_SQL}, coalesce(r.name, '')) AS roles
         FROM identities i
         JOIN identity_entitlements e ON e.identity_id = i.id
         LEFT JOIN business_roles r ON r.id = e.business_role_id
@@ -564,12 +566,14 @@ async def dismiss(session: AsyncSession, finding_id: str, user: str, comment: st
     return result
 
 
-async def link_request(session: AsyncSession, finding_id: str, user: str, operation_id: str) -> Dict[str, Any]:
+async def link_request(session: AsyncSession, finding_id: str, user: str, operation_id: str,
+                       *, commit: bool = True) -> Dict[str, Any]:
     await session.execute(text("""
         UPDATE findings SET status = 'action_opened', decided_by = :u, operation_id = CAST(:op AS uuid)
         WHERE id = CAST(:id AS uuid)
     """), {"id": finding_id, "u": user, "op": operation_id})
-    await session.commit()
+    if commit:
+        await session.commit()
     return await get_finding(session, finding_id)
 
 

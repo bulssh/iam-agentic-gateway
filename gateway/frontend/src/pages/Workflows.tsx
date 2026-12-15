@@ -337,15 +337,22 @@ function NewRequestForm({ onCreated, onClose }: { onCreated: (id: string) => voi
   })
   const requestType = form.request_type
   const field = (name: keyof typeof EMPTY_FORM, label: string, required = false, type = 'text') => (
-    <input className="input" type={type} placeholder={label + (required ? ' *' : '')} required={required}
+    <input className="input" type={type} aria-label={label} placeholder={label + (required ? ' *' : '')} required={required}
       value={form[name]} onChange={(e) => setForm({ ...form, [name]: e.target.value })} />
   )
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
     const list = (v: string) => v.split(',').map((x) => x.trim()).filter(Boolean)
-    const payload: Record<string, any> = { request_type: requestType, roles: list(form.roles), roles_to_remove: list(form.roles_to_remove) }
-    for (const k of ['account_id', 'first_name', 'last_name', 'email', 'department', 'job_title', 'manager', 'start_date', 'justification'] as const) {
+    const payload: Record<string, string | string[]> = {
+      request_type: requestType,
+      roles: requestType === 'leaver' ? [] : list(form.roles),
+      roles_to_remove: requestType === 'mover' ? list(form.roles_to_remove) : [],
+    }
+    const fields: (keyof typeof EMPTY_FORM)[] = ['account_id', 'justification']
+    if (requestType === 'joiner') fields.push('first_name', 'last_name', 'email', 'start_date')
+    if (requestType === 'joiner' || requestType === 'mover') fields.push('department', 'job_title', 'manager')
+    for (const k of fields) {
       if (form[k].trim()) payload[k] = form[k].trim()
     }
     create.mutate(payload)
@@ -353,7 +360,7 @@ function NewRequestForm({ onCreated, onClose }: { onCreated: (id: string) => voi
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <form className="bg-white dark:bg-gray-900 rounded-xl p-6 w-full max-w-lg space-y-3" onSubmit={submit}>
+      <form className="bg-white dark:bg-gray-900 rounded-xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto space-y-3" onSubmit={submit}>
         <h2 className="text-lg font-semibold">{t('pages.workflows.createRequest')}</h2>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(TYPE_LABELS) as RequestType[]).map((type) => (

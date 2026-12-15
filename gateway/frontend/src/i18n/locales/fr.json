@@ -212,6 +212,9 @@
       "description": "Référence de la gateway : employés, managers et droits par cible",
       "sync": "Synchroniser depuis MidPoint",
       "search": "Nom ou identifiant",
+      "left": "Départs",
+      "readFailed": "Échec de la lecture des identités.",
+      "retry": "Réessayer",
       "allStatuses": "Tous les statuts",
       "active": "Actives",
       "disabled": "Désactivées",
@@ -223,6 +226,7 @@
       "status": {
         "active": "Active",
         "disabled": "Désactivée",
+        "left": "Départ",
         "deleted": "Supprimée"
       }
     },
@@ -564,6 +568,7 @@
       "temporaryPlaceholder": "Mot de passe provisoire (12 caractères, lettres et chiffres)"
     },
     "reconciliation": {
+      "readOnly": "Simulation en lecture seule. Relancez une collecte directe pour corriger cet écart.",
       "critical": "Critique",
       "high": "Élevée",
       "medium": "Moyenne",

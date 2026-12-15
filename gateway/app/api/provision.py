@@ -24,7 +24,7 @@ logger = structlog.get_logger()
 
 
 async def _ensure_provisioning_enabled(session) -> None:
-    if await AuditService(session).get_system_state("provisioning_enabled", "true") == "false":
+    if await AuditService(session).get_system_state("provisioning_enabled", "true") != "true":
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Provisionnement arrete (arret d'urgence)",

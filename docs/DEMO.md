@@ -160,7 +160,7 @@ Les scènes s'enchaînent sans pause : l'analyse de risque, la surveillance et l
 
 **Option : MidPoint en panne (mode dégradé).** `docker compose stop midpoint`, puis faire approuver une demande : elle reste « Approuvée » avec la mention « MidPoint injoignable : exécution reportée ». `docker compose start midpoint` : dans les 5 minutes qui suivent son retour, la gateway l'exécute d'elle-même.
 
-**Option : réconciliation.** En `admin` : **Réconciliation**. Les 17 écarts plantés sont déjà là (préparés par `demo_setup.sh`), dont 3 comptes orphelins. Pour la relancer devant le public, importer le fichier `datasets/synthetic/target_accounts.json` du dépôt comme instantané, puis lancer.
+**Option : réconciliation.** En `admin` : **Réconciliation**. Les 17 écarts plantés sont déjà là (préparés par `demo_setup.sh`), dont 3 comptes orphelins. Pour la relancer devant le public, importer le fichier `datasets/synthetic/target_accounts.json` du dépôt comme instantané, puis lancer. Les écarts d'un instantané sont une simulation : ils se consultent et s'ignorent, mais toute correction sur une cible demande une collecte directe.
 
 **IA locale** : pour faire tourner le modèle sur la machine hôte (Ollama, GPU local) et enregistrer une démo 100 % locale, voir [IA_LOCALE.md](IA_LOCALE.md). La démo live reste sur Groq.
 
@@ -191,7 +191,7 @@ Après des répétitions, pour retrouver l'état de départ avant de présenter 
 Le script affiche d'abord ce qu'il va supprimer, puis demande confirmation :
 
 1. les demandes créées pendant les essais (tout ce qui ne vient pas du jeu synthétique), avec leurs circuits d'approbation et leurs analyses de risque ;
-2. les comptes que ces demandes ont créés ou modifiés dans les systèmes cibles : MidPoint (ce qui retire aussi le compte OpenLDAP), Odoo, Keycloak et l'intranet. Une cible arrêtée est signalée puis ignorée ;
+2. les comptes créés par une arrivée d'essai dans les systèmes cibles : MidPoint (ce qui retire aussi le compte OpenLDAP), Odoo, Keycloak et l'intranet. Un compte qui existait déjà (droit ponctuel, mutation ou départ sur une personne du jeu) n'est jamais supprimé : le script le liste à part. Une cible arrêtée est signalée puis ignorée ;
 3. leurs vecteurs dans Qdrant (demandes similaires).
 
 Il recharge ensuite le jeu synthétique, puis refait la réconciliation et la surveillance de démonstration, comme `demo_setup.sh`. Les mêmes scènes (par exemple l'arrivée d'Élodie Durand) peuvent alors être rejouées.

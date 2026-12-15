@@ -24,6 +24,8 @@ from typing import Any, Dict, List, Literal, Optional
 import structlog
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
+
+from app.services.entitlements import QUALIFIED_SQL
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.llm_client import LLMClient, LLMError, LLMInvalidOutput
@@ -113,7 +115,7 @@ async def gather_facts(session: AsyncSession, operation: Dict[str, Any]) -> Dict
     current_ents: set = set()
     if identity is not None:
         current_ents = {r[0] for r in (await session.execute(text(
-            "SELECT entitlement FROM identity_entitlements WHERE identity_id = :i"), {"i": identity.id})).all()}
+            f"SELECT {QUALIFIED_SQL} FROM identity_entitlements e WHERE e.identity_id = :i"), {"i": identity.id})).all()}
 
     # Separation des taches : regles actives violees apres attribution (IA-04, deterministe)
     after = current_ents | requested_ents
@@ -135,11 +137,11 @@ async def gather_facts(session: AsyncSession, operation: Dict[str, Any]) -> Dict
         for role in requested:
             holders = 0
             if peer_ids and role["entitlements"]:
-                holders = (await session.execute(text("""
+                holders = (await session.execute(text(f"""
                     SELECT count(*) FROM (
-                        SELECT identity_id FROM identity_entitlements
-                        WHERE identity_id = ANY(:ids) AND entitlement = ANY(:ents)
-                        GROUP BY identity_id HAVING count(DISTINCT entitlement) = :n
+                        SELECT identity_id FROM identity_entitlements e
+                        WHERE identity_id = ANY(:ids) AND {QUALIFIED_SQL} = ANY(:ents)
+                        GROUP BY identity_id HAVING count(DISTINCT {QUALIFIED_SQL}) = :n
                     ) t
                 """), {"ids": peer_ids, "ents": role["entitlements"], "n": len(set(role["entitlements"]))})).scalar()
             peers["roles"][role["role"]] = {"holders": holders,

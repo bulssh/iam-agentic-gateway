@@ -357,6 +357,7 @@ export interface ReconciliationJob {
 }
 
 export interface Discrepancy {
+  source: 'snapshot' | 'live'
   id: string
   job_id: string
   target_system: string

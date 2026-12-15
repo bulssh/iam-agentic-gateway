@@ -9,8 +9,8 @@ MidPoint, a partir des droits des roles metier (prefixes « odoo: », « keycloa
 - Keycloak : utilisateur du realm KEYCLOAK_REALM, droits = roles de realm du meme nom.
 - Intranet : ligne de la table users, droits = table permissions / user_permissions.
 
-Un systeme injoignable (profil leger, service arrete) est signale dans le resultat sans faire
-echouer la demande. Un refus d'un systeme joignable fait echouer la demande : les etapes deja
+Pour un départ, une cible requise non vérifiée bloque la clôture. Les autres types de
+demande signalent une cible injoignable dans le résultat sans faire échouer la demande. Un refus d'un systeme joignable fait echouer la demande : les etapes deja
 faites font alors l’objet d’une tentative d’annulation (PRV-05, voir request_service.midpoint_executor).
 """
 from __future__ import annotations
@@ -23,6 +23,7 @@ import httpx
 import structlog
 
 from app.core.config import settings
+from app.services.write_guard import require_writes
 
 logger = structlog.get_logger()
 
@@ -292,21 +293,77 @@ class TargetError(RuntimeError):
         self.system = system
 
 
+class LeaverIncomplete(TargetError):
+    """Les désactivations réussies sont conservées et vérifiées au prochain passage."""
+
+    def __init__(self, report: Dict[str, str]):
+        self.report = report
+        super().__init__("depart", "Désactivation non confirmée : " + ", ".join(
+            system for system, status in report.items() if status.startswith("à vérifier")))
+
+
+async def leaver_targets(account: str) -> Dict[str, AppTarget]:
+    available = default_targets()
+    if settings.LEAVER_PROFILE == "full":
+        return available
+    # Profil léger : Odoo et Keycloak ne sont pas lancés, seul l'intranet est requis.
+    return {name: target for name, target in available.items() if name == "intranet"}
+
+
+async def _deactivate(account, targets, guard):
+    report = {}
+    incomplete = False
+    for system, target in targets.items():
+        try:
+            state = await target.find(account)
+            if state is None:
+                report[system] = "compte absent"
+                continue
+            if state.get("active") is False:
+                report[system] = "déjà désactivé"
+                continue
+            if state.get("active") is not True:
+                raise RuntimeError("État inconnu")
+            await guard()
+            if await target.set_active(account, False) is False:
+                raise RuntimeError("Refus de la cible")
+            after = await target.find(account)
+            if not after or after.get("active") is not False or after.get("id") != state.get("id"):
+                raise RuntimeError("Relecture non concluante")
+            report[system] = "compte desactive"
+        except Exception as exc:
+            logger.warning("Départ incomplet", system=system, reason=type(exc).__name__)
+            report[system] = f"à vérifier ({type(exc).__name__})"
+            incomplete = True
+    if incomplete:
+        raise LeaverIncomplete(report)
+    return report
+
+
 async def propagate(request_type: str, account: str, person: Dict[str, Any], granted: Iterable[str],
                     revoked: Iterable[str] = (), targets: Optional[Dict[str, AppTarget]] = None,
                     undo: Optional[Undo] = None) -> Dict[str, str]:
     """Applique la demande aux applications ; renvoie l'etat par systeme (lisible dans la console).
 
-    Chaque etape reussie ajoute a `undo` de quoi la defaire. Un systeme injoignable des le premier
+    Un départ ne réactive jamais un compte. Pour les autres demandes, chaque succès est compensable. Un systeme injoignable des le premier
     appel est ignore (« non raccorde ») ; un refus d'un systeme joignable leve TargetError.
     """
+    live = targets is None
+
+    async def guard():
+        if live:
+            await require_writes()
+
+    if request_type == "leaver":
+        return await _deactivate(account, await leaver_targets(account) if live else targets, guard)
+
     targets = targets if targets is not None else default_targets()
     undo = undo if undo is not None else []
     to_grant, to_revoke = rights_by_system(granted), rights_by_system(revoked)
     report: Dict[str, str] = {}
     for system, target in targets.items():
         rights, removed = to_grant.get(system, set()), to_revoke.get(system, set())
-        if request_type != "leaver" and not rights and not removed:
+        if not rights and not removed:
             continue
         try:
             account_state = await target.find(account)
@@ -317,25 +374,22 @@ async def propagate(request_type: str, account: str, person: Dict[str, Any], gra
         except Exception as exc:
             raise TargetError(system, (str(exc).splitlines() or [""])[0][:300]) from exc
         try:
-            if request_type == "leaver":
-                if account_state and account_state.get("active", True):
-                    await target.set_active(account, False)
-                    undo.append((f"{system} : réactivation du compte", lambda t=target: t.set_active(account, True)))
-                    report[system] = "compte desactive"
-                continue
             steps = []
             before: Set[str] = set()
             if rights and not account_state:
+                await guard()
                 await target.create(account, person)
                 undo.append((f"{system} : suppression du compte", lambda t=target: t.delete(account)))
                 steps.append("compte cree")
             else:
                 before = await target.current_rights(account) if account_state else set()
                 if rights and account_state and not account_state.get("active", True):
+                    await guard()
                     await target.set_active(account, True)
                     undo.append((f"{system} : désactivation du compte", lambda t=target: t.set_active(account, False)))
                     steps.append("compte reactive")
             if rights:
+                await guard()
                 await target.grant(account, rights)
                 new = rights - before
                 if new and account_state:
@@ -343,6 +397,7 @@ async def propagate(request_type: str, account: str, person: Dict[str, Any], gra
                                  lambda t=target, r=new: t.revoke(account, r)))
                 steps.append("droits : " + ", ".join(sorted(rights)))
             if removed and (account_state or rights):
+                await guard()
                 await target.revoke(account, removed)
                 held = removed & before
                 if held:
