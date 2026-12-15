@@ -448,3 +448,47 @@ async def test_E05_echec_stocke_sans_vider_le_miroir(database, monkeypatch):
         assert (await service.execute(doc["id"]))["status"] == "SUCCESS"
         assert (await IdentityService(s).get(name))["status"] == "disabled"
         assert await IdentityService(s).entitlements(name) == []
+
+
+@pytest.mark.asyncio
+async def test_depart_absent_de_midpoint_et_ldap_cloture_en_succes(database, monkeypatch):
+    """Recette 15/12 : l'executeur renvoyait midpoint sous forme de texte et la demande restait IN_PROGRESS."""
+    from uuid import uuid4
+    from sqlalchemy import text
+    from sqlalchemy.ext.asyncio import AsyncSession
+    from app.services.request_service import RequestService
+    from app.services.audit_service import AuditService
+
+    tag = uuid4().hex[:12]
+    name, manager = "abs" + tag, "mg" + tag
+    monkeypatch.setattr(AuditService, "get_system_state", AsyncMock(return_value="true"))
+
+    class AbsentMidPoint:
+        async def is_available(self):
+            return True
+
+        async def user_exists(self, account):
+            return False
+
+    target = AsyncMock()
+    target.find.return_value = None
+
+    async def lookup(account):
+        return False
+
+    async def executor(op):
+        async def prop(request_type, account, person, granted, revoked=(), undo=None):
+            return await propagate(request_type, account, person, granted, revoked,
+                                   targets={"intranet": target}, undo=undo)
+        return await midpoint_executor(op, service=AbsentMidPoint(), propagate=prop, ldap_lookup=lookup)
+
+    async with AsyncSession(database) as s:
+        await s.execute(text("INSERT INTO identities(username) VALUES (:m)"), {"m": manager})
+        await s.execute(text("INSERT INTO identities(username, manager_id) "
+                             "SELECT :n, id FROM identities WHERE username = :m"), {"n": name, "m": manager})
+        service = RequestService(s, executor)
+        doc = await service.create(AccessRequest(request_type="leaver", account_id=name), "op")
+        result = await service.decide(doc["workflow"]["id"], {"username": "rh", "roles": ["hr"]}, True, None)
+        assert result["status"] == "SUCCESS"
+        assert result["execution_result"]["targets"]["midpoint"] == "compte absent (MidPoint et OpenLDAP)"
+        assert (await IdentityService(s).get(name))["status"] == "disabled"
