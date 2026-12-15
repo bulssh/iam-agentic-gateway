@@ -8,6 +8,7 @@ MidPoint est l'orchestrateur central IAM qui gère:
 - Le provisioning vers les systèmes cibles
 """
 from typing import Optional, List
+from app.api.write_guard import check_provisioning
 from fastapi import APIRouter, HTTPException, Depends, Query
 from pydantic import BaseModel
 import structlog
@@ -94,7 +95,7 @@ async def get_user(
         raise HTTPException(status_code=500, detail=f"Erreur MidPoint: {str(e)}")
 
 
-@router.post("/users")
+@router.post("/users", dependencies=[Depends(check_provisioning)])
 async def create_user(
     user: UserCreate,
     _: dict = Depends(require_permission(Permission.IDENTITIES_WRITE))
@@ -128,7 +129,7 @@ async def create_user(
         raise HTTPException(status_code=500, detail=f"Erreur création: {str(e)}")
 
 
-@router.put("/users/{user_id}")
+@router.put("/users/{user_id}", dependencies=[Depends(check_provisioning)])
 async def update_user(
     user_id: str,
     user: UserUpdate,
@@ -154,7 +155,7 @@ async def update_user(
         raise HTTPException(status_code=500, detail=f"Erreur mise à jour: {str(e)}")
 
 
-@router.delete("/users/{user_id}")
+@router.delete("/users/{user_id}", dependencies=[Depends(check_provisioning)])
 async def delete_user(
     user_id: str,
     _: dict = Depends(require_permission(Permission.IDENTITIES_WRITE))
@@ -177,7 +178,7 @@ async def delete_user(
         raise HTTPException(status_code=500, detail=f"Erreur suppression: {str(e)}")
 
 
-@router.post("/users/{user_id}/disable")
+@router.post("/users/{user_id}/disable", dependencies=[Depends(check_provisioning)])
 async def disable_user(
     user_id: str,
     _: dict = Depends(require_permission(Permission.IDENTITIES_WRITE))
@@ -197,7 +198,7 @@ async def disable_user(
         raise HTTPException(status_code=500, detail=f"Erreur: {str(e)}")
 
 
-@router.post("/users/{user_id}/enable")
+@router.post("/users/{user_id}/enable", dependencies=[Depends(check_provisioning)])
 async def enable_user(
     user_id: str,
     _: dict = Depends(require_permission(Permission.IDENTITIES_WRITE))
@@ -236,7 +237,7 @@ async def list_roles(
         raise HTTPException(status_code=500, detail=f"Erreur MidPoint: {str(e)}")
 
 
-@router.post("/users/{user_id}/roles/{role_id}")
+@router.post("/users/{user_id}/roles/{role_id}", dependencies=[Depends(check_provisioning)])
 async def assign_role(
     user_id: str,
     role_id: str,
@@ -261,7 +262,7 @@ async def assign_role(
         raise HTTPException(status_code=500, detail=error_msg)
 
 
-@router.delete("/users/{user_id}/roles/{role_id}")
+@router.delete("/users/{user_id}/roles/{role_id}", dependencies=[Depends(check_provisioning)])
 async def remove_role(
     user_id: str,
     role_id: str,

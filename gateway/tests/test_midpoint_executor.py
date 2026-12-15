@@ -58,13 +58,17 @@ async def fake_propagate(request_type, account, person, granted, revoked=(), und
     return {"odoo": "ok"}
 
 
-def run(op, mp, identity=None):
+async def ldap_unreachable(account):
+    raise ConnectionError("annuaire injoignable")
+
+
+def run(op, mp, identity=None, ldap_lookup=ldap_unreachable):
     PROPAGATED.clear()
 
     async def load(username):
         return identity
     return asyncio.run(midpoint_executor(op, service=mp, load_identity=load, role_details=details,
-                                         propagate=fake_propagate))
+                                         propagate=fake_propagate, ldap_lookup=ldap_lookup))
 
 
 def test_arrivee_cree_l_utilisateur_et_les_roles_absents():
@@ -123,16 +127,46 @@ def test_depart_desactive_dans_les_applications():
 
 
 @pytest.mark.parametrize("status", ["left", "disabled"])
-def test_depart_repris_recree_puis_desactive_l_identite_absente(status):
+def test_depart_ne_recree_jamais_une_identite_absente(status):
+    from app.services.target_propagation import LeaverIncomplete
+
     mp = FakeMidPoint()
     account = "paul.leroy"
     identity = {"username": account, "first_name": "Paul", "last_name": "Leroy",
                 "status": status, "roles": ["employe"]}
-    result = run({"request_type": "leaver", "account_id": account, "input_attributes": {}}, mp, identity)
-    assert mp.calls == [("create", account), ("disable", account)]
-    assert mp.assigned == [(account, "employe")]
+    with pytest.raises(LeaverIncomplete) as err:
+        run({"request_type": "leaver", "account_id": account, "input_attributes": {}}, mp, identity)
+    assert mp.calls == [] and mp.assigned == []
     assert PROPAGATED == [("leaver", account, [], [])]
-    assert result["midpoint"]["success"] is True
+    assert "non vérifié" in err.value.report["midpoint"]
+
+
+def _absent_leaver(in_ldap):
+    async def lookup(account):
+        return in_ldap
+    mp = FakeMidPoint()
+    identity = {"username": "paul.leroy", "first_name": "Paul", "last_name": "Leroy",
+                "status": "active", "roles": ["employe"]}
+    return mp, lambda: run({"request_type": "leaver", "account_id": "paul.leroy", "input_attributes": {}},
+                           mp, identity, ldap_lookup=lookup)
+
+
+def test_depart_absent_de_midpoint_et_de_l_annuaire_reussit_sans_rien_recreer():
+    mp, go = _absent_leaver(False)
+    result = go()
+    assert mp.calls == [] and mp.assigned == []
+    assert result["midpoint"] == "compte absent (MidPoint et OpenLDAP)"
+    assert PROPAGATED == [("leaver", "paul.leroy", [], [])]
+
+
+def test_depart_absent_de_midpoint_mais_present_dans_l_annuaire_reste_a_verifier():
+    from app.services.target_propagation import LeaverIncomplete
+
+    mp, go = _absent_leaver(True)
+    with pytest.raises(LeaverIncomplete) as err:
+        go()
+    assert mp.calls == []
+    assert "présent" in err.value.report["midpoint"]
 
 
 def test_echec_d_une_cible_defait_midpoint():

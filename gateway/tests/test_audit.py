@@ -209,6 +209,10 @@ def test_export_csv_pour_un_auditeur(client):
     assert rows[0][:4] == ["seq", "created_at", "event_type", "action"] and "entry_hash" in rows[0]
     assert len(rows) == 2 and r.headers["X-Exported-Rows"] == "1"
     assert rows[1][rows[0].index("actor")].startswith("'=")  # pas de formule executable dans un tableur
+    prev, digest = run(_sql("SELECT prev_hash, entry_hash FROM audit_logs WHERE action = :action",
+                            {"action": action}))[0]
+    assert rows[1][rows[0].index("entry_hash")] == digest and len(digest) == 64
+    assert rows[1][rows[0].index("prev_hash")] == (prev or "")
     # l'export est lui-meme trace
     assert run(_sql("SELECT actor FROM audit_logs WHERE action = 'audit_exported' ORDER BY seq DESC LIMIT 1")) == [("lecteur",)]
     assert client.post("/api/v1/admin/audit/export", json={}).status_code == 401

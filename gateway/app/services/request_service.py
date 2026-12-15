@@ -13,6 +13,7 @@ import json
 import re
 import unicodedata
 import uuid
+from datetime import date, datetime
 from typing import Any, Awaitable, Callable, Dict, List, Optional
 
 import structlog
@@ -21,6 +22,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.request_context import current_request_id
+from app.services.write_guard import require_writes, writes_enabled
 
 from app.services.audit_service import ActorType, AuditService, Category
 from app.services.identity_service import IdentityService
@@ -59,6 +61,15 @@ class AccessRequest(BaseModel):
     @model_validator(mode="after")
     def check_by_type(self):
         t = self.request_type
+        if self.start_date is not None:
+            if date.fromisoformat(self.start_date).isoformat() != self.start_date:
+                raise ValueError("Format requis : AAAA-MM-JJ")
+        if t != RequestType.MOVER and self.roles_to_remove:
+            raise ValueError("Le retrait de rôles est réservé aux mutations")
+        if t == RequestType.LEAVER and self.roles:
+            raise ValueError("Une demande de départ ne peut pas attribuer de rôles")
+        if set(self.roles).intersection(self.roles_to_remove):
+            raise ValueError("Un rôle ne peut pas être ajouté et retiré simultanément")
         if t == RequestType.JOINER:
             missing = [f for f in ("first_name", "last_name", "department", "job_title", "manager") if not getattr(self, f)]
             if missing:
@@ -80,7 +91,11 @@ def suggest_account_id(first_name: str, last_name: str) -> str:
     def clean(value: str) -> str:
         value = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
         return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
-    return f"{clean(first_name)}.{clean(last_name)}"[:63]
+    first, last = clean(first_name), clean(last_name)
+    login = f"{first}.{last}"[:63]
+    if not first or not last or not re.fullmatch(ACCOUNT_ID_PATTERN, login) or login.endswith("."):
+        raise WorkflowError("Indiquez un identifiant de compte valide", 422)
+    return login
 
 
 # Executeur : appele apres la derniere approbation. Remplacable dans les tests.
@@ -139,10 +154,11 @@ class ExecutionRolledBack(RuntimeError):
         self.undone, self.not_undone = undone, not_undone
 
 
-async def _rollback(undo: List[tuple]) -> tuple:
+async def _rollback(undo: List[tuple], guard) -> tuple:
     undone, not_undone = [], []
     for label, action in reversed(undo):
         try:
+            await guard()
             if await action() is False:
                 raise RuntimeError("La cible a refusé l'annulation")
             undone.append(label)
@@ -152,13 +168,37 @@ async def _rollback(undo: List[tuple]) -> tuple:
     return undone, not_undone
 
 
+async def _ldap_account_exists(account_id: str) -> bool:
+    """Recherche exacte par uid dans OpenLDAP ; une erreur remonte (état inconnu)."""
+    from app.connectors.ldap_connector import LDAPConnector
+
+    ldap = LDAPConnector()
+
+    def search() -> bool:
+        conn = ldap._get_connection()
+        try:
+            return ldap_find(conn) is not None
+        finally:
+            conn.unbind()
+
+    def ldap_find(conn):
+        from ldap3 import SUBTREE
+        from ldap3.utils.conv import escape_filter_chars
+        conn.search(search_base=ldap.users_ou, search_filter=f"(uid={escape_filter_chars(account_id)})",
+                    search_scope=SUBTREE, attributes=["uid"])
+        return conn.entries[0] if conn.entries else None
+
+    import asyncio
+    return await asyncio.to_thread(search)
+
+
 async def midpoint_executor(operation: Dict[str, Any], service=None, load_identity=None,
-                            role_details=None, propagate=None) -> Dict[str, Any]:
+                            role_details=None, propagate=None, ldap_lookup=None) -> Dict[str, Any]:
     """Execute l'operation approuvee : MidPoint (identite, annuaire LDAP) puis applications.
 
     Chaque role metier est ecrit dans MidPoint avec une inducement vers la ressource OpenLDAP
     (compte et groupes « ldap:* » du role) : l'affecter cree le compte LDAP. Une identite absente
-    de MidPoint y est creee depuis le miroir avant un droit ponctuel, une mutation ou un depart ;
+    de MidPoint y est créée depuis le miroir avant un droit ponctuel ou une mutation. Un départ ne recrée rien ;
     une arrivee deja presente (relance apres un echec partiel) n'est pas recreee.
     Odoo, Keycloak et l'intranet sont ensuite alimentes par la gateway (target_propagation).
 
@@ -170,7 +210,14 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
     from app.services import target_propagation
     from app.services.midpoint_provision_service import get_midpoint_provision_service
 
+    live = service is None
+
+    async def guard():
+        if live:
+            await require_writes()
+
     load_identity = load_identity or _load_identity
+    ldap_lookup = ldap_lookup or _ldap_account_exists
     role_details = role_details or _role_details
     propagate = propagate or target_propagation.propagate
     data = operation["input_attributes"]
@@ -179,7 +226,7 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
         k: v for k, v in {
             "firstname": data.get("first_name"), "lastname": data.get("last_name"),
             "email": data.get("email"), "department": data.get("department"),
-            "title": data.get("job_title"), "manager": data.get("manager"),
+            "title": data.get("job_title"), "manager": data.get("new_manager") or data.get("manager"),
         }.items() if v
     }
     try:
@@ -212,6 +259,7 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
     details = await role_details(sorted(set(requested) | set(removed_roles) | set(held)))
 
     async def mp(op_type, attrs=None) -> Dict[str, Any]:
+        await guard()
         result = await service.execute(ProvisioningRequest(
             operation=op_type, target_systems=[], account_id=account_id, attributes=attrs or {}))
         # Un refus de MidPoint (compte LDAP introuvable, objet supprime...) arrive en success = False,
@@ -227,8 +275,10 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
         for role in roles:
             info = details.get(role) or {}
             ldap_groups = [e.split(":", 1)[1] for e in info.get("entitlements", []) if e.startswith("ldap:")]
+            await guard()
             await service.ensure_role(role, info.get("description") or f"Role metier {role}",
                                       ldap_groups=ldap_groups)
+            await guard()
             if await service.assign_role(account_id, role):
                 undo.append((f"MidPoint : retrait du rôle {role}", lambda r=role: service.remove_role(account_id, r)))
                 done.append(role)
@@ -249,6 +299,30 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
                                                 undo=undo)
             return output
 
+        if request_type == RequestType.LEAVER:
+            if not exists:
+                # L'absence de l'objet MidPoint ne prouve pas l'absence de son compte LDAP :
+                # l'annuaire est relu directement. Absent des deux : rien à désactiver côté MidPoint.
+                try:
+                    in_ldap = await ldap_lookup(account_id)
+                except Exception:
+                    in_ldap = None
+                complete = True
+                try:
+                    report = await propagate("leaver", account_id, person, [], undo=undo)
+                except target_propagation.LeaverIncomplete as exc:
+                    report, complete = exc.report, False
+                if in_ldap is False:
+                    if not complete:
+                        raise target_propagation.LeaverIncomplete(
+                            {"midpoint": "compte absent (MidPoint et OpenLDAP)", **report})
+                    return {"midpoint": "compte absent (MidPoint et OpenLDAP)", "targets": report}
+                raise target_propagation.LeaverIncomplete(
+                    {"midpoint": "à vérifier (objet MidPoint absent, compte OpenLDAP "
+                                 + ("présent)" if in_ldap else "non vérifié)"), **report})
+            result = await mp(OperationType.DISABLE, attributes)
+            return {"midpoint": result, "targets": await propagate("leaver", account_id, person, [], undo=undo)}
+
         if not exists:
             if not identity:
                 raise RuntimeError(f"Identite inconnue du miroir et de MidPoint : {account_id}")
@@ -261,8 +335,7 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
             undo.append(("MidPoint : suppression de l’utilisateur", lambda: mp(OperationType.DELETE)))
             kept = [r for r in held if r not in removed_roles]
             await assign(kept)
-            if request_type != RequestType.LEAVER:
-                granted_roles = kept + [r for r in requested if r not in kept]
+            granted_roles = kept + [r for r in requested if r not in kept]
 
         if request_type == RequestType.ACCESS:
             output = {"assigned_roles": await assign(requested)}
@@ -270,15 +343,12 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
                                                 _entitlements(details, granted_roles), undo=undo)
             return output
 
-        if request_type == RequestType.LEAVER:
-            result = await mp(OperationType.DISABLE, attributes)
-            undo.append(("MidPoint : réactivation de l’utilisateur", lambda: mp(OperationType.ENABLE)))
-            return {"midpoint": result, "targets": await propagate("leaver", account_id, person, [], undo=undo)}
-
         result = await mp(OperationType.UPDATE, attributes)
         await assign(requested)
         for role in removed_roles:
-            await service.remove_role(account_id, role)
+            await guard()
+            if await service.remove_role(account_id, role) is False:
+                raise RuntimeError(f"Retrait de rôle non confirmé : {role}")
             undo.append((f"MidPoint : réattribution du rôle {role}", lambda r=role: service.assign_role(account_id, r)))
         remaining = [r for r in held if r not in removed_roles] + requested
         still = set(_entitlements(details, remaining))
@@ -286,8 +356,10 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
         return {"midpoint": result,
                 "targets": await propagate("mover", account_id, person, _entitlements(details, granted_roles),
                                            revoked, undo=undo)}
+    except target_propagation.LeaverIncomplete:
+        raise
     except Exception as exc:
-        undone, not_undone = await _rollback(undo)
+        undone, not_undone = await _rollback(undo, guard)
         raise ExecutionRolledBack(str(exc)[:300], undone, not_undone) from exc
 
 
@@ -304,7 +376,10 @@ class RequestService:
         request_id: Optional[str] = None,
         actor_type: ActorType = ActorType.HUMAN,
         on_behalf_of: Optional[str] = None,
+        *,
+        pending_events: Optional[List[Dict[str, Any]]] = None,
     ) -> Dict[str, Any]:
+        """Si pending_events est fourni, l'appelant possède la transaction et publie après commit."""
         data = request.model_dump(mode="json", exclude_none=True)
         if request.request_type == RequestType.JOINER:
             data.update(await self._joiner_attributes(data))
@@ -337,16 +412,18 @@ class RequestService:
             operation_id=operation_id, request_type=request.request_type, requested_by=requested_by,
             request_id=request_id, request_data=data, commit=False,
         )
-        await self.session.commit()
-        logger.info("Demande creee", operation_id=operation_id, request_type=request.request_type.value,
-                    account_id=account_id, by=requested_by, request_id=request_id)
-        await AuditService(self.session).record(
-            Category.WORKFLOW, f"request_{request.request_type.value}_created", actor=requested_by,
+        event = dict(
+            category=Category.WORKFLOW, action=f"request_{request.request_type.value}_created", actor=requested_by,
             actor_type=actor_type, on_behalf_of=on_behalf_of, status="pending",
             operation_id=operation_id, account_id=account_id,
             details={k: v for k, v in data.items() if k in ("roles", "roles_to_remove", "department", "job_title",
                                                             "manager", "new_manager", "justification")},
         )
+        if pending_events is None:
+            await self.session.commit()
+            await AuditService(self.session).record(**event)
+        else:
+            pending_events.append(event)
         return await self.get(operation_id)
 
     async def _joiner_attributes(self, data: Dict[str, Any]) -> Dict[str, Any]:
@@ -371,7 +448,7 @@ class RequestService:
         attrs = targets["attributes"].pop("identity", {})
         out: Dict[str, Any] = {"target_attributes": targets["attributes"]}
         if not data.get("account_id") and attrs.get("login"):
-            if re.match(ACCOUNT_ID_PATTERN, attrs["login"]):
+            if re.fullmatch(ACCOUNT_ID_PATTERN, attrs["login"]):
                 out["account_id"] = attrs["login"]
             else:
                 targets["errors"].append({"target_system": "identity", "attribute": "login",
@@ -385,10 +462,14 @@ class RequestService:
         return out
 
     async def _ensure_no_pending(self, account_id: str) -> None:
+        await self.session.execute(text(
+            "SELECT pg_advisory_xact_lock(hashtextextended(:account, 0))"
+        ), {"account": account_id})
         existing = (await self.session.execute(
             text("""
                 SELECT 1 FROM provisioning_operations
-                WHERE account_id = :a AND status = 'AWAITING_APPROVAL' LIMIT 1
+                WHERE account_id = :a AND completed_at IS NULL AND status IN ('AWAITING_APPROVAL', 'APPROVED', 'IN_PROGRESS')
+                LIMIT 1
             """),
             {"a": account_id},
         )).first()
@@ -498,13 +579,27 @@ class RequestService:
         if operation is None:
             raise WorkflowError("Demande introuvable", 404)
         if operation["status"] not in ("APPROVED", "FAILED", "ROLLED_BACK"):
-            raise WorkflowError(f"Execution impossible au statut {operation['status']}")
+            raise WorkflowError(f"Execution impossible au statut {operation['status']}", 409)
         if not operation["workflow"] or operation["workflow"]["status"] != "approved":
             raise WorkflowError("La demande n'a pas ete approuvee", 403)
-        if await AuditService(self.session).get_system_state("provisioning_enabled", "true") == "false":
+        if not await writes_enabled(self.session):
             raise WorkflowError("Provisionnement arrete (arret d'urgence) : execution a relancer a la reprise", 503)
 
-        await self._set_status(operation_id, "IN_PROGRESS")
+        # Compare aussi la version observée : un échec rapide peut rendre le même statut.
+        claimed = (await self.session.execute(text("""
+            UPDATE provisioning_operations o
+            SET status = 'IN_PROGRESS', updated_at = clock_timestamp(), error_message = NULL
+            WHERE o.id = CAST(:id AS uuid) AND o.status = CAST(:seen AS operationstatus)
+              AND o.updated_at IS NOT DISTINCT FROM :version
+              AND EXISTS (SELECT 1 FROM workflow_instances w
+                          WHERE w.operation_id = o.id AND w.status = 'approved')
+            RETURNING o.id
+        """), {"id": operation_id, "seen": operation["status"],
+               "version": datetime.fromisoformat(operation["updated_at"]) if operation["updated_at"] else None}
+        )).scalar_one_or_none()
+        if claimed is None:
+            await self.session.rollback()
+            raise WorkflowError("La demande a changé ou est déjà prise en charge", 409)
         await self.session.commit()
         try:
             result = await self.executor(operation)
@@ -522,14 +617,16 @@ class RequestService:
             rolled_back = isinstance(exc, ExecutionRolledBack)
             logger.error("Execution en echec", operation_id=operation_id, error=str(exc))
             error = str(exc) if rolled_back else str(exc)[:1000]
-            await self._set_status(operation_id, "ROLLED_BACK" if rolled_back else "FAILED", error=error)
+            report = getattr(exc, "report", None)
+            await self._set_status(operation_id, "ROLLED_BACK" if rolled_back else "FAILED", error=error,
+                                   result={"targets": report} if report is not None else None)
             await self.session.commit()
             await AuditService(self.session).record(
                 Category.PROVISION,
                 f"{operation['request_type']}_execution_" + ("rolled_back" if rolled_back else "failed"),
                 actor="gateway", actor_type=ActorType.SYSTEM, severity="ERROR", status="failed",
                 operation_id=operation_id, account_id=operation["account_id"], target_system="MIDPOINT",
-                details={"error": str(exc)[:500], "undone": getattr(exc, "undone", None),
+                details={"targets": report, "error": str(exc)[:500], "undone": getattr(exc, "undone", None),
                          "not_undone": getattr(exc, "not_undone", None)},
             )
             return await self.get(operation_id)
@@ -588,7 +685,7 @@ async def replay_deferred_executions() -> List[str]:
     from app.core.database import async_session
 
     async with async_session() as session:
-        if await AuditService(session).get_system_state("provisioning_enabled", "true") == "false":
+        if not await writes_enabled(session):
             return []
         rows = (await session.execute(text("""
             SELECT o.id FROM provisioning_operations o
@@ -598,7 +695,14 @@ async def replay_deferred_executions() -> List[str]:
     done = []
     for row in rows:
         async with async_session() as session:
-            result = await RequestService(session).execute(str(row.id))
+            try:
+                result = await RequestService(session).execute(str(row.id))
+            except WorkflowError as exc:
+                if exc.status_code == 409:
+                    continue
+                if exc.status_code == 503:
+                    break
+                raise
         if result and result["status"] == "APPROVED":
             break
         done.append(str(row.id))
@@ -635,7 +739,11 @@ async def purge_leavers(session: AsyncSession, deleter: Optional[Deleter] = None
     deleted = []
     for username in await identities.due_for_deletion():
         try:
-            await deleter(username)
+            if not await writes_enabled(session):
+                break
+            result = await deleter(username)
+            if result is False or (isinstance(result, dict) and result.get("success") is False):
+                raise RuntimeError("Suppression refusée par la cible")
         except Exception as exc:
             logger.error("Suppression d'un depart en echec", username=username, error=str(exc))
             continue

@@ -41,7 +41,7 @@ async def create_request(
 @router.get("/")
 async def list_requests(
     mine: bool = False,
-    status: Optional[str] = Query(default=None, pattern="^[A-Z_]+$"),
+    status: Optional[str] = Query(default=None, pattern="^(PENDING|IN_PROGRESS|SUCCESS|FAILED|AWAITING_APPROVAL|APPROVED|REJECTED|ROLLED_BACK)$"),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
     current_user: dict = Depends(require_permission(Permission.WORKFLOW_READ)),

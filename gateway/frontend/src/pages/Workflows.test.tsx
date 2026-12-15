@@ -65,6 +65,22 @@ describe('Demandes et approbations', () => {
     })
   })
 
+  it('écarte les champs de l’arrivée quand la demande devient un départ', async () => {
+    vi.mocked(createAccessRequest).mockClear().mockResolvedValue(demande)
+    const { utilisateur } = renderPage(<Workflows />, { permissions: ['workflow:open'] })
+    await utilisateur.click(screen.getByRole('button', { name: 'Nouvelle demande' }))
+    await utilisateur.click(screen.getByRole('button', { name: /^Arrivée$/ }))
+    await utilisateur.type(screen.getByPlaceholderText(/Pr.nom/), 'Élodie')
+    await utilisateur.type(screen.getByPlaceholderText(/R.les/), 'finance')
+    await utilisateur.click(screen.getByRole('button', { name: /^Départ$/ }))
+    await utilisateur.type(screen.getByPlaceholderText(/Identifiant du compte/), 'alice')
+    await utilisateur.click(screen.getByRole('button', { name: 'Envoyer la demande' }))
+    await waitFor(() => expect(createAccessRequest).toHaveBeenCalledTimes(1))
+    expect(vi.mocked(createAccessRequest).mock.calls[0][0]).toEqual({
+      request_type: 'leaver', account_id: 'alice', roles: [], roles_to_remove: [],
+    })
+  })
+
   it('transmet la décision du manager au circuit sélectionné', async () => {
     const { utilisateur } = renderPage(<Workflows />, {
       username: 'manager-test', roles: ['manager'], permissions: ['workflow:approve'],

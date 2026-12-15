@@ -121,7 +121,7 @@ class WorkflowEngine:
         normalized = []
         for index, level in enumerate(levels, start=1):
             role = level.get("role")
-            if role not in {Role.MANAGER.value, Role.HR.value, Role.ADMIN.value, Role.IAM_ENGINEER.value}:
+            if role not in {Role.MANAGER.value, Role.HR.value, Role.ADMIN.value}:
                 raise WorkflowError(f"Role d'approbation invalide : {role}", 422)
             timeout = int(level.get("timeout_hours", 48))
             if not 1 <= timeout <= 720:
@@ -162,6 +162,9 @@ class WorkflowEngine:
         if config is None:
             raise WorkflowError(f"Aucun circuit actif pour le type {request_type.value}", 422)
         levels = list(config.approval_levels)
+        if request_type == RequestType.LEAVER and not request_data.get("manager") and any(
+                level["role"] == Role.MANAGER.value for level in levels):
+            raise WorkflowError("Un responsable est requis par ce circuit de départ", 422)
         expires_at = datetime.now(timezone.utc) + timedelta(hours=int(levels[0].get("timeout_hours", 48)))
         row = (await self.session.execute(
             text(f"""
@@ -238,6 +241,8 @@ class WorkflowEngine:
         instance = await self.get(instance_id, for_update=True)
         if instance is None:
             raise WorkflowError("Demande introuvable", 404)
+        if instance.get("expires_at") and datetime.fromisoformat(instance["expires_at"]) <= datetime.now(timezone.utc):
+            raise WorkflowError("Délai de décision dépassé", 409)
         if instance["status"] != "pending":
             raise WorkflowError(f"Demande deja close ({instance['status']})")
         if instance["requested_by"] == principal["username"]:
@@ -298,6 +303,8 @@ class WorkflowEngine:
         instance = await self.get(instance_id, for_update=True)
         if instance is None:
             raise WorkflowError("Demande introuvable", 404)
+        if instance.get("expires_at") and datetime.fromisoformat(instance["expires_at"]) <= datetime.now(timezone.utc):
+            raise WorkflowError("Délai de décision dépassé", 409)
         if instance["status"] != "pending":
             raise WorkflowError(f"Demande deja close ({instance['status']})")
         if instance["requested_by"] != principal["username"] and not can_cancel_any:

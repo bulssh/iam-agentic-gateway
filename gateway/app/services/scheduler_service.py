@@ -13,6 +13,8 @@ import structlog
 import asyncio
 import threading
 
+from app.services.write_guard import require_writes
+
 logger = structlog.get_logger()
 
 # ==================== ROLE & GROUP MAPPINGS ====================
@@ -328,6 +330,7 @@ class ScheduledSyncService:
                         "title": emp.get("job_title"),
                     }
 
+                    await require_writes()
                     midpoint_result = await client.create_account(user_data)
 
                     if midpoint_result and midpoint_result.get("status") == "already_exists":
@@ -441,6 +444,7 @@ class ScheduledSyncService:
         # Assign all roles
         for role_name in roles_to_assign:
             try:
+                await require_writes()
                 role_result = await midpoint_client.assign_role_by_name(username, role_name)
                 if role_result:
                     results["roles_assigned"] += 1
@@ -477,6 +481,7 @@ class ScheduledSyncService:
         # Assign all groups
         for group_cn in groups_to_assign:
             try:
+                await require_writes()
                 group_result = await ldap_connector.add_to_group(username, group_cn)
                 if group_result:
                     results["groups_assigned"] += 1
@@ -528,13 +533,16 @@ class ScheduledSyncService:
 
                 try:
                     # Deactivate in MidPoint
+                    await require_writes()
                     await client.disable_account(username)
 
                     # Deactivate in LDAP
+                    await require_writes()
                     await ldap.disable_account(username)
 
                     # Deactivate in Odoo
                     if emp.get("user_id"):
+                        await require_writes()
                         await odoo.disable_account(str(emp["user_id"]))
 
                     results["deactivated"] += 1
@@ -876,8 +884,13 @@ class ScheduledSyncService:
         if job_id not in job_status:
             return False
 
-        # Run the sync in background
-        asyncio.create_task(self._execute_odoo_midpoint_sync(job_id))
+        kind = job_status[job_id].get("type")
+        if kind == "contract_check":
+            asyncio.create_task(self._execute_contract_expiration_check(job_id))
+        elif kind in {"daily", "interval", "cron"}:
+            asyncio.create_task(self._execute_odoo_midpoint_sync(job_id))
+        else:
+            return False
         return True
 
     def _get_next_run(self, job_id: str) -> Optional[str]:

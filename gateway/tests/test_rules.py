@@ -71,15 +71,16 @@ def env():
 
     async def setup():
         async with engine.begin() as conn:
-            await conn.execute(text("TRUNCATE gateway_users, revoked_tokens, workflow_instances, "
+            await conn.execute(text("DELETE FROM system_states WHERE key = 'demo_dataset_sha256'"))
+            await conn.execute(text("TRUNCATE identities, business_roles, sod_rules, provisioning_operations, "
+                                    "gateway_users, revoked_tokens, workflow_instances, "
                                     "approval_decisions CASCADE"))
-            await conn.execute(text("DELETE FROM provisioning_operations"))
             # Regles par defaut de la migration, versions comprises
             await conn.execute(text("DELETE FROM attribute_rule_versions WHERE version > 1"))
             await conn.execute(text("""
                 UPDATE attribute_rules r SET expression = v.expression, priority = v.priority, is_active = true,
                        version = 1 FROM attribute_rule_versions v WHERE v.rule_id = r.id AND v.version = 1"""))
-        await loader.run(ROOT / "datasets" / "synthetic", DB_URL, reset=True)
+        await loader.run(ROOT / "datasets" / "synthetic", DB_URL, reset=False)
         async with AsyncSession(engine) as session:
             await ensure_bootstrap_admin(session)
             users = UserService(session)

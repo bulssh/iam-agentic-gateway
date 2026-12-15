@@ -26,6 +26,7 @@ if [ "$RESET" = true ]; then
     docker compose "${PROFILE_ARGS[@]}" down --remove-orphans
 fi
 
+export LEAVER_PROFILE="${PROFILE_ARGS[1]:-light}"
 echo "Demarrage du profil ${PROFILE_ARGS[1]:-light}..."
 docker compose "${PROFILE_ARGS[@]}" up -d --build --wait --wait-timeout 600 || {
     echo "Certains services ne sont pas prets. Etat :" >&2
@@ -37,13 +38,13 @@ docker compose "${PROFILE_ARGS[@]}" up -d --build --wait --wait-timeout 600 || {
 rotate_midpoint_admin() {
     local url=http://localhost:8080/midpoint new old=5ecr3t code
     new=$(sed -n 's/^MIDPOINT_ADMIN_PASSWORD=//p' .env | tail -1)
-    [ -n "$new" ] || return 0
+    [ -n "$new" ] || { echo "MIDPOINT_ADMIN_PASSWORD absent" >&2; return 1; }
     code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 -u "administrator:${new}" "$url/ws/rest/self" || true)
     [ "$code" = "200" ] && return 0
     code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 -u "administrator:${old}" "$url/ws/rest/self" || true)
     if [ "$code" != "200" ]; then
         echo "  !! MidPoint refuse MIDPOINT_ADMIN_PASSWORD et le mot de passe d'usine : verifier .env" >&2
-        return 0
+        return 1
     fi
     code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 -u "administrator:${old}" -X PATCH \
         -H "Content-Type: application/json" \
@@ -54,13 +55,17 @@ JSON
 )
     case $code in
         200|204|240|250) echo "  Mot de passe d'usine de MidPoint remplace par MIDPOINT_ADMIN_PASSWORD" ;;
-        *) echo "  !! Changement du mot de passe MidPoint refuse (HTTP $code)" >&2 ;;
+        *) echo "  !! Changement du mot de passe MidPoint refuse (HTTP $code)" >&2; return 1 ;;
     esac
 }
-rotate_midpoint_admin
+failed=0
+rotate_midpoint_admin || failed=1
 
 # Structure LDAP, ressource MidPoint, base Odoo, realm Keycloak (voir scripts/init_targets.sh)
-./scripts/init_targets.sh || echo "  !! Raccordement des cibles incomplet : relancer ./scripts/init_targets.sh" >&2
+if ! ./scripts/init_targets.sh; then
+    echo "  !! Raccordement des cibles incomplet : relancer ./scripts/init_targets.sh" >&2
+    failed=1
+fi
 
 check() {
     local name=$1 url=$2 code
@@ -72,7 +77,7 @@ check() {
     done
     case $code in
         200|301|302|303) echo "  OK  $name -> $url" ;;
-        *) echo "  KO  $name -> $url (HTTP $code)" ;;
+        *) echo "  KO  $name -> $url (HTTP $code)" >&2; failed=1 ;;
     esac
 }
 
@@ -89,6 +94,10 @@ fi
 echo ""
 echo "Premiere connexion : compte admin. Sans BOOTSTRAP_ADMIN_PASSWORD, le mot de passe initial est dans :"
 echo "  docker compose logs gateway | grep initial_password"
+if [ "$failed" -ne 0 ]; then
+    echo "Démarrage incomplet : voir les lignes KO ou !! ci-dessus." >&2
+    [ "$SHOW_LOGS" = true ] || exit 1
+fi
 
 if [ "$SHOW_LOGS" = true ]; then
     docker compose logs -f gateway

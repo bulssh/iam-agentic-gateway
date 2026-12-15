@@ -12,7 +12,7 @@ from uuid import UUID
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.core.database import get_session
 from app.core.rbac import Permission
@@ -32,6 +32,11 @@ class ReconciliationRequest(BaseModel):
     target_systems: List[str] = Field(default_factory=lambda: ["ldap", "odoo"])
     # Instantane {systeme: [comptes]} : sinon les connecteurs sont interroges.
     snapshot: Optional[Dict[str, List[Dict[str, Any]]]] = None
+
+    @field_validator("target_systems")
+    @classmethod
+    def unique_systems(cls, systems: List[str]) -> List[str]:
+        return list(dict.fromkeys(s.lower() for s in systems))
 
 
 class ResolveRequest(BaseModel):

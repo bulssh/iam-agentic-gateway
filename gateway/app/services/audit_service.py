@@ -61,7 +61,7 @@ def compute_hash(prev_hash: Optional[str], entry: Dict[str, Any]) -> str:
 
 def _row_to_dict(row) -> Dict[str, Any]:
     return {
-        "id": str(row.id), "seq": row.seq,
+        "id": str(row.id), "seq": row.seq, "prev_hash": row.prev_hash, "entry_hash": row.entry_hash,
         "created_at": row.created_at.isoformat() if row.created_at else None,
         "event_type": row.event_type, "action": row.action, "severity": row.severity, "status": row.status,
         "actor": row.actor, "actor_type": row.actor_type, "on_behalf_of": row.on_behalf_of,

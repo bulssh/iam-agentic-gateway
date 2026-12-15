@@ -212,6 +212,9 @@
       "description": "Gateway reference: employees, managers and entitlements by target",
       "sync": "Sync from MidPoint",
       "search": "Name or account ID",
+      "left": "Departures",
+      "readFailed": "Unable to load identities.",
+      "retry": "Retry",
       "allStatuses": "All statuses",
       "active": "Active",
       "disabled": "Disabled",
@@ -223,6 +226,7 @@
       "status": {
         "active": "Active",
         "disabled": "Disabled",
+        "left": "Left",
         "deleted": "Deleted"
       }
     },
@@ -564,6 +568,7 @@
       "temporaryPlaceholder": "Temporary password (12 characters, letters and numbers)"
     },
     "reconciliation": {
+      "readOnly": "Read-only simulation. Start a live collection to resolve this discrepancy.",
       "critical": "Critical",
       "high": "High",
       "medium": "Medium",

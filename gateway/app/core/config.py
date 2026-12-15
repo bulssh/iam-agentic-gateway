@@ -126,6 +126,8 @@ class Settings(BaseSettings):
     WEBHOOK_TOKEN: str = Field(default="")
 
     # Depart (CU3) : comptes desactives le jour meme, supprimes apres ce delai
+    # Un lancement direct est conservateur tant que le profil léger n'est pas explicite.
+    LEAVER_PROFILE: str = Field(default="full", pattern="^(light|full)$")
     LEAVER_RETENTION_DAYS: int = Field(default=30)
 
     # Reconciliation planifiee (REC-04) : systemes compares chaque nuit, source directe

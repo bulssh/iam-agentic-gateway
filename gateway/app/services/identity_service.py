@@ -15,6 +15,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.services.entitlements import QUALIFIED_SQL, qualified
 from app.services.workflow_engine import RequestType, WorkflowError
 
 logger = structlog.get_logger()
@@ -135,11 +136,23 @@ class IdentityService:
             data["display_name"] = f"{identity['first_name']} {identity['last_name']}"
 
         if data.get("new_manager"):
+            if data["new_manager"] == data["account_id"]:
+                raise WorkflowError("Une identité ne peut pas être son propre responsable", 422)
+            cycle = (await self.session.execute(text("""
+                WITH RECURSIVE chain AS (
+                    SELECT id, manager_id, username FROM identities WHERE username = :manager
+                    UNION
+                    SELECT i.id, i.manager_id, i.username FROM identities i JOIN chain c ON i.id = c.manager_id
+                )
+                SELECT 1 FROM chain WHERE username = :account
+            """), {"account": data["account_id"], "manager": data["new_manager"]})).first()
+            if cycle:
+                raise WorkflowError("Ce changement crée un cycle hiérarchique", 422)
             manager = await self.get(data["new_manager"])
             if manager is None or manager["status"] != "active":
                 raise WorkflowError("Le manager indique n'est pas une identite active", 422)
 
-        if not data.get("manager"):
+        if request_type != RequestType.LEAVER and not data.get("manager"):
             raise WorkflowError("Aucun manager connu pour cette identite : le niveau manager ne peut pas etre attribue", 422)
 
         requested = set(data.get("roles", [])) | set(data.get("roles_to_remove", []))
@@ -202,15 +215,20 @@ class IdentityService:
             for value in role["entitlements"]:
                 system, entitlement = split_entitlement(value)
                 await self.session.execute(
-                    text("""
+                    text(f"""
                         INSERT INTO identity_entitlements
                             (identity_id, target_system, account_name, entitlement, source, business_role_id)
                         SELECT id, CAST(:system AS varchar), CAST(:u AS varchar), CAST(:ent AS varchar),
                                CAST(:source AS varchar), :role_id
-                        FROM identities WHERE username = :u
+                        FROM identities i WHERE username = :u
+                          AND NOT EXISTS (
+                              SELECT 1 FROM identity_entitlements e
+                              WHERE e.identity_id = i.id AND {QUALIFIED_SQL} = :qualified
+                          )
                         ON CONFLICT (identity_id, target_system, entitlement) DO NOTHING
                     """),
-                    {"system": system, "u": username, "ent": entitlement, "source": source, "role_id": role["id"]},
+                    {"system": system, "u": username, "ent": entitlement, "source": source,
+                     "qualified": qualified(system, entitlement), "role_id": role["id"]},
                 )
 
     async def _revoke(self, username: str, roles: List[str]) -> None:

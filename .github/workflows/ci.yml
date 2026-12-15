@@ -33,7 +33,7 @@ jobs:
           cache: pip
           cache-dependency-path: gateway/requirements.txt
       - name: Installer les dependances
-        run: pip install -r requirements.txt pytest ruff pip-audit bandit
+        run: pip install -r requirements.txt pytest pytest-asyncio ruff pip-audit bandit
       - name: Ruff (erreurs bloquantes uniquement)
         run: ruff check app tests --select E9,F63,F7,F82
       - name: Migrations (montee, descente, remontee)

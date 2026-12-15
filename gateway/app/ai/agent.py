@@ -37,6 +37,7 @@ from app.ai.llm_client import LLMClient, LLMError, LLMInvalidOutput, is_local
 from app.core.config import settings
 from app.core.rbac import ROLE_PERMISSIONS, Permission, Role, has_permission
 from app.services.audit_service import ActorType, AuditService, Category
+from app.services.entitlements import qualified
 from app.services.identity_service import IdentityService
 from app.services.request_service import AccessRequest, RequestService, suggest_account_id
 from app.services.workflow_engine import WorkflowError
@@ -235,11 +236,12 @@ class Toolbox:
 
     async def check_sod_rules(self, username: str, add_roles: List[str]):
         await self._identity(username)
-        current = {e["entitlement"] for e in await self.identities.entitlements(username)}
+        current = {qualified(e["target_system"], e["entitlement"])
+                   for e in await self.identities.entitlements(username)}
         added = set()
         if add_roles:
             for r in (await self.session.execute(text(
-                    "SELECT entitlements FROM business_roles WHERE name = ANY(:n)"), {"n": add_roles[:10]})).all():
+                    "SELECT entitlements FROM business_roles WHERE name = ANY(:n)"), {"n": list(dict.fromkeys(add_roles))})).all():
                 added |= set(r[0] or [])
         after = current | added
         conflicts = []
@@ -678,21 +680,29 @@ async def decide_plan(session: AsyncSession, plan_id: str, user: Dict[str, Any],
     conclusion = (await session.execute(text("SELECT conclusion FROM agent_runs WHERE id = :id"),
                                         {"id": row.agent_run_id})).scalar() or {}
     created = []
-    for index, (proposed, request) in enumerate(requests):
-        result = await RequestService(session).create(request, requested_by=user["username"])
-        finding_id = (findings_by_index[index] if not modified and index < len(findings_by_index) else None) \
-            or (conclusion.get("finding_id") if index == 0 else None)
-        created.append({**proposed.model_dump(exclude_none=True), "operation_id": result["id"],
-                        **({"finding_id": finding_id} if finding_id else {})})
-        if finding_id:
-            from app.ai.monitoring import link_request
-            await link_request(session, finding_id, user["username"], result["id"])
-    await session.execute(text("""
-        UPDATE action_plans SET status = :s, actions = CAST(:a AS jsonb), decided_by = :u, decided_at = now()
-        WHERE id = CAST(:id AS uuid)
-    """), {"s": "modified" if modified else "validated", "a": json.dumps(created, ensure_ascii=False),
-           "u": user["username"], "id": plan_id})
-    await session.commit()
+    pending_events = []
+    try:
+        for index, (proposed, request) in enumerate(requests):
+            result = await RequestService(session).create(
+                request, requested_by=user["username"], pending_events=pending_events)
+            finding_id = (findings_by_index[index] if not modified and index < len(findings_by_index) else None) \
+                or (conclusion.get("finding_id") if index == 0 else None)
+            created.append({**proposed.model_dump(exclude_none=True), "operation_id": result["id"],
+                            **({"finding_id": finding_id} if finding_id else {})})
+            if finding_id:
+                from app.ai.monitoring import link_request
+                await link_request(session, finding_id, user["username"], result["id"], commit=False)
+        await session.execute(text("""
+            UPDATE action_plans SET status = :s, actions = CAST(:a AS jsonb), decided_by = :u, decided_at = now()
+            WHERE id = CAST(:id AS uuid)
+        """), {"s": "modified" if modified else "validated", "a": json.dumps(created, ensure_ascii=False),
+               "u": user["username"], "id": plan_id})
+        await session.commit()
+    except Exception:
+        await session.rollback()
+        raise
+    for event in pending_events:
+        await audit.record(**event)
     await audit.record(Category.WORKFLOW, "action_plan_validated", actor=user["username"],
                        details={"plan_id": plan_id, "run_id": str(row.agent_run_id), "modified": modified,
                                 "operations": [c["operation_id"] for c in created]})

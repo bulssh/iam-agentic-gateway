@@ -63,7 +63,7 @@ def test_depart_desactive_partout_ou_le_compte_existe():
     kc = FakeTarget()
     report = asyncio.run(propagate("leaver", "paul.leroy", {}, [], targets={"odoo": odoo, "keycloak": kc}))
     assert odoo.accounts["paul.leroy"]["active"] is False
-    assert report == {"odoo": "compte desactive"}
+    assert report == {"odoo": "compte desactive", "keycloak": "compte absent"}
 
 
 def test_systeme_injoignable_signale_sans_faire_echouer():

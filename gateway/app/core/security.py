@@ -42,7 +42,10 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def get_password_hash(password: str) -> str:
-    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+    encoded = password.encode("utf-8")
+    if len(encoded) > 72:
+        raise ValueError("Le mot de passe dépasse 72 octets UTF-8")
+    return bcrypt.hashpw(encoded, bcrypt.gensalt()).decode("utf-8")
 
 
 MIN_PASSWORD_LENGTH = 12
@@ -50,6 +53,8 @@ MIN_PASSWORD_LENGTH = 12
 
 def password_policy_error(password: str) -> Optional[str]:
     """Politique minimale : 12 caracteres, au moins une lettre et un chiffre."""
+    if len(password.encode("utf-8")) > 72:
+        return "Le mot de passe dépasse 72 octets UTF-8"
     if (
         len(password) < MIN_PASSWORD_LENGTH
         or not any(c.isalpha() for c in password)
