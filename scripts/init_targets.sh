@@ -48,8 +48,14 @@ if running midpoint; then
         -H "Content-Type: application/xml" --data-binary @"$payload" \
         "$MP_URL/ws/rest/resources/$LDAP_RESOURCE_OID" || true)
     rm -f "$payload"
-    test_result=$(curl -s --max-time 60 -u "administrator:${MP_PW}" -X POST -H "Accept: application/json" \
-        "$MP_URL/ws/rest/resources/$LDAP_RESOURCE_OID/test" || true)
+    # Juste apres le demarrage, MidPoint peut tester la ressource avant qu'OpenLDAP accepte les connexions :
+    # quelques nouvelles tentatives evitent un faux echec.
+    for attempt in 1 2 3 4 5 6; do
+        test_result=$(curl -s --max-time 60 -u "administrator:${MP_PW}" -X POST -H "Accept: application/json" \
+            "$MP_URL/ws/rest/resources/$LDAP_RESOURCE_OID/test" || true)
+        echo "$test_result" | grep -Eq '"status" *: *"success"' && break
+        if [ "$attempt" -lt 6 ]; then sleep 10; fi
+    done
     # Lecture des groupes : MidPoint en garde une trace, ce qui permet aux roles de les designer.
     curl -s -o /dev/null --max-time 60 -u "administrator:${MP_PW}" -X POST -H "Content-Type: application/xml" \
         "$MP_URL/ws/rest/shadows/search" --data-binary "<q:query xmlns:q=\"http://prism.evolveum.com/xml/ns/public/query-3\" xmlns:ri=\"http://midpoint.evolveum.com/xml/ns/public/resource/instance-3\"><q:filter><q:and><q:ref><q:path>resourceRef</q:path><q:value oid=\"$LDAP_RESOURCE_OID\"/></q:ref><q:equal><q:path>objectClass</q:path><q:value>ri:groupOfNames</q:value></q:equal></q:and></q:filter></q:query>" || true
