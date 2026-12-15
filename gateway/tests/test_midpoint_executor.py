@@ -155,7 +155,8 @@ def test_depart_absent_de_midpoint_et_de_l_annuaire_reussit_sans_rien_recreer():
     mp, go = _absent_leaver(False)
     result = go()
     assert mp.calls == [] and mp.assigned == []
-    assert result["midpoint"] == "compte absent (MidPoint et OpenLDAP)"
+    assert "midpoint" not in result
+    assert result["targets"]["midpoint"] == "compte absent (MidPoint et OpenLDAP)"
     assert PROPAGATED == [("leaver", "paul.leroy", [], [])]
 
 

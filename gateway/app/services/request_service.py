@@ -316,7 +316,7 @@ async def midpoint_executor(operation: Dict[str, Any], service=None, load_identi
                     if not complete:
                         raise target_propagation.LeaverIncomplete(
                             {"midpoint": "compte absent (MidPoint et OpenLDAP)", **report})
-                    return {"midpoint": "compte absent (MidPoint et OpenLDAP)", "targets": report}
+                    return {"targets": {"midpoint": "compte absent (MidPoint et OpenLDAP)", **report}}
                 raise target_propagation.LeaverIncomplete(
                     {"midpoint": "à vérifier (objet MidPoint absent, compte OpenLDAP "
                                  + ("présent)" if in_ldap else "non vérifié)"), **report})
@@ -632,7 +632,8 @@ class RequestService:
             return await self.get(operation_id)
         else:
             await self._set_status(operation_id, "SUCCESS", result=result, completed=True)
-            midpoint_oid = ((result or {}).get("midpoint") or {}).get("oid")
+            midpoint = (result or {}).get("midpoint")
+            midpoint_oid = midpoint.get("oid") if isinstance(midpoint, dict) else None
             await IdentityService(self.session).apply(
                 RequestType(operation["request_type"]), operation["input_attributes"], midpoint_oid
             )
